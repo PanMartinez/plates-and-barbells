@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.routing import APIRoute
 
-from app.api import auth, packages
+from app.api import auth, packages, workouts
 from app.auth.rate_limit import LoginLimiter
 from app.bootstrap import run_first_start
 from app.config import Settings, get_settings
@@ -59,6 +59,7 @@ def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> 
 
     app.include_router(auth.router)
     app.include_router(packages.router)
+    app.include_router(workouts.router)
     return app
 
 

@@ -4,10 +4,10 @@ A self-hosted app for logging gym workouts, planning progression, and keeping a 
 with a shopping list.
 
 - `backend/`: FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL (Python 3.12, managed with `uv`)
-- `frontend/`: React + TypeScript + Vite PWA (from milestone 2)
+- `frontend/`: React + TypeScript + Vite PWA, Tailwind, TanStack Query, typed client from OpenAPI
 - `training-plan.json`, `meal-plan.json`: the initial plans, imported on first start
 
-> Status: milestone 1 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
+> Status: milestone 2 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
 
 ## Local setup (backend)
 
@@ -33,12 +33,38 @@ then click **Authorize** and paste it.
 
 To change the password later: `uv run python -m app.cli set-password <username>`.
 
+## Local setup (frontend)
+
+You need Node 24.
+
+```sh
+cd frontend
+cp .env.example .env.local         # VITE_API_URL=http://localhost:8000
+npm install
+npm run dev                        # http://localhost:5173
+```
+
+After changing the API, regenerate the typed client: `npm run gen:api` (needs the backend's
+`uv` environment). The generated `src/api/schema.d.ts` is committed.
+
+### How offline logging works
+
+Every set is saved on the phone (IndexedDB) first and queued in an outbox. The outbox sends
+writes in order whenever it can: right after a write, when the connection returns, when the app
+comes back to the foreground, and every 10 seconds while anything is waiting. Writes are PUTs
+keyed by ids the phone generates, so sending one twice never creates a duplicate. A write the
+server rejects for good is kept under Settings, never thrown away. The badge in the corner says
+whether everything has reached the server.
+
 ## Checks
 
 ```sh
 cd backend
 uv run pytest                      # needs the plates_test database (or TEST_DATABASE_URL)
 uv run ruff check . && uv run ruff format --check .
+
+cd ../frontend
+npm test && npm run lint && npm run typecheck
 ```
 
 ## Plan packages

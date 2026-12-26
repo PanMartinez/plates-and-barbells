@@ -7,12 +7,12 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, st
 from sqlalchemy import select
 
 from app.api.schemas import (
-    ExerciseOut,
     ImportResult,
     MealPlanOut,
     ProgramOut,
     ValidationReport,
 )
+from app.api.workout_schemas import ExerciseBrief
 from app.auth.deps import CurrentUser, DbSession
 from app.config import Settings, get_settings
 from app.exporters import EXPORTERS, ExportFile, ExportNotFoundError
@@ -151,7 +151,7 @@ def export_program(program_id: uuid.UUID, user: CurrentUser, db: DbSession) -> R
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such program.") from exc
 
 
-@router.get("/exercises", response_model=list[ExerciseOut], tags=["exercises"])
+@router.get("/exercises", response_model=list[ExerciseBrief], tags=["exercises"])
 def list_exercises(user: CurrentUser, db: DbSession) -> list[Exercise]:
     return list(
         db.scalars(

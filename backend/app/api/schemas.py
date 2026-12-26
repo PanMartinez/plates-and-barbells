@@ -88,17 +88,5 @@ class MealPlanOut(ApiModel):
     is_active: bool
 
 
-class ExerciseOut(ApiModel):
-    id: uuid.UUID
-    key: str
-    name: str
-    muscle_group: str
-    equipment: str
-    tracking: str
-    unilateral: bool
-    increment: float
-    loadable: bool
-
-
 class Problem(BaseModel):
     detail: Any

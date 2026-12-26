@@ -1,0 +1,56 @@
+import createClient, { type Middleware } from 'openapi-fetch'
+import { clearToken, getToken } from '../auth/token'
+import type { components, paths } from './schema'
+
+export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+
+export type Schemas = components['schemas']
+export type WorkoutPlan = Schemas['WorkoutPlan']
+export type ItemPlan = Schemas['ItemPlan']
+export type ExerciseBrief = Schemas['ExerciseBrief']
+export type LastPerformance = Schemas['LastPerformance']
+export type TodayOut = Schemas['TodayOut']
+export type SetPut = Schemas['SetPut']
+export type SessionPut = Schemas['SessionPut']
+
+/** Called when the API rejects the token, so the app can show the login screen. */
+let onUnauthorized: () => void = () => {}
+export function setUnauthorizedHandler(handler: () => void): void {
+  onUnauthorized = handler
+}
+
+const auth: Middleware = {
+  onRequest({ request }) {
+    const token = getToken()
+    if (token) request.headers.set('Authorization', `Bearer ${token}`)
+    return request
+  },
+  onResponse({ response }) {
+    if (response.status === 401) {
+      clearToken()
+      onUnauthorized()
+    }
+    return response
+  },
+}
+
+export const api = createClient<paths>({ baseUrl: API_URL })
+api.use(auth)
+
+/** Unwrap an openapi-fetch result, throwing on errors so TanStack Query sees them. */
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
+  if (result.error !== undefined || result.data === undefined) {
+    throw new ApiError(result.response.status, result.error)
+  }
+  return result.data
+}
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly body: unknown
+  constructor(status: number, body: unknown) {
+    super(`API error ${status}`)
+    this.status = status
+    this.body = body
+  }
+}
