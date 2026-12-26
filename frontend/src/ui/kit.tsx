@@ -1,5 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { useState, type ComponentProps, type ReactNode } from 'react'
+import { Link, NavLink } from 'react-router'
 
 /** Terminal building blocks. The design is described in docs/design.md. */
 
@@ -183,8 +183,61 @@ export function Alert({ children }: { children: ReactNode }) {
 
 const DESTINATIONS = [
   { to: '/', label: 'Today' },
+  { to: '/history', label: 'History' },
+  { to: '/plans', label: 'Plans' },
   { to: '/settings', label: 'Settings' },
 ] as const
+
+export function BackLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className="flex min-h-11 items-center self-start">
+      <span aria-hidden className="whitespace-pre">
+        {'< '}
+      </span>
+      {children}
+    </Link>
+  )
+}
+
+/** For anything that cannot be undone: the first tap only asks. */
+export function ConfirmButton({
+  children,
+  question,
+  confirm,
+  disabled,
+  onConfirm,
+}: {
+  children: ReactNode
+  question: string
+  confirm: string
+  disabled?: boolean
+  onConfirm: () => void
+}) {
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return (
+      <Button disabled={disabled} onClick={() => setAsking(true)}>
+        {children}
+      </Button>
+    )
+  }
+  return (
+    <div className="flex flex-col gap-2 border-2 border-signal p-3">
+      <p>{question}</p>
+      <div className="flex gap-2">
+        <Button onClick={() => setAsking(false)}>Cancel</Button>
+        <Button
+          onClick={() => {
+            setAsking(false)
+            onConfirm()
+          }}
+        >
+          {confirm}
+        </Button>
+      </div>
+    </div>
+  )
+}
 
 /** Later milestones add their screens to DESTINATIONS (four at most). */
 export function BottomNav() {
@@ -194,9 +247,9 @@ export function BottomNav() {
         <NavLink
           key={to}
           to={to}
-          end
+          end={to === '/'}
           className={({ isActive }) =>
-            `flex h-12 flex-1 items-center justify-center border-2 border-fg ${isActive ? 'bg-fg text-bg' : ''}`
+            `flex h-12 flex-1 items-center max-[360px]:flex-auto justify-center border-2 border-fg ${isActive ? 'bg-fg text-bg' : ''}`
           }
         >
           {label}

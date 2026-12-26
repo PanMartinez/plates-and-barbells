@@ -3,6 +3,18 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { setUnauthorizedHandler } from './api/client'
 import LoginPage from './auth/LoginPage'
 import { getToken } from './auth/token'
+import HistoryPage from './history/HistoryPage'
+import SessionPage from './history/SessionPage'
+import ExerciseEditPage from './plans/ExerciseEditPage'
+import ExercisesPage from './plans/ExercisesPage'
+import ImportPage from './plans/ImportPage'
+import LadderEditor from './plans/LadderEditor'
+import PlanEditor from './plans/PlanEditor'
+import PlanOverview from './plans/PlanOverview'
+import PlansPage from './plans/PlansPage'
+import ReviewPage from './plans/ReviewPage'
+import RulesEditor from './plans/RulesEditor'
+import WorkoutEditor from './plans/WorkoutEditor'
 import SettingsPage from './SettingsPage'
 import DonePage from './workout/DonePage'
 import TargetsPage from './workout/TargetsPage'
@@ -33,6 +45,19 @@ export default function App() {
       <Route path="/workout" element={<WorkoutPage />} />
       <Route path="/done/:sessionId" element={<DonePage />} />
       <Route path="/targets/:templateId" element={<TargetsPage />} />
+      <Route path="/history" element={<HistoryPage />} />
+      <Route path="/history/:sessionId" element={<SessionPage />} />
+      <Route path="/plans" element={<PlansPage />} />
+      <Route path="/plans/import" element={<ImportPage />} />
+      <Route path="/plans/exercises" element={<ExercisesPage />} />
+      <Route path="/plans/exercises/:exerciseId" element={<ExerciseEditPage />} />
+      <Route path="/plans/:programId" element={<PlanEditor />}>
+        <Route index element={<PlanOverview />} />
+        <Route path="workouts/:index" element={<WorkoutEditor />} />
+        <Route path="ladders/:index" element={<LadderEditor />} />
+        <Route path="rules" element={<RulesEditor />} />
+        <Route path="review" element={<ReviewPage />} />
+      </Route>
       <Route path="/settings" element={<SettingsPage onSignedOut={() => setSignedIn(false)} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -9,15 +9,13 @@ from sqlalchemy import select
 from app.api.schemas import (
     ImportResult,
     MealPlanOut,
-    ProgramOut,
     ValidationReport,
 )
-from app.api.workout_schemas import ExerciseBrief
 from app.auth.deps import CurrentUser, DbSession
 from app.config import Settings, get_settings
 from app.exporters import EXPORTERS, ExportFile, ExportNotFoundError
 from app.importers import ImportRejectedError, PreparedImport, apply_import, prepare_import
-from app.models import Exercise, MealPlan, Program
+from app.models import MealPlan
 from app.packages.migrations import CURRENT_VERSION
 from app.packages.schemas import package_schema, schema_path
 
@@ -127,17 +125,6 @@ def _file(export: ExportFile) -> Response:
     )
 
 
-@router.get("/programs", response_model=list[ProgramOut], tags=["programs"])
-def list_programs(user: CurrentUser, db: DbSession) -> list[Program]:
-    return list(
-        db.scalars(
-            select(Program)
-            .where(Program.user_id == user.id)
-            .order_by(Program.is_active.desc(), Program.name)
-        )
-    )
-
-
 @router.get(
     "/programs/{program_id}/export",
     tags=["programs"],
@@ -149,17 +136,6 @@ def export_program(program_id: uuid.UUID, user: CurrentUser, db: DbSession) -> R
         return _file(EXPORTERS["training-plan"].export(db, user.id, program_id=program_id))
     except ExportNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such program.") from exc
-
-
-@router.get("/exercises", response_model=list[ExerciseBrief], tags=["exercises"])
-def list_exercises(user: CurrentUser, db: DbSession) -> list[Exercise]:
-    return list(
-        db.scalars(
-            select(Exercise)
-            .where(Exercise.user_id == user.id, Exercise.archived_at.is_(None))
-            .order_by(Exercise.name)
-        )
-    )
 
 
 @router.get("/meal-plans", response_model=list[MealPlanOut], tags=["meal-plans"])

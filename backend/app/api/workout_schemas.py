@@ -34,6 +34,13 @@ class ExerciseBrief(ApiModel):
     note: str | None = None
 
 
+class ExerciseOut(ExerciseBrief):
+    """Everything a plan package holds about an exercise."""
+
+    garmin_category: str | None = None
+    garmin_name: str | None = None
+
+
 class TemplateBrief(ApiModel):
     id: uuid.UUID
     key: str
@@ -259,6 +266,7 @@ class SessionOut(ApiModel):
     ended_at: datetime | None
     status: SessionStatus
     sets: list[SetOut]
+    exercises: list[ExerciseBrief]
     report: ReportOut | None
 
 

@@ -16,6 +16,8 @@ from typing import Any, Literal
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from app.exporters.plan_package import build_training_package
+from app.importers.plan_diff import ladder_changes, program_changes, workout_changes
 from app.importers.preview import ImportPreview, PreviewChange
 from app.models import (
     Exercise,
@@ -34,7 +36,7 @@ from app.packages.training import ExerciseDef, ItemDef, TrainingPlanPackage
 ImportMode = Literal["update", "copy"]
 
 
-def _exercise_values(d: ExerciseDef) -> dict[str, Any]:
+def exercise_values(d: ExerciseDef) -> dict[str, Any]:
     return {
         "name": d.name,
         "muscle_group": d.muscle_group,
@@ -95,6 +97,27 @@ def _free_key(db: Session, user_id: uuid.UUID, base: str) -> str:
     return candidate
 
 
+def _with_library_keys(
+    pkg: TrainingPlanPackage, matched: dict[str, Exercise | None]
+) -> TrainingPlanPackage:
+    """The package as it will read once saved: exercises matched by name get the library's id."""
+    keys = {d.id: (e.key if (e := matched[d.id]) else d.id) for d in pkg.exercises}
+    out = pkg.model_copy(deep=True)
+    for d in out.exercises:
+        d.id = keys[d.id]
+    for ladder in out.ladders:
+        for stage in ladder.stages:
+            stage.exercise = keys[stage.exercise]
+    for workout in out.workouts:
+        # Settle the item ids first: they come from the ids in the package, as on import.
+        for item, key in zip(workout.items, workout.item_keys(), strict=True):
+            item.id = key
+        for item in workout.items:
+            item.exercise = keys[item.exercise] if item.exercise else None
+            item.alternatives = [keys[a] for a in item.alternatives]
+    return out
+
+
 def plan_training_import(
     db: Session,
     user_id: uuid.UUID,
@@ -126,7 +149,7 @@ def plan_training_import(
             changes.append(PreviewChange(entity="exercise", key=d.id, name=d.name, action="create"))
             continue
         used.add(existing.id)
-        diff = _diff(existing, _exercise_values(d))
+        diff = _diff(existing, exercise_values(d))
         changes.append(
             PreviewChange(
                 entity="exercise",
@@ -168,15 +191,10 @@ def plan_training_import(
                 f"Program '{existing_program.name}' ({pkg.id}) already exists and "
                 "will be updated. Logged sessions and sets are kept."
             )
-    changes.insert(
-        0,
-        PreviewChange(
-            entity="program",
-            key=target_key,
-            name=target_name,
-            action="update" if action == "update" else "create",
-        ),
+    program_change = PreviewChange(
+        entity="program", key=target_key, name=target_name, action="create"
     )
+    changes.insert(0, program_change)
 
     if existing_program is None:
         changes += [
@@ -189,48 +207,61 @@ def plan_training_import(
                 key=w.id,
                 name=w.name,
                 action="create",
-                details=[f"{len(w.items)} items"],
+                details=[f"{len(w.items)} exercise{'' if len(w.items) == 1 else 's'}"],
             )
             for w in pkg.workouts
         ]
     else:
+        saved = build_training_package(db, user_id, existing_program.id)
+        new = _with_library_keys(pkg, matched)
+        names = {e.key: e.name for e in library} | {d.id: d.name for d in new.exercises}
+        names |= {lad.id: lad.name for lad in [*saved.ladders, *new.ladders]}
+
+        def named(key: str) -> str:
+            return names.get(key, key)
+
+        def set_details(change: PreviewChange, details: list[str]) -> PreviewChange:
+            change.action, change.details = "update" if details else "unchanged", details
+            return change
+
+        set_details(program_change, program_changes(saved, new))
+        saved_ladders = {lad.id: lad for lad in saved.ladders}
+        saved_workouts = {w.id: w for w in saved.workouts}
         old_ladders = {lad.key: lad for lad in existing_program.ladders}
-        for lad in pkg.ladders:
-            act = "update" if lad.id in old_ladders else "create"
-            changes.append(
-                PreviewChange(
-                    entity="ladder",
-                    key=lad.id,
-                    name=lad.name,
-                    action=act,
-                    matched_by="id" if act == "update" else None,
-                )
-            )
+        for lad in new.ladders:
+            change = PreviewChange(entity="ladder", key=lad.id, name=lad.name, action="create")
+            if lad.id in saved_ladders:
+                change.matched_by = "id"
+                set_details(change, ladder_changes(saved_ladders[lad.id], lad, named))
+            changes.append(change)
         for key in old_ladders.keys() - {lad.id for lad in pkg.ladders}:
             changes.append(
                 PreviewChange(entity="ladder", key=key, name=old_ladders[key].name, action="delete")
             )
         old_templates = {t.key: t for t in existing_program.templates}
-        for w in pkg.workouts:
+        for w in new.workouts:
             old = old_templates.get(w.id)
             if old is None:
                 changes.append(
                     PreviewChange(entity="workout", key=w.id, name=w.name, action="create")
                 )
                 continue
-            changes.append(
-                PreviewChange(
-                    entity="workout", key=w.id, name=w.name, action="update", matched_by="id"
-                )
+            change = PreviewChange(
+                entity="workout", key=w.id, name=w.name, action="update", matched_by="id"
             )
-            old_items = {i.key for i in old.items}
-            removed = old_items - set(w.item_keys())
-            for key in sorted(removed):
+            changes.append(set_details(change, workout_changes(saved_workouts[w.id], w, named)))
+            saved_items = zip(
+                saved_workouts[w.id].item_keys(), saved_workouts[w.id].items, strict=True
+            )
+            kept = set(w.item_keys())
+            for key, item in saved_items:
+                if key in kept:
+                    continue
                 changes.append(
                     PreviewChange(
                         entity="item",
                         key=f"{w.id}.{key}",
-                        name=key,
+                        name=f"{named(item.ref)} ({w.name})",
                         action="delete",
                         details=["Its next target is removed; logged sets are kept."],
                     )
@@ -278,7 +309,7 @@ def apply_training_import(db: Session, user_id: uuid.UUID, plan: TrainingImportP
 
     exercises: dict[str, Exercise] = {}
     for d in pkg.exercises:
-        values = _exercise_values(d)
+        values = exercise_values(d)
         existing = plan.exercises.get(d.id)
         if existing is None:
             existing = Exercise(user_id=user_id, key=d.id, **values)
@@ -286,6 +317,7 @@ def apply_training_import(db: Session, user_id: uuid.UUID, plan: TrainingImportP
         else:
             for name, value in values.items():
                 setattr(existing, name, value)
+            existing.archived_at = None  # in use again
         exercises[d.id] = existing
     db.flush()
 
@@ -342,6 +374,12 @@ def _apply_ladders(
             position,
         )
         stages = {s.stage: s for s in ladder.stages}
+        # The user is at an exercise, not a number: follow it when stages are added or moved.
+        here = stages.get(ladder.current_stage)
+        followed = next(
+            (s.stage for s in d.stages if here and exercises[s.exercise].id == here.exercise_id),
+            None,
+        )
         wanted = {s.stage for s in d.stages}
         for stage in [s for s in ladder.stages if s.stage not in wanted]:
             ladder.stages.remove(stage)
@@ -355,7 +393,7 @@ def _apply_ladders(
             row.exercise_id = exercises[s.exercise].id
             row.optional = s.optional
             row.note = s.note
-        ladder.current_stage = min(max(ladder.current_stage, 1), max(wanted))
+        ladder.current_stage = followed or min(max(ladder.current_stage, 1), max(wanted))
         out[d.id] = ladder
     db.flush()
     return out

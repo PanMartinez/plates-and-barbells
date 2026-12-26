@@ -331,7 +331,8 @@ def put_session(db: Session, user: User, session_id: uuid.UUID, body: SessionPut
         template = None
         if body.template_id is not None:
             template = db.get(WorkoutTemplate, body.template_id)
-            if template is None or template.user_id != user.id:
+            # A workout removed from the plan meanwhile must not cost the user the session.
+            if template is not None and template.user_id != user.id:
                 raise NotFoundError("workout")
         program = template.program if template else active_program(db, user.id)
         week = 1
@@ -367,14 +368,13 @@ def put_set(
     exercise = db.get(Exercise, body.exercise_id)
     if exercise is None or exercise.user_id != user.id:
         raise NotFoundError("exercise")
-    if body.template_item_id is not None:
-        item = db.get(TemplateItem, body.template_item_id)
-        if (
-            item is None
-            or item.user_id != user.id
-            or (session.template_id is not None and item.template_id != session.template_id)
-        ):
-            raise NotFoundError("template item")
+    # A slot removed from the plan meanwhile: keep the set, without the link.
+    item = db.get(TemplateItem, body.template_item_id) if body.template_item_id else None
+    if item is not None and (
+        item.user_id != user.id
+        or (session.template_id is not None and item.template_id != session.template_id)
+    ):
+        raise NotFoundError("template item")
 
     set_log = db.get(SetLog, set_id)
     if set_log is not None and (set_log.user_id != user.id or set_log.session_id != session.id):
@@ -384,7 +384,6 @@ def put_set(
         db.add(set_log)
     for field in (
         "exercise_id",
-        "template_item_id",
         "set_number",
         "set_type",
         "weight",
@@ -394,6 +393,7 @@ def put_set(
         "performed_at",
     ):
         setattr(set_log, field, getattr(body, field))
+    set_log.template_item_id = item.id if item is not None else None
     db.flush()
     return set_log
 

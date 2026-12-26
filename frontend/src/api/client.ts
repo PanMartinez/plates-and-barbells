@@ -16,6 +16,10 @@ export type ReportPut = Schemas['ReportPut']
 export type PainCheck = Schemas['PainCheck']
 export type LadderMove = Schemas['LadderMove']
 export type TargetOut = Schemas['TargetOut']
+export type SessionOut = Schemas['SessionOut']
+export type SetOut = Schemas['SetOut']
+export type ExerciseOut = Schemas['ExerciseOut']
+export type ValidationReport = Schemas['ValidationReport']
 
 /** Called when the API rejects the token, so the app can show the login screen. */
 let onUnauthorized: () => void = () => {}
@@ -57,4 +61,11 @@ export class ApiError extends Error {
     this.status = status
     this.body = body
   }
+}
+
+/** What to tell the user: the server's own explanation when it gave one. */
+export function errorText(error: unknown): string {
+  const detail =
+    error instanceof ApiError ? (error.body as { detail?: unknown } | undefined)?.detail : null
+  return typeof detail === 'string' ? detail : 'Could not save. Check the connection and try again.'
 }

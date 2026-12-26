@@ -8,7 +8,7 @@ with a shopping list.
 - `training-plan.json`, `meal-plan.json`: the initial plans, imported on first start
 - [`docs/design.md`](docs/design.md): the visual design every screen follows
 
-> Status: milestone 3 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
+> Status: milestone 4 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
 
 ## Local setup (backend)
 
@@ -69,6 +69,17 @@ a reason. Accept them all or change any of them; they show up in the gym either 
   (`backend/app/services/targets.py`).
 - A target you set yourself stands until you next do that exercise.
 - Ladder stages never change by themselves. The app offers a move; you confirm it.
+
+### How plans are edited
+
+Plans, workouts, ladders and rules are edited under **Plans**. The editor works on a draft of the
+plan's package, kept on the device until it is saved. Saving goes through the same two steps as
+importing a file (check and preview, then apply), so there is one set of rules for both.
+
+- Workouts, slots and ladders keep their ids, so targets and history survive an edit.
+- A new plan always gets an id of its own and never overwrites another one.
+- Exercises belong to the library, not to a plan: editing one changes it everywhere.
+- Past sessions are corrected under **History**. Targets follow the next time the plan is read.
 
 ## Checks
 

@@ -266,7 +266,6 @@ def test_finish_and_reopen(
     [
         ({"started_at": "2027-01-04T17:00:00"}, 422),  # no time zone
         ({"started_at": MONDAY.isoformat(), "ended_at": "2027-01-04T16:00:00Z"}, 422),
-        ({"template_id": str(uuid.uuid4()), "started_at": MONDAY.isoformat()}, 404),
     ],
 )
 def test_bad_session_writes(
@@ -334,3 +333,18 @@ def test_swapped_exercise_is_logged_under_the_same_item(
     )
     stored = db.scalars(select(SetLog)).one()
     assert stored.exercise_id == high_bar and stored.template_item_id == squat.id
+
+
+def test_sets_survive_a_plan_edit_that_removed_their_slot(
+    client: TestClient, auth: dict[str, str], db: Session, plan: str, training_v2: Any
+) -> None:
+    """The phone was offline while the slot and then the whole workout left the plan."""
+    item = item_of(db, "gym_b", "goblet_squat")
+    body, gone = set_body(item, 1), template_id(db, "gym_b")
+    del training_v2["workouts"][1]
+    client.post("/packages/import", json=training_v2, headers=auth)
+    session_id = start(client, auth, gone)
+    response = client.put(f"/sessions/{session_id}/sets/{uuid.uuid4()}", json=body, headers=auth)
+    assert response.status_code == 200 and response.json()["template_item_id"] is None
+    saved = client.get(f"/sessions/{session_id}", headers=auth).json()
+    assert saved["exercises"][0]["key"] == "goblet_squat"

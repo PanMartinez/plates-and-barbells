@@ -1,18 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { ApiError, api, unwrap, type ItemPlan, type LadderMove } from '../api/client'
+import { api, errorText, unwrap, type ItemPlan, type LadderMove } from '../api/client'
 import { useSyncState } from '../offline/sync'
 import { Alert, BottomNav, Button, PageTitle, Panel, PrimaryButton } from '../ui/kit'
+import Stepper from '../ui/Stepper'
 import { fetchPlan } from './plans'
-import { Stepper } from './SetRow'
 import { describeSet, describeTarget, stepCount, stepWeight } from './state'
-
-function errorText(error: unknown): string {
-  const detail =
-    error instanceof ApiError ? (error.body as { detail?: unknown } | undefined)?.detail : null
-  return typeof detail === 'string' ? detail : 'Could not save. Check the connection and try again.'
-}
 
 type Draft = { weight: number | null; sets: number; reps: number | null; seconds: number | null }
 

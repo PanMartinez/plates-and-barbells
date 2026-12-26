@@ -16,7 +16,7 @@ from app.models.enums import Tracking
 from app.packages.common import IssueModel, format_path, slugify
 from app.packages.meals import MealPlanPackage
 from app.packages.migrations import CURRENT_VERSION, migrate
-from app.packages.training import TrainingPlanPackage
+from app.packages.training import ExerciseDef, TrainingPlanPackage
 
 PACKAGE_MODELS: dict[str, type[TrainingPlanPackage] | type[MealPlanPackage]] = {
     "training-plan": TrainingPlanPackage,
@@ -147,7 +147,14 @@ def _issue_from_error(err: Any, root: type[BaseModel]) -> IssueModel:
         suggestion = slugify(value) if isinstance(value, str) else "my_id"
         fix = f"Use lowercase letters, digits and underscores, for example '{suggestion}'."
     elif kind in ("too_short", "too_long"):
-        fix = message[0].upper() + message[1:] + "."
+        low, high = ctx.get("min_length"), ctx.get("max_length")
+        if kind == "too_short":
+            message = "This list is empty." if low == 1 else f"This needs {low} entries."
+            fix = f"Add at least {low}."
+        else:
+            message, fix = "This list is too long.", f"Keep at most {high}."
+    elif kind == "string_too_short":
+        message, fix = "This is empty.", "Fill it in."
     elif kind in ("greater_than", "greater_than_equal", "less_than", "less_than_equal"):
         fix = f"Change the value: it {message[0].lower() + message[1:]}."
     elif kind.startswith(("int_", "float_")):
@@ -283,31 +290,7 @@ def check_training(pkg: TrainingPlanPackage) -> list[IssueModel]:
         )
 
     for i, ex in enumerate(pkg.exercises):
-        if ex.tracking == Tracking.weight_reps and ex.increment == 0:
-            issues.append(
-                IssueModel(
-                    path=f"exercises[{i}].increment",
-                    severity="warning",
-                    message="increment is 0, so the weight never increases.",
-                    fix="Set the smallest load step, for example 2.5.",
-                )
-            )
-        if ex.loadable and ex.tracking != Tracking.bodyweight_reps:
-            issues.append(
-                IssueModel(
-                    path=f"exercises[{i}].loadable",
-                    message="loadable is only for bodyweight_reps exercises.",
-                    fix="Remove loadable, or change tracking.",
-                )
-            )
-        if ex.loadable and ex.increment == 0:
-            issues.append(
-                IssueModel(
-                    path=f"exercises[{i}].increment",
-                    message="A loadable exercise needs an increment above 0.",
-                    fix="Set the step for added load, for example 2.5.",
-                )
-            )
+        issues += check_exercise(ex, f"exercises[{i}]")
 
     for i, ladder in enumerate(pkg.ladders):
         issues += _duplicates(
@@ -409,6 +392,36 @@ def check_training(pkg: TrainingPlanPackage) -> list[IssueModel]:
                         fix="Set unilateral: true on the exercise, or remove per_side.",
                     )
                 )
+    return issues
+
+
+def check_exercise(ex: ExerciseDef, path: str) -> list[IssueModel]:
+    issues = []
+    if ex.tracking == Tracking.weight_reps and ex.increment == 0:
+        issues.append(
+            IssueModel(
+                path=f"{path}.increment",
+                severity="warning",
+                message="increment is 0, so the weight never increases.",
+                fix="Set the smallest load step, for example 2.5.",
+            )
+        )
+    if ex.loadable and ex.tracking != Tracking.bodyweight_reps:
+        issues.append(
+            IssueModel(
+                path=f"{path}.loadable",
+                message="loadable is only for bodyweight_reps exercises.",
+                fix="Remove loadable, or change tracking.",
+            )
+        )
+    if ex.loadable and ex.increment == 0:
+        issues.append(
+            IssueModel(
+                path=f"{path}.increment",
+                message="A loadable exercise needs an increment above 0.",
+                fix="Set the step for added load, for example 2.5.",
+            )
+        )
     return issues
 
 

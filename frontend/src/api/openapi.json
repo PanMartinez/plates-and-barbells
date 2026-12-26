@@ -65,6 +65,344 @@
         "title": "ExerciseBrief",
         "type": "object"
       },
+      "ExerciseDef-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "equipment": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "barbell",
+              "dumbbell",
+              "cable",
+              "machine",
+              "bodyweight"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Equipment",
+            "type": "string"
+          },
+          "garmin_category": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Garmin Category"
+          },
+          "garmin_name": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Garmin Name"
+          },
+          "id": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "increment": {
+            "default": 0,
+            "description": "Smallest load step in the plan's units. 0 for unloaded exercises.",
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Increment",
+            "type": "number"
+          },
+          "loadable": {
+            "default": false,
+            "description": "A bodyweight exercise that can take added load (vest, plate, band).",
+            "title": "Loadable",
+            "type": "boolean"
+          },
+          "muscle_group": {
+            "description": "Lowercase group used by set overrides and soreness questions.",
+            "examples": [
+              "chest",
+              "back",
+              "legs",
+              "shoulders",
+              "arms",
+              "core"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Muscle Group",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking",
+            "description": "weight_reps: load and reps. bodyweight_reps: reps only. time: seconds."
+          },
+          "unilateral": {
+            "default": false,
+            "description": "Worked one side at a time.",
+            "title": "Unilateral",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "muscle_group",
+          "equipment",
+          "tracking"
+        ],
+        "title": "ExerciseDef",
+        "type": "object"
+      },
+      "ExerciseDef-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "equipment": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "barbell",
+              "dumbbell",
+              "cable",
+              "machine",
+              "bodyweight"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Equipment",
+            "type": "string"
+          },
+          "garmin_category": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Garmin Category"
+          },
+          "garmin_name": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Garmin Name"
+          },
+          "id": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "increment": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "default": 0,
+            "description": "Smallest load step in the plan's units. 0 for unloaded exercises.",
+            "title": "Increment"
+          },
+          "loadable": {
+            "default": false,
+            "description": "A bodyweight exercise that can take added load (vest, plate, band).",
+            "title": "Loadable",
+            "type": "boolean"
+          },
+          "muscle_group": {
+            "description": "Lowercase group used by set overrides and soreness questions.",
+            "examples": [
+              "chest",
+              "back",
+              "legs",
+              "shoulders",
+              "arms",
+              "core"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Muscle Group",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking",
+            "description": "weight_reps: load and reps. bodyweight_reps: reps only. time: seconds."
+          },
+          "unilateral": {
+            "default": false,
+            "description": "Worked one side at a time.",
+            "title": "Unilateral",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "muscle_group",
+          "equipment",
+          "tracking"
+        ],
+        "title": "ExerciseDef",
+        "type": "object"
+      },
+      "ExerciseOut": {
+        "description": "Everything a plan package holds about an exercise.",
+        "properties": {
+          "equipment": {
+            "title": "Equipment",
+            "type": "string"
+          },
+          "garmin_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Garmin Category"
+          },
+          "garmin_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Garmin Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "increment": {
+            "title": "Increment",
+            "type": "number"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "loadable": {
+            "title": "Loadable",
+            "type": "boolean"
+          },
+          "muscle_group": {
+            "title": "Muscle Group",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking"
+          },
+          "unilateral": {
+            "title": "Unilateral",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "muscle_group",
+          "equipment",
+          "tracking",
+          "unilateral",
+          "increment",
+          "loadable"
+        ],
+        "title": "ExerciseOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -189,6 +527,173 @@
           "message"
         ],
         "title": "IssueModel",
+        "type": "object"
+      },
+      "ItemDef": {
+        "additionalProperties": false,
+        "description": "One slot of a workout. Give exactly one of exercise or ladder, and of reps or seconds.",
+        "properties": {
+          "alternatives": {
+            "description": "Exercise ids that may be swapped in.",
+            "items": {
+              "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+              "examples": [
+                "incline_db_press"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_]*$",
+              "type": "string"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "exercise": {
+            "anyOf": [
+              {
+                "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+                "examples": [
+                  "incline_db_press"
+                ],
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z0-9][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+                "examples": [
+                  "incline_db_press"
+                ],
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z0-9][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stable id within the workout. Defaults to the exercise or ladder id (with _2, _3... when it repeats). Keeps targets across re-imports.",
+            "title": "Id"
+          },
+          "ladder": {
+            "anyOf": [
+              {
+                "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+                "examples": [
+                  "incline_db_press"
+                ],
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z0-9][a-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ladder"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "per_side": {
+            "default": false,
+            "description": "Prescription is for each side.",
+            "title": "Per Side",
+            "type": "boolean"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rep range [low, high]. Equal numbers mean a fixed count.",
+            "examples": [
+              [
+                8,
+                12
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "title": "Reps"
+          },
+          "rir": {
+            "anyOf": [
+              {
+                "description": "Reps in reserve. 4 means 4 or more.",
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Overrides rules.target_rir for this item.",
+            "title": "Rir"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For timed holds.",
+            "title": "Seconds"
+          },
+          "sets": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sets"
+        ],
+        "title": "ItemDef",
         "type": "object"
       },
       "ItemPlan": {
@@ -330,6 +835,68 @@
         "title": "ItemPlan",
         "type": "object"
       },
+      "LadderAdvance": {
+        "enum": [
+          "manual"
+        ],
+        "title": "LadderAdvance",
+        "type": "string"
+      },
+      "LadderDef": {
+        "additionalProperties": false,
+        "properties": {
+          "advance": {
+            "$ref": "#/components/schemas/LadderAdvance",
+            "default": "manual",
+            "description": "manual: the app suggests a move, the user confirms it."
+          },
+          "id": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/LadderStageDef"
+            },
+            "minItems": 1,
+            "title": "Stages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stages"
+        ],
+        "title": "LadderDef",
+        "type": "object"
+      },
       "LadderMove": {
         "description": "A stage change to offer. It happens only when the user confirms it.",
         "properties": {
@@ -423,6 +990,61 @@
           "stages"
         ],
         "title": "LadderOut",
+        "type": "object"
+      },
+      "LadderStageDef": {
+        "additionalProperties": false,
+        "properties": {
+          "earliest_week": {
+            "default": 1,
+            "description": "First week this stage may be chosen.",
+            "maximum": 104.0,
+            "minimum": 1.0,
+            "title": "Earliest Week",
+            "type": "integer"
+          },
+          "exercise": {
+            "description": "Exercise id used at this stage.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Exercise",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "stage": {
+            "description": "Stage number; stages are numbered 1, 2, 3...",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Stage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "exercise"
+        ],
+        "title": "LadderStageDef",
         "type": "object"
       },
       "LadderStageOut": {
@@ -638,6 +1260,58 @@
         "title": "PainCheck",
         "type": "object"
       },
+      "PainHold": {
+        "additionalProperties": false,
+        "description": "When pain is reported above a threshold, every exercise in a ladder holds its load.",
+        "properties": {
+          "applies_to_ladder": {
+            "description": "Id of the ladder whose load is held.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Applies To Ladder",
+            "type": "string"
+          },
+          "during_session_above": {
+            "description": "Hold if the post-workout pain score (0-10) is above this.",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "During Session Above",
+            "type": "integer"
+          },
+          "hold_weeks": {
+            "description": "How many weeks the load is held.",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Hold Weeks",
+            "type": "integer"
+          },
+          "next_morning_above": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hold if the next-day pain score (0-10) is above this. Omit to ignore it.",
+            "title": "Next Morning Above"
+          }
+        },
+        "required": [
+          "applies_to_ladder",
+          "during_session_above",
+          "hold_weeks"
+        ],
+        "title": "PainHold",
+        "type": "object"
+      },
       "PainNextDayPut": {
         "properties": {
           "pain": {
@@ -826,6 +1500,13 @@
         "title": "ProgramOut",
         "type": "object"
       },
+      "Progression": {
+        "enum": [
+          "double"
+        ],
+        "title": "Progression",
+        "type": "string"
+      },
       "ReportOut": {
         "properties": {
           "effort": {
@@ -1000,6 +1681,13 @@
             ],
             "title": "Ended At"
           },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseBrief"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1073,6 +1761,7 @@
           "ended_at",
           "status",
           "sets",
+          "exercises",
           "report"
         ],
         "title": "SessionOut",
@@ -1295,6 +1984,69 @@
           "performed_at"
         ],
         "title": "SetOut",
+        "type": "object"
+      },
+      "SetOverride": {
+        "additionalProperties": false,
+        "description": "Changes the number of sets of matching items from a given week.",
+        "properties": {
+          "exercises": {
+            "description": "Applies to items using one of these exercise ids.",
+            "items": {
+              "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+              "examples": [
+                "incline_db_press"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9_]*$",
+              "type": "string"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "from_week": {
+            "description": "First program week the override applies to.",
+            "maximum": 104.0,
+            "minimum": 1.0,
+            "title": "From Week",
+            "type": "integer"
+          },
+          "muscle_groups": {
+            "description": "Applies to items whose exercise has one of these.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Muscle Groups",
+            "type": "array"
+          },
+          "sets": {
+            "description": "Number of working sets while it applies.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "until_week": {
+            "anyOf": [
+              {
+                "maximum": 104.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last week it applies to, inclusive. Omit for 'to the end'.",
+            "title": "Until Week"
+          }
+        },
+        "required": [
+          "from_week",
+          "sets"
+        ],
+        "title": "SetOverride",
         "type": "object"
       },
       "SetPut": {
@@ -1973,6 +2725,215 @@
         "title": "Tracking",
         "type": "string"
       },
+      "TrainingPlanPackage": {
+        "additionalProperties": false,
+        "description": "A complete training plan: rules, exercise library entries, ladders and workouts.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseDef-Output"
+            },
+            "minItems": 1,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "format": {
+            "const": "training-plan",
+            "title": "Format",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable id of the program. Re-importing the same id updates it.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "ladders": {
+            "items": {
+              "$ref": "#/components/schemas/LadderDef"
+            },
+            "title": "Ladders",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/TrainingRules"
+          },
+          "start_date": {
+            "description": "First day of week 1, as YYYY-MM-DD. Usually a Monday.",
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "units": {
+            "$ref": "#/components/schemas/Units",
+            "default": "kg"
+          },
+          "version": {
+            "const": 2,
+            "title": "Version",
+            "type": "integer"
+          },
+          "warmup": {
+            "items": {
+              "$ref": "#/components/schemas/WarmupItem"
+            },
+            "title": "Warmup",
+            "type": "array"
+          },
+          "weeks": {
+            "maximum": 104.0,
+            "minimum": 1.0,
+            "title": "Weeks",
+            "type": "integer"
+          },
+          "workouts": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutDef"
+            },
+            "minItems": 1,
+            "title": "Workouts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "id",
+          "name",
+          "start_date",
+          "weeks",
+          "exercises",
+          "workouts"
+        ],
+        "title": "TrainingPlanPackage",
+        "type": "object"
+      },
+      "TrainingRules": {
+        "additionalProperties": false,
+        "description": "Settings for the progression engine.",
+        "properties": {
+          "avoid": {
+            "description": "Exercises left out on purpose. Informational only.",
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Avoid",
+            "type": "array"
+          },
+          "deload_set_reduction": {
+            "default": 1,
+            "description": "Sets removed per item in a deload week (min 1 left).",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Deload Set Reduction",
+            "type": "integer"
+          },
+          "deload_weeks": {
+            "description": "Weeks with fewer sets, the same load and no increases.",
+            "items": {
+              "maximum": 104.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Deload Weeks",
+            "type": "array"
+          },
+          "pain_hold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PainHold"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progression": {
+            "$ref": "#/components/schemas/Progression",
+            "default": "double",
+            "description": "double: add reps up to the top of the range, then add one increment."
+          },
+          "regression_after_sessions": {
+            "default": 2,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Regression After Sessions",
+            "type": "integer"
+          },
+          "regression_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "default": 7.5,
+            "description": "Weight cut, in percent, after missing the bottom of the rep range in regression_after_sessions sessions running. Rounded down to the increment.",
+            "title": "Regression Pct"
+          },
+          "seconds_increment": {
+            "default": 5,
+            "description": "Seconds added to a timed hold that was completed.",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Seconds Increment",
+            "type": "integer"
+          },
+          "set_overrides": {
+            "items": {
+              "$ref": "#/components/schemas/SetOverride"
+            },
+            "title": "Set Overrides",
+            "type": "array"
+          },
+          "target_rir": {
+            "default": 2,
+            "description": "Reps in reserve to stop each set at.",
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Target Rir",
+            "type": "integer"
+          }
+        },
+        "title": "TrainingRules",
+        "type": "object"
+      },
+      "Units": {
+        "enum": [
+          "kg",
+          "lb"
+        ],
+        "title": "Units",
+        "type": "string"
+      },
       "UserOut": {
         "properties": {
           "id": {
@@ -2130,6 +3091,38 @@
         "title": "ValidationReport",
         "type": "object"
       },
+      "WarmupItem": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "prescription": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "2 x 15"
+            ],
+            "title": "Prescription"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "WarmupItem",
+        "type": "object"
+      },
       "Weekday": {
         "enum": [
           "mon",
@@ -2142,6 +3135,59 @@
         ],
         "title": "Weekday",
         "type": "string"
+      },
+      "WorkoutDef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDef"
+            },
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weekday"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suggested day: mon ... sun."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "items"
+        ],
+        "title": "WorkoutDef",
+        "type": "object"
       },
       "WorkoutPlan": {
         "properties": {
@@ -2314,7 +3360,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ExerciseBrief"
+                    "$ref": "#/components/schemas/ExerciseOut"
                   },
                   "title": "Response List Exercises",
                   "type": "array"
@@ -2333,9 +3379,93 @@
         "tags": [
           "exercises"
         ]
+      },
+      "post": {
+        "operationId": "create_exercise",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseDef-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Exercise",
+        "tags": [
+          "exercises"
+        ]
       }
     },
     "/exercises/{exercise_id}": {
+      "delete": {
+        "description": "Take an exercise out of the library. Its logged sets are kept.",
+        "operationId": "archive_exercise",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Exercise",
+        "tags": [
+          "exercises"
+        ]
+      },
       "get": {
         "operationId": "get_exercise",
         "parameters": [
@@ -2380,6 +3510,63 @@
         "summary": "Get Exercise",
         "tags": [
           "workouts",
+          "exercises"
+        ]
+      },
+      "put": {
+        "description": "Edit an exercise everywhere it is used. Its id never changes.",
+        "operationId": "update_exercise",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exercise_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Exercise Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseDef-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Exercise",
+        "tags": [
           "exercises"
         ]
       }
@@ -2903,6 +4090,96 @@
         ]
       }
     },
+    "/programs/{program_id}": {
+      "delete": {
+        "description": "Delete a plan that is not active. Logged sessions and sets are kept.",
+        "operationId": "delete_program",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Program",
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/programs/{program_id}/activate": {
+      "post": {
+        "operationId": "activate_program",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Activate Program",
+        "tags": [
+          "programs"
+        ]
+      }
+    },
     "/programs/{program_id}/export": {
       "get": {
         "operationId": "export_program",
@@ -2942,6 +4219,55 @@
           }
         ],
         "summary": "Export Program",
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/programs/{program_id}/package": {
+      "get": {
+        "description": "The plan for editing. Every item carries its id, so changing its exercise keeps the slot.",
+        "operationId": "get_program_package",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "program_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Program Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingPlanPackage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Program Package",
         "tags": [
           "programs"
         ]
@@ -3053,7 +4379,7 @@
             "required": false,
             "schema": {
               "default": 20,
-              "maximum": 200,
+              "maximum": 1000,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"

@@ -1,15 +1,8 @@
 import { useState } from 'react'
 import type { ExerciseBrief } from '../api/client'
 import { Button, ListRow, PrimaryButton } from '../ui/kit'
-import {
-  RIR_CHOICES,
-  describeSet,
-  formatNumber,
-  stepCount,
-  stepWeight,
-  type Draft,
-  type LocalSet,
-} from './state'
+import Stepper from '../ui/Stepper'
+import { RIR_CHOICES, describeSet, stepCount, stepWeight, type Draft, type LocalSet } from './state'
 
 type Props = {
   setNumber: number
@@ -27,55 +20,6 @@ type Props = {
   onRir: (rir: number | null) => void
   onDelete: () => void
   onFocus: () => void
-}
-
-const stepButton =
-  'h-12 w-11 shrink-0 border-2 border-fg text-secondary active:bg-fg active:text-bg'
-const numberInput =
-  'h-12 w-0 min-w-0 flex-1 border-2 border-transparent text-center text-secondary text-signal caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal'
-
-export function Stepper(props: {
-  label: string
-  value: number | null
-  onChange: (value: number | null) => void
-  onStep: (direction: 1 | -1) => void
-  decimal?: boolean
-  placeholder?: string
-}) {
-  return (
-    <div className="flex flex-1 basis-36 items-center gap-1">
-      <button
-        type="button"
-        aria-label={`Less ${props.label}`}
-        className={stepButton}
-        onClick={() => props.onStep(-1)}
-      >
-        −
-      </button>
-      <input
-        aria-label={props.label}
-        className={numberInput}
-        inputMode={props.decimal ? 'decimal' : 'numeric'}
-        value={props.value == null ? '' : formatNumber(props.value)}
-        placeholder={props.placeholder ?? '–'}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => {
-          const text = e.target.value.replace(',', '.')
-          if (text === '') return props.onChange(null)
-          const value = Number(text)
-          if (Number.isFinite(value) && value >= 0) props.onChange(value)
-        }}
-      />
-      <button
-        type="button"
-        aria-label={`More ${props.label}`}
-        className={stepButton}
-        onClick={() => props.onStep(1)}
-      >
-        +
-      </button>
-    </div>
-  )
 }
 
 export default function SetRow(props: Props) {

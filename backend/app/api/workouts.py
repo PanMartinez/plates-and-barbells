@@ -87,7 +87,7 @@ def list_sessions(
     user: CurrentUser,
     db: DbSession,
     status_filter: Annotated[SessionStatus | None, Query(alias="status")] = None,
-    limit: Annotated[int, Query(ge=1, le=200)] = 20,
+    limit: Annotated[int, Query(ge=1, le=1000)] = 20,
 ) -> list[SessionSummary]:
     query = select(WorkoutSession).where(WorkoutSession.user_id == user.id)
     if status_filter is not None:

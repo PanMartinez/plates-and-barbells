@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { api, unwrap, type TodayOut, type WorkoutPlan } from '../api/client'
 import { unlockAudio } from '../lib/alarm'
 import { newId } from '../lib/id'
+import { WEEKDAYS } from '../lib/weekdays'
 import { loadPlan, loadToday, saveLibrary, saveToday } from '../offline/db'
 import { enqueue, pending } from '../offline/outbox'
 import {
@@ -27,16 +28,6 @@ import { endSession, sessionPath, startSession } from './state'
 import { begin, finish, useActiveSession } from './store'
 
 type Template = TodayOut['templates'][number]
-
-const WEEKDAYS: Record<string, string> = {
-  mon: 'Monday',
-  tue: 'Tuesday',
-  wed: 'Wednesday',
-  thu: 'Thursday',
-  fri: 'Friday',
-  sat: 'Saturday',
-  sun: 'Sunday',
-}
 
 async function fetchToday(): Promise<TodayOut & { offline?: boolean }> {
   try {
@@ -159,7 +150,12 @@ export default function TodayPage() {
       {today.isPending && <p>Loading…</p>}
       {today.isError && <Alert>Could not load today. Check the connection.</Alert>}
       {data?.offline && <p className="text-signal">Offline: showing the saved plan.</p>}
-      {data && !data.program && <p>No active training plan. Import one to get started.</p>}
+      {data && !data.program && (
+        <>
+          <p>No active training plan. Create or import one to get started.</p>
+          <Button onClick={() => navigate('/plans')}>Plans</Button>
+        </>
+      )}
 
       {data?.pain_check && (
         <PainCheckPanel

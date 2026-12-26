@@ -69,6 +69,21 @@ export async function loadToday(): Promise<TodayOut | undefined> {
   return (await (await getDb()).get('cache', 'today')) as TodayOut | undefined
 }
 
+/** An unfinished plan edit, kept so that leaving the editor or a reload loses nothing. */
+export type StoredDraft<T> = { base: T | null; plan: T }
+
+export async function saveDraft<T>(id: string, draft: StoredDraft<T>): Promise<void> {
+  await (await getDb()).put('cache', draft, `draft:${id}`)
+}
+
+export async function loadDraft<T>(id: string): Promise<StoredDraft<T> | null> {
+  return ((await (await getDb()).get('cache', `draft:${id}`)) as StoredDraft<T> | undefined) ?? null
+}
+
+export async function clearDraft(id: string): Promise<void> {
+  await (await getDb()).delete('cache', `draft:${id}`)
+}
+
 export async function saveLibrary(exercises: ExerciseBrief[]): Promise<void> {
   await (await getDb()).put('cache', exercises, 'exercises')
 }

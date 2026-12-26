@@ -278,6 +278,11 @@ class WorkoutSession(Owned, Base):
         back_populates="session", cascade="all, delete-orphan"
     )
 
+    @property
+    def exercises(self) -> list[Exercise]:
+        """Every exercise that was done, archived ones too."""
+        return list({s.exercise_id: s.exercise for s in self.sets}.values())
+
 
 class SetLog(Owned, Base):
     __tablename__ = "set_logs"

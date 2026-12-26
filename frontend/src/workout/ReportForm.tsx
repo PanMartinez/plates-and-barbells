@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ReportPut } from '../api/client'
+import type { ReportPut, Schemas } from '../api/client'
 import { PrimaryButton, SectionHeader, TextArea } from '../ui/kit'
 import Scale, { FIVE, PAIN } from './Scale'
 
@@ -7,21 +7,24 @@ const SORENESS = ['none', 'mild', 'strong'] as const
 type Soreness = (typeof SORENESS)[number]
 
 export default function ReportForm({
+  initial,
   muscleGroups,
   saving,
   onSave,
 }: {
+  /** Earlier answers, when correcting a report. */
+  initial?: Schemas['ReportOut']
   /** Muscle groups of the previous session, to ask about soreness. */
   muscleGroups: string[]
   saving: boolean
   onSave: (report: ReportPut) => void
 }) {
-  const [pain, setPain] = useState<number | null>(null)
-  const [effort, setEffort] = useState<number | null>(null)
-  const [energy, setEnergy] = useState<number | null>(null)
-  const [sleep, setSleep] = useState<number | null>(null)
-  const [soreness, setSoreness] = useState<Record<string, Soreness>>({})
-  const [note, setNote] = useState('')
+  const [pain, setPain] = useState<number | null>(initial?.pain ?? null)
+  const [effort, setEffort] = useState<number | null>(initial?.effort ?? null)
+  const [energy, setEnergy] = useState<number | null>(initial?.energy ?? null)
+  const [sleep, setSleep] = useState<number | null>(initial?.sleep ?? null)
+  const [soreness, setSoreness] = useState<Record<string, Soreness>>(initial?.soreness ?? {})
+  const [note, setNote] = useState(initial?.note ?? '')
   const complete = pain !== null && effort !== null && energy !== null && sleep !== null
 
   return (

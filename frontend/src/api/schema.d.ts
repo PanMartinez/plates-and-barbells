@@ -65,7 +65,8 @@ export interface paths {
         /** List Exercises */
         get: operations["list_exercises"];
         put?: never;
-        post?: never;
+        /** Create Exercise */
+        post: operations["create_exercise"];
         delete?: never;
         options?: never;
         head?: never;
@@ -81,9 +82,17 @@ export interface paths {
         };
         /** Get Exercise */
         get: operations["get_exercise"];
-        put?: never;
+        /**
+         * Update Exercise
+         * @description Edit an exercise everywhere it is used. Its id never changes.
+         */
+        put: operations["update_exercise"];
         post?: never;
-        delete?: never;
+        /**
+         * Archive Exercise
+         * @description Take an exercise out of the library. Its logged sets are kept.
+         */
+        delete: operations["archive_exercise"];
         options?: never;
         head?: never;
         patch?: never;
@@ -277,6 +286,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/programs/{program_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Program
+         * @description Delete a plan that is not active. Logged sessions and sets are kept.
+         */
+        delete: operations["delete_program"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/programs/{program_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate Program */
+        post: operations["activate_program"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/programs/{program_id}/export": {
         parameters: {
             query?: never;
@@ -286,6 +332,26 @@ export interface paths {
         };
         /** Export Program */
         get: operations["export_program"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/programs/{program_id}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Program Package
+         * @description The plan for editing. Every item carries its id, so changing its exercise keeps the slot.
+         */
+        get: operations["get_program_package"];
         put?: never;
         post?: never;
         delete?: never;
@@ -548,6 +614,154 @@ export interface components {
             /** Unilateral */
             unilateral: boolean;
         };
+        /** ExerciseDef */
+        "ExerciseDef-Input": {
+            /**
+             * Equipment
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example barbell
+             * @example dumbbell
+             * @example cable
+             * @example machine
+             * @example bodyweight
+             */
+            equipment: string;
+            /** Garmin Category */
+            garmin_category?: string | null;
+            /** Garmin Name */
+            garmin_name?: string | null;
+            /**
+             * Id
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example incline_db_press
+             */
+            id: string;
+            /**
+             * Increment
+             * @description Smallest load step in the plan's units. 0 for unloaded exercises.
+             * @default 0
+             */
+            increment: number;
+            /**
+             * Loadable
+             * @description A bodyweight exercise that can take added load (vest, plate, band).
+             * @default false
+             */
+            loadable: boolean;
+            /**
+             * Muscle Group
+             * @description Lowercase group used by set overrides and soreness questions.
+             * @example chest
+             * @example back
+             * @example legs
+             * @example shoulders
+             * @example arms
+             * @example core
+             */
+            muscle_group: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** @description weight_reps: load and reps. bodyweight_reps: reps only. time: seconds. */
+            tracking: components["schemas"]["Tracking"];
+            /**
+             * Unilateral
+             * @description Worked one side at a time.
+             * @default false
+             */
+            unilateral: boolean;
+        };
+        /** ExerciseDef */
+        "ExerciseDef-Output": {
+            /**
+             * Equipment
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example barbell
+             * @example dumbbell
+             * @example cable
+             * @example machine
+             * @example bodyweight
+             */
+            equipment: string;
+            /** Garmin Category */
+            garmin_category?: string | null;
+            /** Garmin Name */
+            garmin_name?: string | null;
+            /**
+             * Id
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example incline_db_press
+             */
+            id: string;
+            /**
+             * Increment
+             * @description Smallest load step in the plan's units. 0 for unloaded exercises.
+             * @default 0
+             */
+            increment: number;
+            /**
+             * Loadable
+             * @description A bodyweight exercise that can take added load (vest, plate, band).
+             * @default false
+             */
+            loadable: boolean;
+            /**
+             * Muscle Group
+             * @description Lowercase group used by set overrides and soreness questions.
+             * @example chest
+             * @example back
+             * @example legs
+             * @example shoulders
+             * @example arms
+             * @example core
+             */
+            muscle_group: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** @description weight_reps: load and reps. bodyweight_reps: reps only. time: seconds. */
+            tracking: components["schemas"]["Tracking"];
+            /**
+             * Unilateral
+             * @description Worked one side at a time.
+             * @default false
+             */
+            unilateral: boolean;
+        };
+        /**
+         * ExerciseOut
+         * @description Everything a plan package holds about an exercise.
+         */
+        ExerciseOut: {
+            /** Equipment */
+            equipment: string;
+            /** Garmin Category */
+            garmin_category?: string | null;
+            /** Garmin Name */
+            garmin_name?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Increment */
+            increment: number;
+            /** Key */
+            key: string;
+            /** Loadable */
+            loadable: boolean;
+            /** Muscle Group */
+            muscle_group: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            tracking: components["schemas"]["Tracking"];
+            /** Unilateral */
+            unilateral: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -610,6 +824,62 @@ export interface components {
              */
             severity: "error" | "warning";
         };
+        /**
+         * ItemDef
+         * @description One slot of a workout. Give exactly one of exercise or ladder, and of reps or seconds.
+         */
+        ItemDef: {
+            /**
+             * Alternatives
+             * @description Exercise ids that may be swapped in.
+             */
+            alternatives?: string[];
+            /** Exercise */
+            exercise?: string | null;
+            /**
+             * Id
+             * @description Stable id within the workout. Defaults to the exercise or ladder id (with _2, _3... when it repeats). Keeps targets across re-imports.
+             */
+            id?: string | null;
+            /** Ladder */
+            ladder?: string | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * Per Side
+             * @description Prescription is for each side.
+             * @default false
+             */
+            per_side: boolean;
+            /**
+             * Reps
+             * @description Rep range [low, high]. Equal numbers mean a fixed count.
+             * @example [
+             *       8,
+             *       12
+             *     ]
+             * @example [
+             *       10,
+             *       10
+             *     ]
+             */
+            reps?: [
+                number,
+                number
+            ] | null;
+            /**
+             * Rir
+             * @description Overrides rules.target_rir for this item.
+             */
+            rir?: number | null;
+            /**
+             * Seconds
+             * @description For timed holds.
+             */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+        };
         /** ItemPlan */
         ItemPlan: {
             /** Alternatives */
@@ -649,6 +919,31 @@ export interface components {
             target_rir: number;
         };
         /**
+         * LadderAdvance
+         * @enum {string}
+         */
+        LadderAdvance: "manual";
+        /** LadderDef */
+        LadderDef: {
+            /**
+             * @description manual: the app suggests a move, the user confirms it.
+             * @default manual
+             */
+            advance: components["schemas"]["LadderAdvance"];
+            /**
+             * Id
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example incline_db_press
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /** Stages */
+            stages: components["schemas"]["LadderStageDef"][];
+        };
+        /**
          * LadderMove
          * @description A stage change to offer. It happens only when the user confirms it.
          */
@@ -682,6 +977,33 @@ export interface components {
             note: string | null;
             /** Stages */
             stages: components["schemas"]["LadderStageOut"][];
+        };
+        /** LadderStageDef */
+        LadderStageDef: {
+            /**
+             * Earliest Week
+             * @description First week this stage may be chosen.
+             * @default 1
+             */
+            earliest_week: number;
+            /**
+             * Exercise
+             * @description Exercise id used at this stage.
+             * @example incline_db_press
+             */
+            exercise: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Optional
+             * @default false
+             */
+            optional: boolean;
+            /**
+             * Stage
+             * @description Stage number; stages are numbered 1, 2, 3...
+             */
+            stage: number;
         };
         /** LadderStageOut */
         LadderStageOut: {
@@ -790,6 +1112,33 @@ export interface components {
             /** Template Name */
             template_name: string;
         };
+        /**
+         * PainHold
+         * @description When pain is reported above a threshold, every exercise in a ladder holds its load.
+         */
+        PainHold: {
+            /**
+             * Applies To Ladder
+             * @description Id of the ladder whose load is held.
+             * @example incline_db_press
+             */
+            applies_to_ladder: string;
+            /**
+             * During Session Above
+             * @description Hold if the post-workout pain score (0-10) is above this.
+             */
+            during_session_above: number;
+            /**
+             * Hold Weeks
+             * @description How many weeks the load is held.
+             */
+            hold_weeks: number;
+            /**
+             * Next Morning Above
+             * @description Hold if the next-day pain score (0-10) is above this. Omit to ignore it.
+             */
+            next_morning_above?: number | null;
+        };
         /** PainNextDayPut */
         PainNextDayPut: {
             /**
@@ -872,6 +1221,11 @@ export interface components {
             /** Weeks */
             weeks: number;
         };
+        /**
+         * Progression
+         * @enum {string}
+         */
+        Progression: "double";
         /** ReportOut */
         ReportOut: {
             /** Effort */
@@ -923,6 +1277,8 @@ export interface components {
         SessionOut: {
             /** Ended At */
             ended_at: string | null;
+            /** Exercises */
+            exercises: components["schemas"]["ExerciseBrief"][];
             /**
              * Id
              * Format: uuid
@@ -1027,6 +1383,37 @@ export interface components {
             template_item_id: string | null;
             /** Weight */
             weight: number | null;
+        };
+        /**
+         * SetOverride
+         * @description Changes the number of sets of matching items from a given week.
+         */
+        SetOverride: {
+            /**
+             * Exercises
+             * @description Applies to items using one of these exercise ids.
+             */
+            exercises?: string[];
+            /**
+             * From Week
+             * @description First program week the override applies to.
+             */
+            from_week: number;
+            /**
+             * Muscle Groups
+             * @description Applies to items whose exercise has one of these.
+             */
+            muscle_groups?: string[];
+            /**
+             * Sets
+             * @description Number of working sets while it applies.
+             */
+            sets: number;
+            /**
+             * Until Week
+             * @description Last week it applies to, inclusive. Omit for 'to the end'.
+             */
+            until_week?: number | null;
         };
         /**
          * SetPut
@@ -1258,6 +1645,109 @@ export interface components {
          * @enum {string}
          */
         Tracking: "weight_reps" | "bodyweight_reps" | "time";
+        /**
+         * TrainingPlanPackage
+         * @description A complete training plan: rules, exercise library entries, ladders and workouts.
+         */
+        TrainingPlanPackage: {
+            /** Description */
+            description?: string | null;
+            /** Exercises */
+            exercises: components["schemas"]["ExerciseDef-Output"][];
+            /**
+             * Format
+             * @constant
+             */
+            format: "training-plan";
+            /**
+             * Id
+             * @description Stable id of the program. Re-importing the same id updates it.
+             * @example incline_db_press
+             */
+            id: string;
+            /** Ladders */
+            ladders?: components["schemas"]["LadderDef"][];
+            /** Name */
+            name: string;
+            rules?: components["schemas"]["TrainingRules"];
+            /**
+             * Start Date
+             * Format: date
+             * @description First day of week 1, as YYYY-MM-DD. Usually a Monday.
+             */
+            start_date: string;
+            /** @default kg */
+            units: components["schemas"]["Units"];
+            /**
+             * Version
+             * @constant
+             */
+            version: 2;
+            /** Warmup */
+            warmup?: components["schemas"]["WarmupItem"][];
+            /** Weeks */
+            weeks: number;
+            /** Workouts */
+            workouts: components["schemas"]["WorkoutDef"][];
+        };
+        /**
+         * TrainingRules
+         * @description Settings for the progression engine.
+         */
+        TrainingRules: {
+            /**
+             * Avoid
+             * @description Exercises left out on purpose. Informational only.
+             */
+            avoid?: string[];
+            /**
+             * Deload Set Reduction
+             * @description Sets removed per item in a deload week (min 1 left).
+             * @default 1
+             */
+            deload_set_reduction: number;
+            /**
+             * Deload Weeks
+             * @description Weeks with fewer sets, the same load and no increases.
+             */
+            deload_weeks?: number[];
+            pain_hold?: components["schemas"]["PainHold"] | null;
+            /**
+             * @description double: add reps up to the top of the range, then add one increment.
+             * @default double
+             */
+            progression: components["schemas"]["Progression"];
+            /**
+             * Regression After Sessions
+             * @default 2
+             */
+            regression_after_sessions: number;
+            /**
+             * Regression Pct
+             * @description Weight cut, in percent, after missing the bottom of the rep range in regression_after_sessions sessions running. Rounded down to the increment.
+             * @default 7.5
+             */
+            regression_pct: number;
+            /**
+             * Seconds Increment
+             * @description Seconds added to a timed hold that was completed.
+             * @default 5
+             */
+            seconds_increment: number;
+            /** Set Overrides */
+            set_overrides?: components["schemas"]["SetOverride"][];
+            /**
+             * Target Rir
+             * @description Reps in reserve to stop each set at.
+             * @default 2
+             */
+            target_rir: number;
+        };
+        /**
+         * Units
+         * @enum {string}
+         */
+        Units: "kg" | "lb";
         /** UserOut */
         UserOut: {
             /**
@@ -1313,11 +1803,41 @@ export interface components {
             /** Warnings */
             warnings: components["schemas"]["IssueModel"][];
         };
+        /** WarmupItem */
+        WarmupItem: {
+            /** Name */
+            name: string;
+            /**
+             * Prescription
+             * @example 2 x 15
+             */
+            prescription?: string | null;
+        };
         /**
          * Weekday
          * @enum {string}
          */
         Weekday: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+        /** WorkoutDef */
+        WorkoutDef: {
+            /**
+             * Id
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example incline_db_press
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["ItemDef"][];
+            /** Name */
+            name: string;
+            /**
+             * Optional
+             * @default false
+             */
+            optional: boolean;
+            /** @description Suggested day: mon ... sun. */
+            weekday?: components["schemas"]["Weekday"] | null;
+        };
         /** WorkoutPlan */
         WorkoutPlan: {
             /** Items */
@@ -1448,7 +1968,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExerciseBrief"][];
+                    "application/json": components["schemas"]["ExerciseOut"][];
+                };
+            };
+        };
+    };
+    create_exercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExerciseDef-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1472,6 +2025,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ExerciseBrief"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_exercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExerciseDef-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_exercise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1780,6 +2397,66 @@ export interface operations {
             };
         };
     };
+    delete_program: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_program: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_program: {
         parameters: {
             query?: never;
@@ -1798,6 +2475,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_program_package: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                program_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingPlanPackage"];
                 };
             };
             /** @description Validation Error */
