@@ -1,0 +1,66 @@
+"""FastAPI application factory."""
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
+
+from app.api import auth, packages
+from app.auth.rate_limit import LoginLimiter
+from app.bootstrap import run_first_start
+from app.config import Settings, get_settings
+from app.db import get_session_factory
+
+
+def _operation_id(route: APIRoute) -> str:
+    """Readable operation ids give readable names in the generated TypeScript client."""
+    return route.name
+
+
+def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> FastAPI:
+    settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        if run_bootstrap:
+            with get_session_factory()() as db:
+                run_first_start(db, settings)
+        yield
+
+    app = FastAPI(
+        title="Plates and Barbells API",
+        version="0.1.0",
+        lifespan=lifespan,
+        generate_unique_id_function=_operation_id,
+    )
+    app.state.login_limiter = LoginLimiter(
+        settings.login_max_failures, settings.login_window_seconds, settings.login_lockout_seconds
+    )
+
+    origins = list(settings.cors_origins)
+    if settings.is_development:
+        origins += ["http://localhost:5173", "http://127.0.0.1:5173"]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=False,  # the token travels in the Authorization header, not a cookie
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        expose_headers=["Content-Disposition", "Retry-After"],
+        max_age=600,
+    )
+
+    @app.get("/health", tags=["health"])
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    app.include_router(auth.router)
+    app.include_router(packages.router)
+    return app
+
+
+logging.basicConfig(level=logging.INFO)
+app = create_app()

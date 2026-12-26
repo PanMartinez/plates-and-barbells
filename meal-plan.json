@@ -1,0 +1,235 @@
+{
+  "format": "meal-plan",
+  "version": 2,
+  "id": "weekly_menu_2650",
+  "name": "Weekly menu: 2,650 kcal, high protein",
+  "description": "Six simple meals, two cooking sessions and one shopping trip. Nutrition values are calculated from standard food tables and raw weights.",
+  "daily_targets": { "kcal": 2650, "protein_g": 175, "carbs_g": 290, "fat_g": 85 },
+  "recipes": [
+    {
+      "id": "skyr_oats",
+      "name": "Skyr oats",
+      "minutes": 3,
+      "servings": 1,
+      "nutrition": { "kcal": 690, "protein_g": 46, "carbs_g": 83, "fat_g": 18 },
+      "ingredients": [
+        { "name": "Rolled oats", "amount": 70, "unit": "g", "shopping_item": "Rolled oats (platki owsiane gorskie)" },
+        { "name": "Natural skyr", "amount": 300, "unit": "g", "shopping_item": "Natural skyr (skyr naturalny)" },
+        { "name": "Banana", "amount": 1, "unit": "pc", "shopping_item": "Bananas" },
+        { "name": "Walnuts", "amount": 20, "unit": "g" },
+        { "name": "Cinnamon", "amount": 1, "unit": "pinch", "pantry": true, "shopping_item": "Mustard, salt, pepper, sweet paprika, cinnamon" }
+      ],
+      "steps": ["Pour 150 ml of hot water over the oats and wait 2 minutes.", "Stir in the skyr, then top with banana, walnuts and cinnamon."]
+    },
+    {
+      "id": "chicken_rice_veg",
+      "name": "Chicken, rice and vegetables",
+      "minutes": 5,
+      "servings": 1,
+      "nutrition": { "kcal": 730, "protein_g": 57, "carbs_g": 88, "fat_g": 14 },
+      "ingredients": [
+        { "name": "Chicken breast fillet", "amount": 200, "unit": "g", "note": "raw weight" },
+        { "name": "Rice", "amount": 100, "unit": "g", "note": "dry weight, one bag", "shopping_item": "Rice in bags" },
+        { "name": "Frozen vegetable mix", "amount": 225, "unit": "g" },
+        { "name": "Olive oil", "amount": 10, "unit": "ml", "pantry": true }
+      ],
+      "steps": ["Take one box of chicken and vegetables from the Sunday batch.", "Add the bag of rice boiled the evening before.", "Reheat once, until steaming hot, about 3 minutes."]
+    },
+    {
+      "id": "turkey_buckwheat_veg",
+      "name": "Turkey, buckwheat and vegetables",
+      "minutes": 5,
+      "servings": 1,
+      "nutrition": { "kcal": 685, "protein_g": 61, "carbs_g": 75, "fat_g": 15 },
+      "ingredients": [
+        { "name": "Turkey breast fillet", "amount": 200, "unit": "g", "note": "raw weight" },
+        { "name": "Buckwheat", "amount": 100, "unit": "g", "note": "dry weight, one bag", "shopping_item": "Buckwheat in bags (kasza gryczana)" },
+        { "name": "Frozen vegetable mix", "amount": 150, "unit": "g" },
+        { "name": "Olive oil", "amount": 10, "unit": "ml", "pantry": true }
+      ],
+      "steps": ["Take one box of turkey and vegetables from the Wednesday batch.", "Add the bag of buckwheat boiled the evening before.", "Reheat once, until steaming hot, about 3 minutes."]
+    },
+    {
+      "id": "shake_pb_bread_apple",
+      "name": "Protein shake, peanut butter bread and apple",
+      "minutes": 2,
+      "servings": 1,
+      "nutrition": { "kcal": 480, "protein_g": 33, "carbs_g": 57, "fat_g": 13 },
+      "ingredients": [
+        { "name": "Protein powder", "amount": 30, "unit": "g", "pantry": true },
+        { "name": "Sliced rye bread", "amount": 2, "unit": "slice" },
+        { "name": "Peanut butter, 100% peanuts", "amount": 20, "unit": "g" },
+        { "name": "Apple", "amount": 1, "unit": "pc", "shopping_item": "Apples" }
+      ],
+      "steps": ["Shake the powder with 300 ml of water.", "Spread the peanut butter on the bread and eat the apple alongside."]
+    },
+    {
+      "id": "tuna_egg_potato_bowl",
+      "name": "Tuna, egg and potato bowl",
+      "minutes": 5,
+      "servings": 1,
+      "nutrition": { "kcal": 615, "protein_g": 48, "carbs_g": 53, "fat_g": 22 },
+      "ingredients": [
+        { "name": "Potatoes", "amount": 250, "unit": "g", "note": "boiled in advance" },
+        { "name": "Tuna in its own juice", "amount": 1, "unit": "can" },
+        { "name": "Eggs", "amount": 2, "unit": "pc", "note": "hard-boiled in advance", "shopping_item": "Eggs, size L" },
+        { "name": "Pickled cucumbers", "amount": 2, "unit": "pc", "shopping_item": "Pickled cucumbers (ogorki kiszone)" },
+        { "name": "Onion", "amount": 0.25, "unit": "pc" },
+        { "name": "Olive oil", "amount": 10, "unit": "ml", "pantry": true },
+        { "name": "Mustard", "amount": 5, "unit": "ml", "pantry": true, "shopping_item": "Mustard, salt, pepper, sweet paprika, cinnamon" },
+        { "name": "Tomatoes", "amount": 150, "unit": "g" }
+      ],
+      "steps": ["Cube the potatoes, quarter the eggs, chop the cucumbers and onion.", "Mix with the drained tuna, oil, mustard, salt and pepper.", "Serve with the tomatoes on the side."]
+    },
+    {
+      "id": "omelette_potatoes",
+      "name": "Omelette with potatoes",
+      "minutes": 10,
+      "servings": 1,
+      "nutrition": { "kcal": 570, "protein_g": 33, "carbs_g": 51, "fat_g": 26 },
+      "ingredients": [
+        { "name": "Eggs", "amount": 4, "unit": "pc", "shopping_item": "Eggs, size L" },
+        { "name": "Potatoes", "amount": 250, "unit": "g", "note": "boiled in advance" },
+        { "name": "Olive oil", "amount": 5, "unit": "ml", "pantry": true },
+        { "name": "Tomatoes", "amount": 150, "unit": "g" }
+      ],
+      "steps": ["Brown the sliced potatoes in the oil for 4 minutes.", "Pour the beaten, salted eggs over them, cover, and cook on low heat for 4-5 minutes until set.", "Serve with the tomatoes."]
+    },
+    {
+      "id": "sweet",
+      "name": "Planned sweet",
+      "minutes": 0,
+      "servings": 1,
+      "nutrition": { "kcal": 200, "protein_g": 3, "carbs_g": 22, "fat_g": 12 },
+      "ingredients": [
+        { "name": "Sweet of choice", "amount": 1, "unit": "portion", "note": "about 200 kcal, for example 35 g of chocolate", "shopping_item": "Sweets" }
+      ],
+      "steps": ["Eat after dinner, portioned out of the package first."]
+    }
+  ],
+  "days": [
+    {
+      "day": "mon",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "chicken_rice_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "tuna_egg_potato_bowl" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    },
+    {
+      "day": "tue",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "chicken_rice_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "tuna_egg_potato_bowl" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    },
+    {
+      "day": "wed",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "chicken_rice_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "omelette_potatoes" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    },
+    {
+      "day": "thu",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "chicken_rice_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "tuna_egg_potato_bowl" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    },
+    {
+      "day": "fri",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "turkey_buckwheat_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "omelette_potatoes" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    },
+    {
+      "day": "sat",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "turkey_buckwheat_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "tuna_egg_potato_bowl" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    },
+    {
+      "day": "sun",
+      "meals": [
+        { "slot": "breakfast", "recipe": "skyr_oats" },
+        { "slot": "lunch", "recipe": "turkey_buckwheat_veg" },
+        { "slot": "snack", "recipe": "shake_pb_bread_apple" },
+        { "slot": "dinner", "recipe": "omelette_potatoes" },
+        { "slot": "sweet", "recipe": "sweet" }
+      ]
+    }
+  ],
+  "shopping_list": [
+    { "name": "Natural skyr (skyr naturalny)", "amount": 2100, "unit": "g", "section": "Dairy and eggs", "note": "14 cups of 150 g" },
+    { "name": "Eggs, size L", "amount": 20, "unit": "pc", "section": "Dairy and eggs" },
+    { "name": "Chicken breast fillet", "amount": 800, "unit": "g", "section": "Meat and fish" },
+    { "name": "Turkey breast fillet", "amount": 600, "unit": "g", "section": "Meat and fish", "note": "Freeze on shopping day, move to the fridge on Tuesday night" },
+    { "name": "Tuna in its own juice", "amount": 4, "unit": "can", "section": "Meat and fish" },
+    { "name": "Bananas", "amount": 7, "unit": "pc", "section": "Fruit and vegetables" },
+    { "name": "Apples", "amount": 7, "unit": "pc", "section": "Fruit and vegetables" },
+    { "name": "Potatoes", "amount": 2000, "unit": "g", "section": "Fruit and vegetables" },
+    { "name": "Tomatoes", "amount": 1000, "unit": "g", "section": "Fruit and vegetables" },
+    { "name": "Onion", "amount": 1, "unit": "pc", "section": "Fruit and vegetables" },
+    { "name": "Frozen vegetable mix", "amount": 1350, "unit": "g", "section": "Fruit and vegetables", "note": "3 bags of 450 g" },
+    { "name": "Rolled oats (platki owsiane gorskie)", "amount": 500, "unit": "g", "section": "Dry goods" },
+    { "name": "Rice in bags", "amount": 400, "unit": "g", "section": "Dry goods", "note": "1 box of 4 x 100 g" },
+    { "name": "Buckwheat in bags (kasza gryczana)", "amount": 400, "unit": "g", "section": "Dry goods", "note": "1 box of 4 x 100 g, one bag is left over" },
+    { "name": "Walnuts", "amount": 150, "unit": "g", "section": "Dry goods" },
+    { "name": "Sliced rye bread", "amount": 500, "unit": "g", "section": "Dry goods", "note": "About 14 slices; freeze half on day one" },
+    { "name": "Peanut butter, 100% peanuts", "amount": 1, "unit": "jar", "section": "Dry goods", "note": "The week uses 140 g" },
+    { "name": "Pickled cucumbers (ogorki kiszone)", "amount": 1, "unit": "jar", "section": "Dry goods" },
+    { "name": "Sweets", "amount": 7, "unit": "portion", "section": "Dry goods", "note": "About 200 kcal each" },
+    { "name": "Protein powder", "amount": 210, "unit": "g", "section": "Pantry", "pantry": true },
+    { "name": "Olive oil", "amount": 140, "unit": "ml", "section": "Pantry", "pantry": true },
+    { "name": "Mustard, salt, pepper, sweet paprika, cinnamon", "amount": 1, "unit": "set", "section": "Pantry", "pantry": true }
+  ],
+  "prep_sessions": [
+    {
+      "day": "sun",
+      "title": "Chicken and vegetables for four lunches, potatoes and eggs for Monday to Wednesday",
+      "minutes": 35,
+      "steps": [
+        "Heat the oven to 200 C. Boil 750 g of potatoes in their skins, 20-25 minutes.",
+        "Cut 800 g of chicken into strips, toss with 4 teaspoons of oil, paprika, salt and pepper, roast 18-20 minutes.",
+        "Fry 2 bags of frozen vegetables in 4 teaspoons of oil, 6-8 minutes.",
+        "Boil 4 eggs for 9 minutes, then cool in cold water.",
+        "Fill 4 lunch boxes with a quarter of the chicken and vegetables each.",
+        "Freeze the Thursday box and move it to the fridge on Wednesday night.",
+        "Boil one bag of rice for Monday's lunch."
+      ]
+    },
+    {
+      "day": "wed",
+      "title": "Turkey and vegetables for three lunches, potatoes and eggs for Thursday to Sunday",
+      "minutes": 35,
+      "steps": [
+        "Heat the oven to 200 C. Boil 1 kg of potatoes.",
+        "Cut 600 g of turkey into strips, toss with 3 teaspoons of oil, paprika, salt and pepper, roast 15-18 minutes.",
+        "Fry 1 bag of frozen vegetables in 3 teaspoons of oil.",
+        "Boil 4 eggs for 9 minutes.",
+        "Fill 3 lunch boxes with a third of the turkey and vegetables each."
+      ]
+    }
+  ],
+  "notes": ["Rice and buckwheat are never batch-cooked. Boil one bag the evening before, cool it under cold running water, refrigerate within the hour, and eat it within 24 hours, reheated once."]
+}

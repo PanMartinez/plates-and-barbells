@@ -1,0 +1,221 @@
+{
+  "format": "training-plan",
+  "version": 2,
+  "id": "strength_2027",
+  "name": "2027 strength plan: shoulder-safe hypertrophy",
+  "description": "Two full-body sessions a week plus one optional session, 19 weeks, built around a recovering right shoulder. Pulling volume is about double pressing volume.",
+  "start_date": "2027-01-04",
+  "weeks": 19,
+  "units": "kg",
+  "rules": {
+    "target_rir": 2,
+    "progression": "double",
+    "deload_weeks": [6, 12, 18],
+    "deload_set_reduction": 1,
+    "set_overrides": [
+      {
+        "from_week": 13,
+        "muscle_groups": ["legs"],
+        "sets": 2
+      }
+    ],
+    "pain_hold": { "applies_to_ladder": "main_press", "during_session_above": 3, "next_morning_above": 0, "hold_weeks": 2 },
+    "avoid": ["dips", "behind-the-neck presses", "upright rows", "heavy barbell overhead presses"]
+  },
+  "warmup": [
+    { "name": "Band pull-aparts", "prescription": "2 x 15" },
+    { "name": "Band external rotation, elbow at the side", "prescription": "2 x 12 per arm" },
+    { "name": "Scapular push-ups", "prescription": "2 x 10" },
+    { "name": "Wall slides", "prescription": "2 x 8" }
+  ],
+  "exercises": [
+    { "id": "push_up", "name": "Push-up, slow lowering", "muscle_group": "chest", "equipment": "bodyweight", "tracking": "bodyweight_reps", "increment": 0 },
+    { "id": "incline_db_press_neutral", "name": "Neutral-grip dumbbell press, 15-30 degree incline", "muscle_group": "chest", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 2 },
+    { "id": "flat_db_press", "name": "Flat dumbbell press", "muscle_group": "chest", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 2 },
+    { "id": "barbell_bench_press", "name": "Barbell bench press", "muscle_group": "chest", "equipment": "barbell", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "chest_supported_row", "name": "Chest-supported row", "muscle_group": "back", "equipment": "machine", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "landmine_press_half_kneeling", "name": "Half-kneeling landmine press", "muscle_group": "shoulders", "equipment": "barbell", "tracking": "weight_reps", "increment": 1.25, "unilateral": true },
+    { "id": "lat_pulldown_neutral", "name": "Neutral-grip lat pulldown", "muscle_group": "back", "equipment": "cable", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "romanian_deadlift", "name": "Romanian deadlift", "muscle_group": "legs", "equipment": "barbell", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "face_pull", "name": "Face pull", "muscle_group": "shoulders", "equipment": "cable", "tracking": "weight_reps", "increment": 1.25 },
+    { "id": "cable_external_rotation", "name": "Cable external rotation", "muscle_group": "shoulders", "equipment": "cable", "tracking": "weight_reps", "increment": 1.25, "unilateral": true },
+    { "id": "pallof_press", "name": "Pallof press", "muscle_group": "core", "equipment": "cable", "tracking": "weight_reps", "increment": 1.25, "unilateral": true },
+    { "id": "goblet_squat", "name": "Goblet squat", "muscle_group": "legs", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 2 },
+    { "id": "high_bar_squat", "name": "High-bar or safety-bar squat", "muscle_group": "legs", "equipment": "barbell", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "trap_bar_deadlift", "name": "Trap-bar deadlift", "muscle_group": "legs", "equipment": "barbell", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "hip_thrust", "name": "Hip thrust", "muscle_group": "legs", "equipment": "barbell", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "bulgarian_split_squat", "name": "Bulgarian split squat", "muscle_group": "legs", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 2, "unilateral": true },
+    { "id": "one_arm_db_row", "name": "One-arm dumbbell row", "muscle_group": "back", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 2, "unilateral": true },
+    { "id": "standing_calf_raise", "name": "Standing calf raise", "muscle_group": "legs", "equipment": "machine", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "seated_calf_raise", "name": "Seated calf raise", "muscle_group": "legs", "equipment": "machine", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "lateral_raise", "name": "Lateral raise, arms slightly forward", "muscle_group": "shoulders", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 1 },
+    { "id": "dead_bug", "name": "Dead bug", "muscle_group": "core", "equipment": "bodyweight", "tracking": "bodyweight_reps", "increment": 0 },
+    { "id": "hanging_knee_raise", "name": "Hanging knee raise", "muscle_group": "core", "equipment": "bodyweight", "tracking": "bodyweight_reps", "increment": 0 },
+    { "id": "incline_db_press", "name": "Incline dumbbell press", "muscle_group": "chest", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 2 },
+    { "id": "seated_cable_row", "name": "Seated cable row", "muscle_group": "back", "equipment": "cable", "tracking": "weight_reps", "increment": 2.5 },
+    { "id": "cable_fly_low_to_high", "name": "Low-to-high cable fly", "muscle_group": "chest", "equipment": "cable", "tracking": "weight_reps", "increment": 1.25 },
+    { "id": "biceps_curl", "name": "Biceps curl", "muscle_group": "arms", "equipment": "dumbbell", "tracking": "weight_reps", "increment": 1 },
+    { "id": "rope_pushdown", "name": "Rope pushdown", "muscle_group": "arms", "equipment": "cable", "tracking": "weight_reps", "increment": 1.25 },
+    { "id": "side_plank", "name": "Side plank", "muscle_group": "core", "equipment": "bodyweight", "tracking": "time", "increment": 0, "unilateral": true }
+  ],
+  "ladders": [
+    {
+      "id": "main_press",
+      "name": "Pressing ladder",
+      "advance": "manual",
+      "note": "Hold each stage until it is pain-free and the chest is clearly doing the work.",
+      "stages": [
+        { "stage": 1, "earliest_week": 1, "exercise": "push_up" },
+        { "stage": 2, "earliest_week": 4, "exercise": "incline_db_press_neutral" },
+        { "stage": 3, "earliest_week": 9, "exercise": "flat_db_press" },
+        { "stage": 4, "earliest_week": 13, "exercise": "barbell_bench_press", "optional": true, "note": "Start at half the old working weight, 3 x 8, elbows at 45-60 degrees." }
+      ]
+    }
+  ],
+  "workouts": [
+    {
+      "id": "gym_a",
+      "name": "Gym A: upper body",
+      "weekday": "mon",
+      "optional": false,
+      "items": [
+        {
+          "ladder": "main_press",
+          "sets": 3,
+          "reps": [8, 12],
+          "note": "3 seconds down, shoulder blades back and down"
+        },
+        {
+          "exercise": "chest_supported_row",
+          "sets": 3,
+          "reps": [8, 12],
+          "note": "Pause at the top"
+        },
+        {
+          "exercise": "landmine_press_half_kneeling",
+          "sets": 3,
+          "reps": [8, 10],
+          "per_side": true
+        },
+        {
+          "exercise": "lat_pulldown_neutral",
+          "sets": 3,
+          "reps": [8, 12]
+        },
+        {
+          "exercise": "romanian_deadlift",
+          "sets": 2,
+          "reps": [8, 8],
+          "rir": 3,
+          "note": "Light, legs must be fresh for Tuesday's run"
+        },
+        {
+          "exercise": "face_pull",
+          "sets": 2,
+          "reps": [15, 15]
+        },
+        {
+          "exercise": "cable_external_rotation",
+          "sets": 2,
+          "reps": [12, 12],
+          "per_side": true
+        },
+        {
+          "exercise": "pallof_press",
+          "sets": 2,
+          "reps": [10, 10],
+          "per_side": true
+        }
+      ]
+    },
+    {
+      "id": "gym_b",
+      "name": "Gym B: legs and back",
+      "weekday": "thu",
+      "optional": false,
+      "items": [
+        {
+          "exercise": "goblet_squat",
+          "alternatives": ["high_bar_squat"],
+          "sets": 3,
+          "reps": [6, 8],
+          "note": "No low-bar position, it strains the shoulder"
+        },
+        {
+          "exercise": "trap_bar_deadlift",
+          "alternatives": ["hip_thrust"],
+          "sets": 3,
+          "reps": [6, 8]
+        },
+        {
+          "exercise": "bulgarian_split_squat",
+          "sets": 2,
+          "reps": [8, 8],
+          "per_side": true
+        },
+        {
+          "exercise": "one_arm_db_row",
+          "sets": 3,
+          "reps": [8, 12],
+          "per_side": true
+        },
+        {
+          "exercise": "standing_calf_raise",
+          "sets": 3,
+          "reps": [10, 12]
+        },
+        {
+          "exercise": "seated_calf_raise",
+          "sets": 2,
+          "reps": [12, 15]
+        },
+        {
+          "exercise": "lateral_raise",
+          "sets": 2,
+          "reps": [12, 15],
+          "note": "Light, stop below shoulder height if it pinches"
+        },
+        {
+          "exercise": "dead_bug",
+          "alternatives": ["hanging_knee_raise"],
+          "sets": 2,
+          "reps": [10, 10]
+        }
+      ]
+    },
+    {
+      "id": "gym_c",
+      "name": "Gym C: definition work",
+      "weekday": "sun",
+      "optional": true,
+      "items": [
+        {
+          "exercise": "incline_db_press",
+          "sets": 3,
+          "reps": [10, 12]
+        },
+        {
+          "exercise": "seated_cable_row",
+          "sets": 3,
+          "reps": [10, 12]
+        },
+        {
+          "exercise": "cable_fly_low_to_high",
+          "sets": 2,
+          "reps": [12, 15]
+        },
+        {
+          "exercise": "biceps_curl",
+          "sets": 2,
+          "reps": [10, 12]
+        },
+        {
+          "exercise": "rope_pushdown",
+          "sets": 2,
+          "reps": [10, 12]
+        },
+        { "exercise": "side_plank", "sets": 2, "seconds": 30, "per_side": true }
+      ]
+    }
+  ]
+}
