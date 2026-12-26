@@ -13,8 +13,8 @@ Every new screen follows this document.
 - `frontend/src/index.css`: maps the variables to Tailwind (`text-signal`, `bg-fg`, `text-hero`…).
 - `frontend/src/ui/kit.tsx`: the shared components.
 
-If a Content-Security-Policy is added at deployment, it must allow the inline boot script and
-style by hash.
+The built page has a Content-Security-Policy (`frontend/csp.ts`) that allows the inline boot script
+and style by hash. Any other inline script or remote address is blocked.
 
 ## Tokens
 
@@ -71,4 +71,5 @@ A custom colour below 4.5:1 contrast against `--bg` is blocked, and the measured
   timer and Finish button.
 - Tailwind's default palette, type scale and radii are switched off in `index.css`, so only token
   sizes and colours work.
-- `favicon.svg` is a static file: its colours are copied from the tokens by hand.
+- `favicon.svg` is a static file: its colours are copied from the tokens by hand. After changing it,
+  run `frontend/scripts/icons.sh` to redraw the PNG icons.

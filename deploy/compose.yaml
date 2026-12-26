@@ -1,0 +1,77 @@
+# The API on the droplet. Settings come from deploy/.env; the steps are in README.md.
+name: plates
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plates
+      POSTGRES_DB: plates
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in deploy/.env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first-time setup PostgreSQL only listens on its local socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "plates"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: plates-api
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://plates:${POSTGRES_PASSWORD}@db:5432/plates
+      INITIAL_USERNAME: ${INITIAL_USERNAME:-}
+      INITIAL_PASSWORD: ${INITIAL_PASSWORD:-}
+      INITIAL_TIMEZONE: ${INITIAL_TIMEZONE:-Europe/Warsaw}
+      CORS_ORIGINS: ${APP_ORIGIN:?set it in deploy/.env}
+      PUBLIC_BASE_URL: https://${API_HOST:?set it in deploy/.env}
+      # Take the visitor's address from the proxy, so failed logins are counted per visitor.
+      FORWARDED_ALLOW_IPS: 127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    ports:
+      # This machine only: for checks, and for a proxy that already runs on the droplet.
+      - 127.0.0.1:${API_PORT:-8000}:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    logging: *logging
+
+  # Runs when COMPOSE_PROFILES=caddy. Leave it out if something else owns ports 80 and 443.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [caddy]
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      API_HOST: ${API_HOST}
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *logging
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

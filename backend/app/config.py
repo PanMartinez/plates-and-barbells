@@ -2,9 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,7 +30,8 @@ class Settings(BaseSettings):
     authoring_guide: Path = REPO_ROOT / "docs" / "ai-authoring-guide.md"
 
     # Comma-separated list of allowed browser origins, for example https://app.example.com
-    cors_origins: list[str] = Field(default_factory=list)
+    # NoDecode: without it, pydantic-settings expects the variable to hold JSON.
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
     session_token_days: int = 90
     login_max_failures: int = 5

@@ -79,6 +79,8 @@ export default function TodayPage() {
 
   async function start(template: Template) {
     unlockAudio()
+    // Ask the browser not to clear sets that are still waiting to be sent.
+    void navigator.storage?.persist?.().catch(() => undefined)
     setStarting(true)
     setError(null)
     const plan = await planForStart(template.id)

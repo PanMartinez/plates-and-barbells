@@ -1,0 +1,11 @@
+# Only what the API image needs. Everything else, including .env files, stays out.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/alembic.ini
+!backend/alembic
+!backend/app
+!docs/ai-authoring-guide.md
+!training-plan.json
+!meal-plan.json
+**/__pycache__

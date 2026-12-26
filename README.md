@@ -9,8 +9,8 @@ with a shopping list.
 - [`docs/ai-authoring-guide.md`](docs/ai-authoring-guide.md): how an AI writes plans and targets;
   served by the API and the MCP server
 - [`docs/design.md`](docs/design.md): the visual design every screen follows
-
-> Status: milestone 6 of 7. Deployment and DNS are documented in milestone 7.
+- [`docs/roadmap.md`](docs/roadmap.md): what is done and what comes next
+- `deploy/`: Docker Compose, Caddy, backup and restore for the server
 
 ## Local setup (backend)
 
@@ -122,7 +122,8 @@ nothing else, and can be revoked at any time.
     --header "Authorization: Bearer <token>"
   ```
 
-- **Claude on the web, desktop and phone** needs the API on a public HTTPS address (milestone 7).
+- **Claude on the web, desktop and phone** needs the API on a public HTTPS address
+  (see Deployment).
   Add a custom connector with `https://<api address>/mcp`, choose API key as the sign-in, and send
   the token as `Authorization: Bearer`.
 
@@ -131,6 +132,87 @@ the public version.
 
 `docs/ai-authoring-guide.md` is read from disk by the API (`AUTHORING_GUIDE` changes the path). A
 test compares its field tables and examples with the code.
+
+## Deployment
+
+The API and PostgreSQL run on a server with Docker Compose, and the app is a static site on Vercel.
+`<domain>` stands for a domain you own.
+
+### 1. DNS
+
+| Type | Name | Value |
+|---|---|---|
+| `A` | `api.<domain>` | the server's IPv4 address |
+| `AAAA` | `api.<domain>` | its IPv6 address; leave this out if it has none |
+| `CNAME` | `app.<domain>` | the target Vercel shows when you add the domain there |
+
+Create the `api` record first: Caddy needs it to get the HTTPS certificate.
+
+### 2. The API on the droplet
+
+You need Docker with Compose v2, a clone of this repository, and ports 80 and 443 open.
+
+```sh
+cd plates-and-barbells/deploy
+cp .env.example .env && chmod 600 .env      # then fill it in; every value is explained there
+docker compose up -d --build --wait
+curl https://api.<domain>/health            # {"status":"ok"}
+```
+
+The first start creates your user and imports both plans. Once you have signed in, clear
+`INITIAL_PASSWORD` in `.env`.
+
+- **Update:** `git pull && docker compose up -d --build --wait`. Migrations run at startup, so make
+  a backup first.
+- **Logs:** `docker compose logs -f api`
+- **Change the password:** `docker compose exec api python -m app.cli set-password <username>`
+
+**If the server already has a web server on ports 80 and 443,** set `COMPOSE_PROFILES=` (empty) in
+`.env` and point that server at `127.0.0.1:8000` (`API_PORT` changes the port). For nginx, inside
+the HTTPS `server` block for `api.<domain>`:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_buffering off;
+    client_max_body_size 5m;
+}
+```
+
+### 3. The app on Vercel
+
+1. Import the repository and set **Root Directory** to `frontend`. `frontend/vercel.json` holds
+   the rest.
+2. Add the environment variable `VITE_API_URL` = `https://api.<domain>`. It is built into the site,
+   so deploy again after changing it.
+3. Under **Domains**, add `app.<domain>` and create the `CNAME` it shows.
+
+The API accepts one browser address, `APP_ORIGIN` in `deploy/.env`. Preview deployments therefore
+load but cannot sign in.
+
+### 4. The phone
+
+Open `https://app.<domain>`, sign in, and add it to the home screen from the browser's share or
+menu button. Sign in again in the installed app if it asks: iPhones keep its storage separate.
+
+### Backup and restore
+
+Both are run by hand in `deploy/` on the server, while the app is running.
+
+```sh
+./backup.sh                                 # prints the file it wrote in deploy/backups/
+./restore.sh backups/plates-<time>.dump     # asks first; replaces all current data
+```
+
+A backup on the same server does not survive losing that server, so copy it elsewhere. `restore.sh`
+backs up the current data first and loads the file next to the live database, so a damaged file
+changes nothing. On a new server, do step 2 and then restore.
+
+To move the data of a local setup to the server, create the file with
+`pg_dump --format=custom --no-owner plates > local.dump`, copy it over and restore it.
 
 ## Checks
 
