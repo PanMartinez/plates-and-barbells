@@ -81,7 +81,11 @@
       "ImportPreview": {
         "properties": {
           "action": {
-            "enum": ["create", "update", "copy"],
+            "enum": [
+              "create",
+              "update",
+              "copy"
+            ],
             "title": "Action",
             "type": "string"
           },
@@ -118,7 +122,13 @@
             "type": "boolean"
           }
         },
-        "required": ["format", "target_key", "target_name", "action", "will_activate"],
+        "required": [
+          "format",
+          "target_key",
+          "target_name",
+          "action",
+          "will_activate"
+        ],
         "title": "ImportPreview",
         "type": "object"
       },
@@ -134,7 +144,10 @@
             "$ref": "#/components/schemas/ValidationReport"
           }
         },
-        "required": ["report", "id"],
+        "required": [
+          "report",
+          "id"
+        ],
         "title": "ImportResult",
         "type": "object"
       },
@@ -163,12 +176,18 @@
           },
           "severity": {
             "default": "error",
-            "enum": ["error", "warning"],
+            "enum": [
+              "error",
+              "warning"
+            ],
             "title": "Severity",
             "type": "string"
           }
         },
-        "required": ["path", "message"],
+        "required": [
+          "path",
+          "message"
+        ],
         "title": "IssueModel",
         "type": "object"
       },
@@ -311,6 +330,42 @@
         "title": "ItemPlan",
         "type": "object"
       },
+      "LadderMove": {
+        "description": "A stage change to offer. It happens only when the user confirms it.",
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseBrief"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "integer"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suggested first weight, editable.",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "stage",
+          "exercise",
+          "weight",
+          "reason"
+        ],
+        "title": "LadderMove",
+        "type": "object"
+      },
       "LadderOut": {
         "properties": {
           "current_stage": {
@@ -325,6 +380,16 @@
           "key": {
             "title": "Key",
             "type": "string"
+          },
+          "move": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LadderMove"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "title": "Name",
@@ -349,7 +414,14 @@
             "type": "array"
           }
         },
-        "required": ["id", "key", "name", "note", "current_stage", "stages"],
+        "required": [
+          "id",
+          "key",
+          "name",
+          "note",
+          "current_stage",
+          "stages"
+        ],
         "title": "LadderOut",
         "type": "object"
       },
@@ -387,8 +459,34 @@
             "type": "integer"
           }
         },
-        "required": ["stage", "exercise", "earliest_week", "optional", "note", "available"],
+        "required": [
+          "stage",
+          "exercise",
+          "earliest_week",
+          "optional",
+          "note",
+          "available"
+        ],
         "title": "LadderStageOut",
+        "type": "object"
+      },
+      "LadderStageSet": {
+        "properties": {
+          "current_stage": {
+            "title": "Current Stage",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "current_stage"
+        ],
+        "title": "LadderStageSet",
         "type": "object"
       },
       "LastPerformance": {
@@ -417,7 +515,12 @@
             "type": "array"
           }
         },
-        "required": ["session_id", "date", "exercise_id", "sets"],
+        "required": [
+          "session_id",
+          "date",
+          "exercise_id",
+          "sets"
+        ],
         "title": "LastPerformance",
         "type": "object"
       },
@@ -436,7 +539,10 @@
             "type": "string"
           }
         },
-        "required": ["username", "password"],
+        "required": [
+          "username",
+          "password"
+        ],
         "title": "LoginRequest",
         "type": "object"
       },
@@ -458,7 +564,10 @@
             "type": "string"
           }
         },
-        "required": ["token", "expires_at"],
+        "required": [
+          "token",
+          "expires_at"
+        ],
         "title": "LoginResponse",
         "type": "object"
       },
@@ -493,14 +602,74 @@
             "type": "string"
           }
         },
-        "required": ["id", "key", "name", "description", "is_active"],
+        "required": [
+          "id",
+          "key",
+          "name",
+          "description",
+          "is_active"
+        ],
         "title": "MealPlanOut",
+        "type": "object"
+      },
+      "PainCheck": {
+        "description": "The one question asked on a later day about the last session.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "template_name": {
+            "title": "Template Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "template_name",
+          "date"
+        ],
+        "title": "PainCheck",
+        "type": "object"
+      },
+      "PainNextDayPut": {
+        "properties": {
+          "pain": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the question is skipped.",
+            "title": "Pain"
+          }
+        },
+        "required": [
+          "pain"
+        ],
+        "title": "PainNextDayPut",
         "type": "object"
       },
       "PreviewChange": {
         "properties": {
           "action": {
-            "enum": ["create", "update", "unchanged", "delete"],
+            "enum": [
+              "create",
+              "update",
+              "unchanged",
+              "delete"
+            ],
             "title": "Action",
             "type": "string"
           },
@@ -523,7 +692,10 @@
           "matched_by": {
             "anyOf": [
               {
-                "enum": ["id", "name"],
+                "enum": [
+                  "id",
+                  "name"
+                ],
                 "type": "string"
               },
               {
@@ -538,7 +710,12 @@
             "type": "string"
           }
         },
-        "required": ["entity", "key", "name", "action"],
+        "required": [
+          "entity",
+          "key",
+          "name",
+          "action"
+        ],
         "title": "PreviewChange",
         "type": "object"
       },
@@ -579,7 +756,16 @@
             "type": "integer"
           }
         },
-        "required": ["id", "key", "name", "units", "week", "weeks", "is_deload", "started"],
+        "required": [
+          "id",
+          "key",
+          "name",
+          "units",
+          "week",
+          "weeks",
+          "is_deload",
+          "started"
+        ],
         "title": "ProgramBrief",
         "type": "object"
       },
@@ -640,6 +826,166 @@
         "title": "ProgramOut",
         "type": "object"
       },
+      "ReportOut": {
+        "properties": {
+          "effort": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effort"
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energy"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pain": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain"
+          },
+          "pain_next_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Next Day"
+          },
+          "pain_next_day_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pain Next Day At"
+          },
+          "sleep": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sleep"
+          },
+          "soreness": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Soreness"
+            },
+            "title": "Soreness",
+            "type": "object"
+          }
+        },
+        "required": [
+          "pain",
+          "effort",
+          "energy",
+          "sleep",
+          "soreness",
+          "note",
+          "pain_next_day",
+          "pain_next_day_at"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportPut": {
+        "description": "The post-workout report. Safe to send again: it replaces the previous answers.",
+        "properties": {
+          "effort": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Effort",
+            "type": "integer"
+          },
+          "energy": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Energy",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pain": {
+            "description": "Shoulder or joint pain during the session.",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Pain",
+            "type": "integer"
+          },
+          "sleep": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Sleep",
+            "type": "integer"
+          },
+          "soreness": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Soreness"
+            },
+            "description": "By muscle group.",
+            "maxProperties": 30,
+            "title": "Soreness",
+            "type": "object"
+          }
+        },
+        "required": [
+          "pain",
+          "effort",
+          "energy",
+          "sleep"
+        ],
+        "title": "ReportPut",
+        "type": "object"
+      },
       "SessionOut": {
         "properties": {
           "ended_at": {
@@ -674,6 +1020,16 @@
           "program_week": {
             "title": "Program Week",
             "type": "integer"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sets": {
             "items": {
@@ -716,7 +1072,8 @@
           "started_at",
           "ended_at",
           "status",
-          "sets"
+          "sets",
+          "report"
         ],
         "title": "SessionOut",
         "type": "object"
@@ -758,12 +1115,18 @@
             "title": "Template Id"
           }
         },
-        "required": ["started_at"],
+        "required": [
+          "started_at"
+        ],
         "title": "SessionPut",
         "type": "object"
       },
       "SessionStatus": {
-        "enum": ["in_progress", "completed", "abandoned"],
+        "enum": [
+          "in_progress",
+          "completed",
+          "abandoned"
+        ],
         "title": "SessionStatus",
         "type": "string"
       },
@@ -1026,14 +1389,62 @@
             "title": "Weight"
           }
         },
-        "required": ["exercise_id", "set_number", "performed_at"],
+        "required": [
+          "exercise_id",
+          "set_number",
+          "performed_at"
+        ],
         "title": "SetPut",
         "type": "object"
       },
       "SetType": {
-        "enum": ["warmup", "working"],
+        "enum": [
+          "warmup",
+          "working"
+        ],
         "title": "SetType",
         "type": "string"
+      },
+      "Soreness": {
+        "enum": [
+          "none",
+          "mild",
+          "strong"
+        ],
+        "title": "Soreness",
+        "type": "string"
+      },
+      "StagePut": {
+        "properties": {
+          "stage": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Stage",
+            "type": "integer"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First weight at the new stage.",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "stage"
+        ],
+        "title": "StagePut",
+        "type": "object"
       },
       "TargetOut": {
         "properties": {
@@ -1109,15 +1520,119 @@
         "title": "TargetOut",
         "type": "object"
       },
+      "TargetPut": {
+        "description": "The user's own target for an item's current exercise.",
+        "properties": {
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "sets"
+        ],
+        "title": "TargetPut",
+        "type": "object"
+      },
+      "TargetReview": {
+        "properties": {
+          "proposed": {
+            "description": "Targets waiting to be accepted.",
+            "title": "Proposed",
+            "type": "integer"
+          },
+          "template": {
+            "$ref": "#/components/schemas/TemplateBrief"
+          }
+        },
+        "required": [
+          "template",
+          "proposed"
+        ],
+        "title": "TargetReview",
+        "type": "object"
+      },
       "TargetSource": {
-        "enum": ["rules", "user", "ai"],
+        "enum": [
+          "rules",
+          "user",
+          "ai"
+        ],
         "title": "TargetSource",
         "type": "string"
       },
       "TargetStatus": {
-        "enum": ["proposed", "accepted", "overridden"],
+        "enum": [
+          "proposed",
+          "accepted",
+          "overridden"
+        ],
         "title": "TargetStatus",
         "type": "string"
+      },
+      "TargetsAccept": {
+        "properties": {
+          "ids": {
+            "description": "The targets that were shown to the user.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "TargetsAccept",
+        "type": "object"
       },
       "TemplateBrief": {
         "properties": {
@@ -1149,7 +1664,13 @@
             ]
           }
         },
-        "required": ["id", "key", "name", "weekday", "optional"],
+        "required": [
+          "id",
+          "key",
+          "name",
+          "weekday",
+          "optional"
+        ],
         "title": "TemplateBrief",
         "type": "object"
       },
@@ -1196,6 +1717,16 @@
               }
             ]
           },
+          "pain_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PainCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "program": {
             "anyOf": [
               {
@@ -1205,6 +1736,13 @@
                 "type": "null"
               }
             ]
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/TargetReview"
+            },
+            "title": "Reviews",
+            "type": "array"
           },
           "scheduled": {
             "anyOf": [
@@ -1267,14 +1805,18 @@
             "title": "Expires In Days"
           },
           "name": {
-            "examples": ["Claude connector"],
+            "examples": [
+              "Claude connector"
+            ],
             "maxLength": 100,
             "minLength": 1,
             "title": "Name",
             "type": "string"
           }
         },
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "title": "TokenCreate",
         "type": "object"
       },
@@ -1423,7 +1965,11 @@
         "type": "object"
       },
       "Tracking": {
-        "enum": ["weight_reps", "bodyweight_reps", "time"],
+        "enum": [
+          "weight_reps",
+          "bodyweight_reps",
+          "time"
+        ],
         "title": "Tracking",
         "type": "string"
       },
@@ -1443,7 +1989,11 @@
             "type": "string"
           }
         },
-        "required": ["id", "username", "timezone"],
+        "required": [
+          "id",
+          "username",
+          "timezone"
+        ],
         "title": "UserOut",
         "type": "object"
       },
@@ -1479,7 +2029,11 @@
             "type": "string"
           }
         },
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError",
         "type": "object"
       },
@@ -1577,7 +2131,15 @@
         "type": "object"
       },
       "Weekday": {
-        "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+        "enum": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
         "title": "Weekday",
         "type": "string"
       },
@@ -1590,8 +2152,28 @@
             "title": "Items",
             "type": "array"
           },
+          "pain_hold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why loads are held, if they are.",
+            "title": "Pain Hold"
+          },
           "program": {
             "$ref": "#/components/schemas/ProgramBrief"
+          },
+          "soreness_groups": {
+            "description": "Muscle groups of the last session, for the report.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Soreness Groups",
+            "type": "array"
           },
           "template": {
             "$ref": "#/components/schemas/TemplateBrief"
@@ -1607,7 +2189,12 @@
             "type": "array"
           }
         },
-        "required": ["template", "program", "warmup", "items"],
+        "required": [
+          "template",
+          "program",
+          "warmup",
+          "items"
+        ],
         "title": "WorkoutPlan",
         "type": "object"
       }
@@ -1668,7 +2255,9 @@
           }
         },
         "summary": "Login",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/auth/logout": {
@@ -1685,7 +2274,9 @@
           }
         ],
         "summary": "Logout",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/auth/me": {
@@ -1709,7 +2300,9 @@
           }
         ],
         "summary": "Me",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/exercises": {
@@ -1737,7 +2330,9 @@
           }
         ],
         "summary": "List Exercises",
-        "tags": ["exercises"]
+        "tags": [
+          "exercises"
+        ]
       }
     },
     "/exercises/{exercise_id}": {
@@ -1783,7 +2378,10 @@
           }
         ],
         "summary": "Get Exercise",
-        "tags": ["workouts", "exercises"]
+        "tags": [
+          "workouts",
+          "exercises"
+        ]
       }
     },
     "/exercises/{exercise_id}/last": {
@@ -1855,7 +2453,10 @@
           }
         ],
         "summary": "Exercise Last",
-        "tags": ["workouts", "exercises"]
+        "tags": [
+          "workouts",
+          "exercises"
+        ]
       }
     },
     "/exports/history.csv": {
@@ -1876,7 +2477,9 @@
           }
         ],
         "summary": "Export History",
-        "tags": ["exports"]
+        "tags": [
+          "exports"
+        ]
       }
     },
     "/health": {
@@ -1899,7 +2502,129 @@
           }
         },
         "summary": "Health",
-        "tags": ["health"]
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/items/{item_id}/target": {
+      "put": {
+        "description": "Set your own target. It stands until the exercise is next done.",
+        "operationId": "put_target",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Target",
+        "tags": [
+          "workouts",
+          "targets"
+        ]
+      }
+    },
+    "/ladders/{ladder_id}/stage": {
+      "put": {
+        "description": "Move a ladder to another stage, with an optional first weight.",
+        "operationId": "put_ladder_stage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ladder_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ladder Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StagePut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LadderStageSet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Ladder Stage",
+        "tags": [
+          "workouts",
+          "targets"
+        ]
       }
     },
     "/meal-plans": {
@@ -1927,7 +2652,9 @@
           }
         ],
         "summary": "List Meal Plans",
-        "tags": ["meal-plans"]
+        "tags": [
+          "meal-plans"
+        ]
       }
     },
     "/meal-plans/{meal_plan_id}/export": {
@@ -1969,7 +2696,9 @@
           }
         ],
         "summary": "Export Meal Plan",
-        "tags": ["meal-plans"]
+        "tags": [
+          "meal-plans"
+        ]
       }
     },
     "/packages/import": {
@@ -1985,7 +2714,10 @@
             "schema": {
               "default": "update",
               "description": "When the program or meal plan id already exists: update it in place, or import as a copy under a new id.",
-              "enum": ["update", "copy"],
+              "enum": [
+                "update",
+                "copy"
+              ],
               "title": "Mode",
               "type": "string"
             }
@@ -2050,7 +2782,9 @@
           }
         ],
         "summary": "Import Package",
-        "tags": ["packages"]
+        "tags": [
+          "packages"
+        ]
       }
     },
     "/packages/validate": {
@@ -2066,7 +2800,10 @@
             "schema": {
               "default": "update",
               "description": "When the program or meal plan id already exists: update it in place, or import as a copy under a new id.",
-              "enum": ["update", "copy"],
+              "enum": [
+                "update",
+                "copy"
+              ],
               "title": "Mode",
               "type": "string"
             }
@@ -2131,7 +2868,9 @@
           }
         ],
         "summary": "Validate",
-        "tags": ["packages"]
+        "tags": [
+          "packages"
+        ]
       }
     },
     "/programs": {
@@ -2159,7 +2898,9 @@
           }
         ],
         "summary": "List Programs",
-        "tags": ["programs"]
+        "tags": [
+          "programs"
+        ]
       }
     },
     "/programs/{program_id}/export": {
@@ -2201,7 +2942,9 @@
           }
         ],
         "summary": "Export Program",
-        "tags": ["programs"]
+        "tags": [
+          "programs"
+        ]
       }
     },
     "/schemas": {
@@ -2225,7 +2968,9 @@
           }
         },
         "summary": "List Schemas",
-        "tags": ["schemas"]
+        "tags": [
+          "schemas"
+        ]
       }
     },
     "/schemas/{fmt}/v{version}.json": {
@@ -2277,7 +3022,9 @@
           }
         },
         "summary": "Get Schema",
-        "tags": ["schemas"]
+        "tags": [
+          "schemas"
+        ]
       }
     },
     "/sessions": {
@@ -2345,7 +3092,9 @@
           }
         ],
         "summary": "List Sessions",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
       }
     },
     "/sessions/{session_id}": {
@@ -2391,7 +3140,9 @@
           }
         ],
         "summary": "Get Session",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
       },
       "put": {
         "description": "Start, update, finish or abandon a session. The id comes from the client.",
@@ -2446,7 +3197,128 @@
           }
         ],
         "summary": "Put Session",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
+    "/sessions/{session_id}/pain-next-day": {
+      "put": {
+        "description": "The answer to the question asked on a later day, or null when it is skipped.",
+        "operationId": "put_pain_next_day",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PainNextDayPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Pain Next Day",
+        "tags": [
+          "workouts",
+          "reports"
+        ]
+      }
+    },
+    "/sessions/{session_id}/report": {
+      "put": {
+        "operationId": "put_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Report",
+        "tags": [
+          "workouts",
+          "reports"
+        ]
       }
     },
     "/sessions/{session_id}/sets/{set_id}": {
@@ -2495,7 +3367,9 @@
           }
         ],
         "summary": "Delete Set",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
       },
       "put": {
         "operationId": "put_set",
@@ -2559,7 +3433,61 @@
           }
         ],
         "summary": "Put Set",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
+    "/targets/accept": {
+      "post": {
+        "description": "Accept proposed targets. Any that were replaced in the meantime are left out.",
+        "operationId": "accept_targets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetsAccept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TargetOut"
+                  },
+                  "title": "Response Accept Targets",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Targets",
+        "tags": [
+          "workouts",
+          "targets"
+        ]
       }
     },
     "/today": {
@@ -2583,7 +3511,9 @@
           }
         ],
         "summary": "Today",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
       }
     },
     "/tokens": {
@@ -2611,7 +3541,10 @@
           }
         ],
         "summary": "List Tokens",
-        "tags": ["auth", "tokens"]
+        "tags": [
+          "auth",
+          "tokens"
+        ]
       },
       "post": {
         "operationId": "create_token",
@@ -2653,7 +3586,10 @@
           }
         ],
         "summary": "Create Token",
-        "tags": ["auth", "tokens"]
+        "tags": [
+          "auth",
+          "tokens"
+        ]
       }
     },
     "/tokens/{token_id}": {
@@ -2692,7 +3628,10 @@
           }
         ],
         "summary": "Delete Token",
-        "tags": ["auth", "tokens"]
+        "tags": [
+          "auth",
+          "tokens"
+        ]
       }
     },
     "/workouts/{template_id}/plan": {
@@ -2739,7 +3678,9 @@
           }
         ],
         "summary": "Workout Plan",
-        "tags": ["workouts"]
+        "tags": [
+          "workouts"
+        ]
       }
     }
   }

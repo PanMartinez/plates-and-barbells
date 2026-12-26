@@ -60,5 +60,7 @@ export function plan(items: ItemPlan[] = [item()]): WorkoutPlan {
     },
     warmup: [{ name: 'Band pull-aparts', prescription: '2 x 15' }],
     items,
+    pain_hold: null,
+    soreness_groups: [],
   }
 }

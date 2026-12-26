@@ -146,6 +146,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/items/{item_id}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Target
+         * @description Set your own target. It stands until the exercise is next done.
+         */
+        put: operations["put_target"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ladders/{ladder_id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Ladder Stage
+         * @description Move a ladder to another stage, with an optional first weight.
+         */
+        put: operations["put_ladder_stage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meal-plans": {
         parameters: {
             query?: never;
@@ -332,6 +372,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions/{session_id}/pain-next-day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Pain Next Day
+         * @description The answer to the question asked on a later day, or null when it is skipped.
+         */
+        put: operations["put_pain_next_day"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{session_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Report */
+        put: operations["put_report"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions/{session_id}/sets/{set_id}": {
         parameters: {
             query?: never;
@@ -345,6 +422,26 @@ export interface paths {
         post?: never;
         /** Delete Set */
         delete: operations["delete_set"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/targets/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Targets
+         * @description Accept proposed targets. Any that were replaced in the meantime are left out.
+         */
+        post: operations["accept_targets"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -551,6 +648,22 @@ export interface components {
             /** Target Rir */
             target_rir: number;
         };
+        /**
+         * LadderMove
+         * @description A stage change to offer. It happens only when the user confirms it.
+         */
+        LadderMove: {
+            exercise: components["schemas"]["ExerciseBrief"];
+            /** Reason */
+            reason: string;
+            /** Stage */
+            stage: number;
+            /**
+             * Weight
+             * @description Suggested first weight, editable.
+             */
+            weight: number | null;
+        };
         /** LadderOut */
         LadderOut: {
             /** Current Stage */
@@ -562,6 +675,7 @@ export interface components {
             id: string;
             /** Key */
             key: string;
+            move?: components["schemas"]["LadderMove"] | null;
             /** Name */
             name: string;
             /** Note */
@@ -585,6 +699,16 @@ export interface components {
             optional: boolean;
             /** Stage */
             stage: number;
+        };
+        /** LadderStageSet */
+        LadderStageSet: {
+            /** Current Stage */
+            current_stage: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /** LastPerformance */
         LastPerformance: {
@@ -647,6 +771,32 @@ export interface components {
             key: string;
             /** Name */
             name: string;
+        };
+        /**
+         * PainCheck
+         * @description The one question asked on a later day about the last session.
+         */
+        PainCheck: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Template Name */
+            template_name: string;
+        };
+        /** PainNextDayPut */
+        PainNextDayPut: {
+            /**
+             * Pain
+             * @description Null when the question is skipped.
+             */
+            pain: number | null;
         };
         /** PreviewChange */
         PreviewChange: {
@@ -722,6 +872,53 @@ export interface components {
             /** Weeks */
             weeks: number;
         };
+        /** ReportOut */
+        ReportOut: {
+            /** Effort */
+            effort: number | null;
+            /** Energy */
+            energy: number | null;
+            /** Note */
+            note: string | null;
+            /** Pain */
+            pain: number | null;
+            /** Pain Next Day */
+            pain_next_day: number | null;
+            /** Pain Next Day At */
+            pain_next_day_at: string | null;
+            /** Sleep */
+            sleep: number | null;
+            /** Soreness */
+            soreness: {
+                [key: string]: components["schemas"]["Soreness"];
+            };
+        };
+        /**
+         * ReportPut
+         * @description The post-workout report. Safe to send again: it replaces the previous answers.
+         */
+        ReportPut: {
+            /** Effort */
+            effort: number;
+            /** Energy */
+            energy: number;
+            /** Note */
+            note?: string | null;
+            /**
+             * Pain
+             * @description Shoulder or joint pain during the session.
+             */
+            pain: number;
+            /** Sleep */
+            sleep: number;
+            /**
+             * Soreness
+             * @description By muscle group.
+             */
+            soreness?: {
+                [key: string]: components["schemas"]["Soreness"];
+            };
+        };
         /** SessionOut */
         SessionOut: {
             /** Ended At */
@@ -735,6 +932,7 @@ export interface components {
             program_id: string | null;
             /** Program Week */
             program_week: number;
+            report: components["schemas"]["ReportOut"] | null;
             /** Sets */
             sets: components["schemas"]["SetOut"][];
             /**
@@ -868,6 +1066,21 @@ export interface components {
          * @enum {string}
          */
         SetType: "warmup" | "working";
+        /**
+         * Soreness
+         * @enum {string}
+         */
+        Soreness: "none" | "mild" | "strong";
+        /** StagePut */
+        StagePut: {
+            /** Stage */
+            stage: number;
+            /**
+             * Weight
+             * @description First weight at the new stage.
+             */
+            weight?: number | string | null;
+        };
         /** TargetOut */
         TargetOut: {
             /**
@@ -894,6 +1107,29 @@ export interface components {
             weight: number | null;
         };
         /**
+         * TargetPut
+         * @description The user's own target for an item's current exercise.
+         */
+        TargetPut: {
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+            /** Weight */
+            weight?: number | string | null;
+        };
+        /** TargetReview */
+        TargetReview: {
+            /**
+             * Proposed
+             * @description Targets waiting to be accepted.
+             */
+            proposed: number;
+            template: components["schemas"]["TemplateBrief"];
+        };
+        /**
          * TargetSource
          * @enum {string}
          */
@@ -903,6 +1139,14 @@ export interface components {
          * @enum {string}
          */
         TargetStatus: "proposed" | "accepted" | "overridden";
+        /** TargetsAccept */
+        TargetsAccept: {
+            /**
+             * Ids
+             * @description The targets that were shown to the user.
+             */
+            ids: string[];
+        };
         /** TemplateBrief */
         TemplateBrief: {
             /**
@@ -932,7 +1176,10 @@ export interface components {
             /** In Progress Session Id */
             in_progress_session_id: string | null;
             next_up: components["schemas"]["TemplateBrief"] | null;
+            pain_check?: components["schemas"]["PainCheck"] | null;
             program: components["schemas"]["ProgramBrief"] | null;
+            /** Reviews */
+            reviews?: components["schemas"]["TargetReview"][];
             scheduled: components["schemas"]["TemplateBrief"] | null;
             /** @description What the Start button starts. */
             suggested: components["schemas"]["TemplateBrief"] | null;
@@ -1075,7 +1322,17 @@ export interface components {
         WorkoutPlan: {
             /** Items */
             items: components["schemas"]["ItemPlan"][];
+            /**
+             * Pain Hold
+             * @description Why loads are held, if they are.
+             */
+            pain_hold?: string | null;
             program: components["schemas"]["ProgramBrief"];
+            /**
+             * Soreness Groups
+             * @description Muscle groups of the last session, for the report.
+             */
+            soreness_groups?: string[];
             template: components["schemas"]["TemplateBrief"];
             /** Warmup */
             warmup: {
@@ -1298,6 +1555,76 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    put_target: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_ladder_stage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ladder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StagePut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LadderStageSet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1638,6 +1965,76 @@ export interface operations {
             };
         };
     };
+    put_pain_next_day: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PainNextDayPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_set: {
         parameters: {
             query?: never;
@@ -1692,6 +2089,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetsAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetOut"][];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -166,6 +166,19 @@ export function describeSet(
   return `${formatNumber(set.weight)} × ${reps}`
 }
 
+/** "3 × 8 at 62.5 kg", "3 × 8 +5 kg", "3 × 12", "2 × 35 s". */
+export function describeTarget(
+  target: { sets: number; weight?: number | null; reps?: number | null; seconds?: number | null },
+  exercise: ExerciseBrief,
+  units: string,
+): string {
+  if (target.seconds != null) return `${target.sets} × ${target.seconds} s`
+  const amount = `${target.sets} × ${target.reps ?? '–'}`
+  if (!target.weight) return amount
+  const sign = exercise.tracking === 'bodyweight_reps' ? '+' : 'at '
+  return `${amount} ${sign}${formatNumber(target.weight)} ${units}`
+}
+
 // --- Changes -----------------------------------------------------------------------------------
 
 export function sessionPath(sessionId: string): string {

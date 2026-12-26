@@ -19,7 +19,11 @@ export default function SyncBadge() {
     text = 'Offline'
   }
   return (
-    <Link to="/settings" className="flex min-h-11 items-center" aria-live="polite">
+    <Link
+      to="/settings"
+      className="flex min-h-11 min-w-11 items-center justify-end"
+      aria-live="polite"
+    >
       <span className={tone}>{text}</span>
     </Link>
   )

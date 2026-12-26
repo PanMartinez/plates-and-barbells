@@ -114,6 +114,8 @@ class Ladder(Owned, Base):
     position: Mapped[int] = mapped_column(Integer, default=0)
     # State, not plan: the stage number the user has confirmed. Kept across re-imports.
     current_stage: Mapped[int] = mapped_column(Integer, default=1)
+    # When the user last moved, so pain from before the move does not suggest another one.
+    stage_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     program: Mapped[Program] = relationship(back_populates="ladders")
     stages: Mapped[list["LadderStage"]] = relationship(
@@ -320,13 +322,15 @@ class SessionReport(Owned, Base):
     session_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("workout_sessions.id", ondelete="CASCADE"), unique=True
     )
-    pain: Mapped[int] = mapped_column(SmallInteger)
-    effort: Mapped[int] = mapped_column(SmallInteger)
-    energy: Mapped[int] = mapped_column(SmallInteger)
-    sleep: Mapped[int] = mapped_column(SmallInteger)
+    # Null when the report was skipped and only the next-day question was answered.
+    pain: Mapped[int | None] = mapped_column(SmallInteger)
+    effort: Mapped[int | None] = mapped_column(SmallInteger)
+    energy: Mapped[int | None] = mapped_column(SmallInteger)
+    sleep: Mapped[int | None] = mapped_column(SmallInteger)
     # {"legs": "mild", "back": "none", ...}
     soreness: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict)
     note: Mapped[str | None] = mapped_column(Text)
+    # Answered on a later day. A time without a value means the question was skipped.
     pain_next_day: Mapped[int | None] = mapped_column(SmallInteger)
     pain_next_day_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 

@@ -8,7 +8,7 @@ with a shopping list.
 - `training-plan.json`, `meal-plan.json`: the initial plans, imported on first start
 - [`docs/design.md`](docs/design.md): the visual design every screen follows
 
-> Status: milestone 2 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
+> Status: milestone 3 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
 
 ## Local setup (backend)
 
@@ -56,6 +56,19 @@ comes back to the foreground, and every 10 seconds while anything is waiting. Wr
 keyed by ids the phone generates, so sending one twice never creates a duplicate. A write the
 server rejects for good is kept under Settings, never thrown away. The badge in the corner says
 whether everything has reached the server.
+
+### How targets are worked out
+
+When a workout is completed, the API proposes a target for each exercise that has been done, with
+a reason. Accept them all or change any of them; they show up in the gym either way.
+
+- The engine is `backend/app/domain/progression.py`: pure functions, no database. All settings
+  come from the program's `rules`.
+- Targets are always worked out from the whole log. A corrected past session, a late pain answer,
+  a new week or a re-imported plan updates them the next time the plan is read
+  (`backend/app/services/targets.py`).
+- A target you set yourself stands until you next do that exercise.
+- Ladder stages never change by themselves. The app offers a move; you confirm it.
 
 ## Checks
 

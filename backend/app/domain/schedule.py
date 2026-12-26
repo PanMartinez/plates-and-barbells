@@ -28,6 +28,16 @@ def week_start(start: date, today: date) -> date:
     return today - timedelta(days=(today - start).days % 7)
 
 
+def calendar_week(start: date, day: date) -> int:
+    """Weeks since the start date, not limited to the program (week 1 is 1, before it 0, -1...)."""
+    return (day - start).days // 7 + 1
+
+
+def next_occurrence(start: date, today: date, done_this_week: bool) -> date:
+    """A day in the week a workout is next due: this week, or the next one once it is done."""
+    return week_start(start, today) + timedelta(days=7) if done_this_week else today
+
+
 def is_deload(rules: TrainingRules, week: int) -> bool:
     return week in rules.deload_weeks
 

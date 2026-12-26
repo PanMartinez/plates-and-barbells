@@ -1,7 +1,11 @@
-import { useLocation } from 'react-router'
+import { useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
+import { enqueue } from '../offline/outbox'
 import { useSyncState } from '../offline/sync'
-import type { ExerciseBrief } from '../api/client'
-import { BottomNav, PageTitle, Panel } from '../ui/kit'
+import type { ExerciseBrief, ReportPut } from '../api/client'
+import { BottomNav, Button, PageTitle, Panel, SectionHeader } from '../ui/kit'
+import { reportWrite } from './report'
+import ReportForm from './ReportForm'
 import { describeSet, exerciseFor, type ActiveSession, type LocalSet } from './state'
 
 /** Sets grouped by the exercise actually done, in the order they were done. */
@@ -28,11 +32,22 @@ function byExercise(session: ActiveSession): Array<{ exercise: ExerciseBrief; se
   return [...groups.values()]
 }
 
-/** Shown after finishing. The post-workout report and next targets arrive in milestone 3. */
+/** Shown after finishing: the short report, then on to the next targets. */
 export default function DonePage() {
+  const { sessionId } = useParams()
+  const navigate = useNavigate()
   const location = useLocation()
   const session = (location.state as { session?: ActiveSession } | null)?.session
   const { waiting, online } = useSyncState()
+  const [saving, setSaving] = useState(false)
+
+  const next = () => navigate(session ? `/targets/${session.templateId}` : '/', { replace: true })
+
+  async function save(report: ReportPut) {
+    setSaving(true)
+    await enqueue(reportWrite(sessionId!, report))
+    next()
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
@@ -44,14 +59,25 @@ export default function DonePage() {
             ? 'Saving the last sets…'
             : `${waiting} writes are saved on this phone and will sync when you are online.`}
       </p>
-      {session &&
-        byExercise(session).map(({ exercise, sets }) => (
-          <Panel key={exercise.id} label={exercise.name}>
-            <p className="text-secondary">
-              {sets.map((s) => describeSet(s, exercise)).join(' · ')}
-            </p>
-          </Panel>
-        ))}
+      <ReportForm
+        muscleGroups={session?.plan.soreness_groups ?? []}
+        saving={saving}
+        onSave={(report) => void save(report)}
+      />
+      <Button onClick={next}>Skip the report</Button>
+
+      {session && session.sets.length > 0 && (
+        <>
+          <SectionHeader label="What you did" count={`${session.sets.length} sets`} />
+          {byExercise(session).map(({ exercise, sets }) => (
+            <Panel key={exercise.id} label={exercise.name}>
+              <p className="text-secondary">
+                {sets.map((s) => describeSet(s, exercise)).join(' · ')}
+              </p>
+            </Panel>
+          ))}
+        </>
+      )}
       <div className="flex-1" />
       <BottomNav />
     </main>

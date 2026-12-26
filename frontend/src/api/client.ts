@@ -12,6 +12,10 @@ export type LastPerformance = Schemas['LastPerformance']
 export type TodayOut = Schemas['TodayOut']
 export type SetPut = Schemas['SetPut']
 export type SessionPut = Schemas['SessionPut']
+export type ReportPut = Schemas['ReportPut']
+export type PainCheck = Schemas['PainCheck']
+export type LadderMove = Schemas['LadderMove']
+export type TargetOut = Schemas['TargetOut']
 
 /** Called when the API rejects the token, so the app can show the login screen. */
 let onUnauthorized: () => void = () => {}

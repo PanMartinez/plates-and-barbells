@@ -34,7 +34,7 @@ const stepButton =
 const numberInput =
   'h-12 w-0 min-w-0 flex-1 border-2 border-transparent text-center text-secondary text-signal caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal'
 
-function Stepper(props: {
+export function Stepper(props: {
   label: string
   value: number | null
   onChange: (value: number | null) => void

@@ -1,11 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, unwrap, type TodayOut, type WorkoutPlan } from '../api/client'
 import { unlockAudio } from '../lib/alarm'
 import { newId } from '../lib/id'
-import { loadPlan, loadToday, saveLibrary, savePlan, saveToday } from '../offline/db'
-import { enqueue } from '../offline/outbox'
+import { loadPlan, loadToday, saveLibrary, saveToday } from '../offline/db'
+import { enqueue, pending } from '../offline/outbox'
 import {
   Alert,
   BottomNav,
@@ -20,6 +20,9 @@ import {
   SectionHeader,
 } from '../ui/kit'
 import SyncBadge from '../ui/SyncBadge'
+import PainCheckPanel from './PainCheckPanel'
+import { fetchPlan } from './plans'
+import { painNextDayWrite } from './report'
 import { endSession, sessionPath, startSession } from './state'
 import { begin, finish, useActiveSession } from './store'
 
@@ -38,6 +41,9 @@ const WEEKDAYS: Record<string, string> = {
 async function fetchToday(): Promise<TodayOut & { offline?: boolean }> {
   try {
     const today = unwrap(await api.GET('/today'))
+    // An answer still waiting to be sent counts: do not ask again.
+    const answer = today.pain_check && painNextDayWrite(today.pain_check.session_id, null).key
+    if (answer && (await pending()).some((op) => op.key === answer)) today.pain_check = null
     await saveToday(today)
     return today
   } catch (error) {
@@ -45,16 +51,6 @@ async function fetchToday(): Promise<TodayOut & { offline?: boolean }> {
     if (cached) return { ...cached, offline: true }
     throw error
   }
-}
-
-async function fetchPlan(templateId: string): Promise<WorkoutPlan> {
-  const plan = unwrap(
-    await api.GET('/workouts/{template_id}/plan', {
-      params: { path: { template_id: templateId } },
-    }),
-  )
-  await savePlan(plan)
-  return plan
 }
 
 /** Fresh plan when the network answers quickly, else the copy saved on the device. */
@@ -71,6 +67,7 @@ async function planForStart(templateId: string): Promise<WorkoutPlan | undefined
 
 export default function TodayPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const active = useActiveSession()
   const today = useQuery({ queryKey: ['today'], queryFn: fetchToday })
   const [error, setError] = useState<string | null>(null)
@@ -125,6 +122,14 @@ export default function TodayPage() {
     await today.refetch()
   }
 
+  async function answerPain(sessionId: string, pain: number | null) {
+    await enqueue(painNextDayWrite(sessionId, pain))
+    if (!today.data) return
+    const answered = { ...today.data, pain_check: null }
+    queryClient.setQueryData(['today'], answered)
+    await saveToday(answered)
+  }
+
   const data = today.data
   const suggested = data?.suggested ?? null
   const others = (data?.templates ?? []).filter((t) => t.id !== suggested?.id)
@@ -155,6 +160,13 @@ export default function TodayPage() {
       {today.isError && <Alert>Could not load today. Check the connection.</Alert>}
       {data?.offline && <p className="text-signal">Offline: showing the saved plan.</p>}
       {data && !data.program && <p>No active training plan. Import one to get started.</p>}
+
+      {data?.pain_check && (
+        <PainCheckPanel
+          check={data.pain_check}
+          onAnswer={(pain) => void answerPain(data.pain_check!.session_id, pain)}
+        />
+      )}
 
       {data?.program && (
         <Panel label={data.program.is_deload ? 'Program week · Deload' : 'Program week'}>
@@ -227,6 +239,22 @@ export default function TodayPage() {
           <div className="flex flex-col gap-2">
             <p>A session started on another device is still open.</p>
             <Button onClick={() => closeServerSession(strayServerSession)}>Close it</Button>
+          </div>
+        )}
+
+        {!active && (data?.reviews?.length ?? 0) > 0 && (
+          <div>
+            <SectionHeader label="New targets" />
+            {data!.reviews!.map(({ template, proposed }) => (
+              <ListRow
+                key={template.id}
+                status="pending"
+                value={`${proposed} to accept`}
+                onClick={() => navigate(`/targets/${template.id}`)}
+              >
+                {template.name}
+              </ListRow>
+            ))}
           </div>
         )}
 

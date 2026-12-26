@@ -2,7 +2,6 @@
 
 import uuid
 from datetime import date, datetime
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
@@ -10,14 +9,19 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.workout_schemas import (
     ExerciseBrief,
     ItemPlan,
+    LadderMove,
     LadderOut,
     LadderStageOut,
     LastPerformance,
+    PainCheck,
+    PainNextDayPut,
     ProgramBrief,
+    ReportPut,
     SessionPut,
     SetOut,
     SetPut,
     TargetOut,
+    TargetReview,
     TemplateBrief,
     TodayOut,
     WorkoutPlan,
@@ -32,8 +36,8 @@ from app.domain.schedule import (
 )
 from app.models import (
     Exercise,
-    Ladder,
     Program,
+    SessionReport,
     SetLog,
     Target,
     TemplateItem,
@@ -41,20 +45,10 @@ from app.models import (
     WorkoutSession,
     WorkoutTemplate,
 )
-from app.models.enums import SessionStatus, SetType
+from app.models.enums import SessionStatus, SetType, TargetStatus
 from app.packages.training import TrainingRules
-
-
-class NotFoundError(LookupError):
-    pass
-
-
-class ConflictError(ValueError):
-    pass
-
-
-def local_date(user: User, moment: datetime) -> date:
-    return moment.astimezone(ZoneInfo(user.timezone)).date()
+from app.services.common import ConflictError, NotFoundError, local_date
+from app.services.targets import current_stage, load_template, sync_targets
 
 
 def active_program(db: Session, user_id: uuid.UUID) -> Program | None:
@@ -105,6 +99,7 @@ def today_view(db: Session, user: User, now: datetime) -> TodayOut:
             done_today=[],
             templates=[],
             in_progress_session_id=in_progress,
+            pain_check=pain_check(db, user, today),
         )
 
     start_of_week = week_start(program.start_date, today)
@@ -139,6 +134,40 @@ def today_view(db: Session, user: User, now: datetime) -> TodayOut:
         done_today=[briefs[s.id] for s in choice.done_today],
         templates=list(briefs.values()),
         in_progress_session_id=in_progress,
+        pain_check=pain_check(db, user, today),
+        reviews=[
+            TargetReview(template=briefs[template_id], proposed=n)
+            for template_id, n in db.execute(
+                select(TemplateItem.template_id, func.count())
+                .join(Target, Target.template_item_id == TemplateItem.id)
+                .where(
+                    TemplateItem.template_id.in_(briefs),
+                    Target.is_active,
+                    Target.status == TargetStatus.proposed,
+                )
+                .group_by(TemplateItem.template_id)
+            )
+        ],
+    )
+
+
+def pain_check(db: Session, user: User, today: date) -> PainCheck | None:
+    """The last session, if it was on an earlier day and the next-day question is still open."""
+    last = db.scalar(
+        select(WorkoutSession)
+        .where(WorkoutSession.user_id == user.id, WorkoutSession.status == SessionStatus.completed)
+        .order_by(WorkoutSession.started_at.desc())
+        .limit(1)
+        .options(selectinload(WorkoutSession.report))
+    )
+    if last is None or local_date(user, last.started_at) >= today:
+        return None
+    if last.report is not None and last.report.pain_next_day_at is not None:
+        return None
+    return PainCheck(
+        session_id=last.id,
+        template_name=last.template_name,
+        date=local_date(user, last.started_at),
     )
 
 
@@ -183,74 +212,71 @@ def last_performance(
     )
 
 
-def workout_plan(db: Session, user: User, template_id: uuid.UUID, now: datetime) -> WorkoutPlan:
-    template = db.scalar(
-        select(WorkoutTemplate)
-        .where(WorkoutTemplate.id == template_id, WorkoutTemplate.user_id == user.id)
-        .options(
-            selectinload(WorkoutTemplate.program),
-            selectinload(WorkoutTemplate.items).selectinload(TemplateItem.exercise),
-            selectinload(WorkoutTemplate.items).selectinload(TemplateItem.alternatives),
-            selectinload(WorkoutTemplate.items)
-            .selectinload(TemplateItem.ladder)
-            .selectinload(Ladder.stages),
+def soreness_groups(db: Session, user: User) -> list[str]:
+    """Muscle groups worked in the last completed session."""
+    last = (
+        select(WorkoutSession.id)
+        .where(WorkoutSession.user_id == user.id, WorkoutSession.status == SessionStatus.completed)
+        .order_by(WorkoutSession.started_at.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    return list(
+        db.scalars(
+            select(Exercise.muscle_group)
+            .join(SetLog, SetLog.exercise_id == Exercise.id)
+            .where(SetLog.session_id == last)
+            .distinct()
+            .order_by(Exercise.muscle_group)
         )
     )
-    if template is None:
-        raise NotFoundError("workout")
-    program = template.program
-    today = local_date(user, now)
-    brief = program_brief(program, today)
-    rules = TrainingRules.model_validate(program.rules)
 
-    exercise_ids: set[uuid.UUID] = set()
-    for item in template.items:
-        if item.exercise_id:
-            exercise_ids.add(item.exercise_id)
-        exercise_ids.update(a.exercise_id for a in item.alternatives)
-        if item.ladder:
-            exercise_ids.update(s.exercise_id for s in item.ladder.stages)
-    exercises = {e.id: e for e in db.scalars(select(Exercise).where(Exercise.id.in_(exercise_ids)))}
-    targets = {
-        t.template_item_id: t
-        for t in db.scalars(
-            select(Target).where(
-                Target.template_item_id.in_([i.id for i in template.items]), Target.is_active
-            )
-        )
+
+def workout_plan(db: Session, user: User, template_id: uuid.UUID, now: datetime) -> WorkoutPlan:
+    template = load_template(db, user, template_id)
+    program = template.program
+    brief = program_brief(program, local_date(user, now))
+    rules = TrainingRules.model_validate(program.rules)
+    state = sync_targets(db, user, template, now)
+
+    alternative_ids = {a.exercise_id for item in template.items for a in item.alternatives}
+    alternatives = {
+        e.id: e for e in db.scalars(select(Exercise).where(Exercise.id.in_(alternative_ids)))
     }
 
     items = []
     for item in template.items:
+        entry = state.items[item.id]
+        exercise = entry.exercise
         ladder_out = None
         if item.ladder is not None:
-            ladder = item.ladder
-            stages = [
-                LadderStageOut(
-                    stage=s.stage,
-                    exercise=ExerciseBrief.model_validate(exercises[s.exercise_id]),
-                    earliest_week=s.earliest_week,
-                    optional=s.optional,
-                    note=s.note,
-                    available=brief.week >= s.earliest_week,
-                )
-                for s in ladder.stages
-            ]
-            current = next((s for s in stages if s.stage == ladder.current_stage), stages[0])
-            exercise = exercises[current.exercise.id]
+            move = entry.move
             ladder_out = LadderOut(
-                id=ladder.id,
-                key=ladder.key,
-                name=ladder.name,
-                note=ladder.note,
-                current_stage=current.stage,
-                stages=stages,
+                id=item.ladder.id,
+                key=item.ladder.key,
+                name=item.ladder.name,
+                note=item.ladder.note,
+                current_stage=current_stage(item.ladder).stage,
+                stages=[
+                    LadderStageOut(
+                        stage=s.stage,
+                        exercise=ExerciseBrief.model_validate(s.exercise),
+                        earliest_week=s.earliest_week,
+                        optional=s.optional,
+                        note=s.note,
+                        available=brief.week >= s.earliest_week,
+                    )
+                    for s in item.ladder.stages
+                ],
+                move=LadderMove(
+                    stage=move.stage.stage,
+                    exercise=ExerciseBrief.model_validate(move.stage.exercise),
+                    weight=float(move.weight) if move.weight is not None else None,
+                    reason=move.reason,
+                )
+                if move
+                else None,
             )
-        else:
-            assert item.exercise_id is not None
-            exercise = exercises[item.exercise_id]
-
-        target = targets.get(item.id)
         items.append(
             ItemPlan(
                 item_id=item.id,
@@ -269,13 +295,10 @@ def workout_plan(db: Session, user: User, template_id: uuid.UUID, now: datetime)
                 per_side=item.per_side,
                 note=item.note,
                 alternatives=[
-                    ExerciseBrief.model_validate(exercises[a.exercise_id])
+                    ExerciseBrief.model_validate(alternatives[a.exercise_id])
                     for a in item.alternatives
                 ],
-                # A target written for another exercise (before a swap or a ladder move) is ignored.
-                target=TargetOut.model_validate(target)
-                if target is not None and target.exercise_id == exercise.id
-                else None,
+                target=TargetOut.model_validate(entry.target) if entry.target else None,
                 last_time=last_performance(db, user, exercise.id),
             )
         )
@@ -284,6 +307,8 @@ def workout_plan(db: Session, user: User, template_id: uuid.UUID, now: datetime)
         program=brief,
         warmup=[{k: str(v) for k, v in w.items()} for w in program.warmup],
         items=items,
+        pain_hold=state.hold.reason if state.hold else None,
+        soreness_groups=soreness_groups(db, user),
     )
 
 
@@ -380,6 +405,36 @@ def delete_set(db: Session, user: User, session_id: uuid.UUID, set_id: uuid.UUID
     if set_log is not None and set_log.user_id == user.id and set_log.session_id == session_id:
         db.delete(set_log)
         db.flush()
+
+
+def _report(db: Session, session: WorkoutSession) -> SessionReport:
+    report = db.scalar(select(SessionReport).where(SessionReport.session_id == session.id))
+    if report is None:
+        report = SessionReport(user_id=session.user_id, session_id=session.id, soreness={})
+        db.add(report)
+    return report
+
+
+def put_report(db: Session, user: User, session_id: uuid.UUID, body: ReportPut) -> SessionReport:
+    report = _report(db, get_session(db, user, session_id))
+    report.pain = body.pain
+    report.effort = body.effort
+    report.energy = body.energy
+    report.sleep = body.sleep
+    report.soreness = {group: level.value for group, level in body.soreness.items()}
+    report.note = body.note or None
+    db.flush()
+    return report
+
+
+def put_pain_next_day(
+    db: Session, user: User, session_id: uuid.UUID, body: PainNextDayPut, now: datetime
+) -> SessionReport:
+    report = _report(db, get_session(db, user, session_id))
+    report.pain_next_day = body.pain
+    report.pain_next_day_at = now
+    db.flush()
+    return report
 
 
 def session_set_counts(db: Session, session_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:

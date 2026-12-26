@@ -138,13 +138,17 @@ export function Button({ fit, ...props }: ComponentProps<'button'> & { fit?: boo
 }
 
 /** One option of a group, or an on/off setting. Selected is inverted. */
-export function Choice({ selected, ...props }: ComponentProps<'button'> & { selected: boolean }) {
+export function Choice({
+  selected,
+  compact,
+  ...props
+}: ComponentProps<'button'> & { selected: boolean; compact?: boolean }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       {...props}
-      className={`min-h-12 w-full border-2 border-fg px-3 ${selected ? 'bg-fg text-bg' : ''}`}
+      className={`min-h-12 w-full border-2 border-fg ${compact ? 'px-0' : 'px-3'} ${selected ? 'bg-fg text-bg' : ''}`}
     />
   )
 }
@@ -154,6 +158,16 @@ export function Input(props: ComponentProps<'input'>) {
     <input
       {...props}
       className="h-12 w-full border-2 border-fg bg-bg px-3 caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal"
+    />
+  )
+}
+
+export function TextArea(props: ComponentProps<'textarea'>) {
+  return (
+    <textarea
+      rows={2}
+      {...props}
+      className="w-full border-2 border-fg bg-bg p-3 caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal"
     />
   )
 }

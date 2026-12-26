@@ -6,7 +6,15 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.enums import SessionStatus, SetType, TargetSource, TargetStatus, Tracking, Weekday
+from app.models.enums import (
+    SessionStatus,
+    SetType,
+    Soreness,
+    TargetSource,
+    TargetStatus,
+    Tracking,
+    Weekday,
+)
 
 
 class ApiModel(BaseModel):
@@ -45,6 +53,19 @@ class ProgramBrief(BaseModel):
     started: bool = Field(description="False before the program's start date.")
 
 
+class PainCheck(BaseModel):
+    """The one question asked on a later day about the last session."""
+
+    session_id: uuid.UUID
+    template_name: str
+    date: date
+
+
+class TargetReview(BaseModel):
+    template: TemplateBrief
+    proposed: int = Field(description="Targets waiting to be accepted.")
+
+
 class TodayOut(BaseModel):
     date: date
     program: ProgramBrief | None
@@ -55,6 +76,8 @@ class TodayOut(BaseModel):
     done_today: list[TemplateBrief]
     templates: list[TemplateBrief] = Field(description="Every workout, to start any by hand.")
     in_progress_session_id: uuid.UUID | None
+    pain_check: PainCheck | None = None
+    reviews: list[TargetReview] = Field(default_factory=list)
 
 
 class SetOut(ApiModel):
@@ -99,6 +122,15 @@ class LadderStageOut(BaseModel):
     available: bool = Field(description="True once the program week reaches earliest_week.")
 
 
+class LadderMove(BaseModel):
+    """A stage change to offer. It happens only when the user confirms it."""
+
+    stage: int
+    exercise: ExerciseBrief
+    weight: float | None = Field(description="Suggested first weight, editable.")
+    reason: str
+
+
 class LadderOut(BaseModel):
     id: uuid.UUID
     key: str
@@ -106,6 +138,7 @@ class LadderOut(BaseModel):
     note: str | None
     current_stage: int
     stages: list[LadderStageOut]
+    move: LadderMove | None = None
 
 
 class ItemPlan(BaseModel):
@@ -132,6 +165,10 @@ class WorkoutPlan(BaseModel):
     program: ProgramBrief
     warmup: list[dict[str, str]]
     items: list[ItemPlan]
+    pain_hold: str | None = Field(default=None, description="Why loads are held, if they are.")
+    soreness_groups: list[str] = Field(
+        default_factory=list, description="Muscle groups of the last session, for the report."
+    )
 
 
 class SessionPut(BaseModel):
@@ -151,6 +188,67 @@ class SessionPut(BaseModel):
         return self
 
 
+class ReportPut(BaseModel):
+    """The post-workout report. Safe to send again: it replaces the previous answers."""
+
+    pain: int = Field(ge=0, le=10, description="Shoulder or joint pain during the session.")
+    effort: int = Field(ge=1, le=5)
+    energy: int = Field(ge=1, le=5)
+    sleep: int = Field(ge=1, le=5)
+    soreness: dict[str, Soreness] = Field(
+        default_factory=dict, max_length=30, description="By muscle group."
+    )
+    note: str | None = Field(default=None, max_length=4000)
+
+
+class ReportOut(ApiModel):
+    pain: int | None
+    effort: int | None
+    energy: int | None
+    sleep: int | None
+    soreness: dict[str, Soreness]
+    note: str | None
+    pain_next_day: int | None
+    pain_next_day_at: datetime | None
+
+
+class PainNextDayPut(BaseModel):
+    pain: int | None = Field(ge=0, le=10, description="Null when the question is skipped.")
+
+
+class TargetPut(BaseModel):
+    """The user's own target for an item's current exercise."""
+
+    weight: Decimal | None = Field(default=None, ge=0, le=1000, decimal_places=2)
+    sets: int = Field(ge=1, le=20)
+    reps: int | None = Field(default=None, ge=1, le=100)
+    seconds: int | None = Field(default=None, ge=1, le=3600)
+
+    @model_validator(mode="after")
+    def _reps_or_seconds(self) -> "TargetPut":
+        if (self.reps is None) == (self.seconds is None):
+            raise ValueError("give exactly one of reps or seconds")
+        return self
+
+
+class TargetsAccept(BaseModel):
+    ids: list[uuid.UUID] = Field(
+        min_length=1, max_length=100, description="The targets that were shown to the user."
+    )
+
+
+class StagePut(BaseModel):
+    stage: int = Field(ge=1, le=50)
+    weight: Decimal | None = Field(
+        default=None, ge=0, le=1000, decimal_places=2, description="First weight at the new stage."
+    )
+
+
+class LadderStageSet(BaseModel):
+    id: uuid.UUID
+    current_stage: int
+
+
 class SessionOut(ApiModel):
     id: uuid.UUID
     template_id: uuid.UUID | None
@@ -161,6 +259,7 @@ class SessionOut(ApiModel):
     ended_at: datetime | None
     status: SessionStatus
     sets: list[SetOut]
+    report: ReportOut | None
 
 
 class SessionSummary(ApiModel):

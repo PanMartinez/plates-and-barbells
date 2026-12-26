@@ -8,6 +8,7 @@ import {
   addSet,
   confirmSet,
   describeSet,
+  describeTarget,
   exerciseFor,
   isSwapped,
   lastFor,
@@ -102,10 +103,7 @@ export default function ExerciseCard({
           onClick={() => setShowReason(!showReason)}
           className="min-h-11 text-left"
         >
-          <span className="text-signal">
-            Target {target.sets} × {describeSet(target, exercise)}
-            {target.weight != null && exercise.tracking === 'weight_reps' && ` ${units}`}
-          </span>
+          <span className="text-signal">Target {describeTarget(target, exercise, units)}</span>
           {target.reason && (
             <span className={`block ${showReason ? '' : 'truncate'}`}>{target.reason}</span>
           )}
