@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ExerciseBrief } from '../api/client'
+import { Button, ListRow, PrimaryButton } from '../ui/kit'
 import {
   RIR_CHOICES,
   describeSet,
@@ -29,9 +30,9 @@ type Props = {
 }
 
 const stepButton =
-  'h-12 w-11 shrink-0 rounded-lg bg-neutral-800 text-2xl leading-none active:bg-neutral-700'
+  'h-12 w-11 shrink-0 border-2 border-fg text-secondary active:bg-fg active:text-bg'
 const numberInput =
-  'h-12 w-14 min-w-0 rounded-lg bg-transparent text-center text-2xl font-semibold tabular-nums outline-none focus:bg-neutral-800'
+  'h-12 w-0 min-w-0 flex-1 border-2 border-transparent text-center text-secondary text-signal caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal'
 
 function Stepper(props: {
   label: string
@@ -42,7 +43,7 @@ function Stepper(props: {
   placeholder?: string
 }) {
   return (
-    <div className="flex flex-1 items-center justify-between gap-1">
+    <div className="flex flex-1 basis-36 items-center gap-1">
       <button
         type="button"
         aria-label={`Less ${props.label}`}
@@ -96,36 +97,24 @@ export default function SetRow(props: Props) {
   if (!open) {
     return (
       <div>
-        <button
-          type="button"
+        <ListRow
+          status={logged ? 'done' : 'pending'}
           onClick={() => {
             if (logged) {
               setDraft({ weight: logged.weight, reps: logged.reps, seconds: logged.seconds })
               setEditing(true)
             } else props.onFocus()
           }}
-          className={`flex h-12 w-full items-center gap-3 rounded-lg px-3 text-left ${
-            logged ? 'bg-emerald-950/60 text-emerald-100' : 'text-neutral-500'
-          }`}
+          value={logged?.rir != null && `RIR ${logged.rir === 4 ? '4+' : logged.rir}`}
         >
-          <span className="w-6 text-sm text-neutral-500">{props.setNumber}</span>
-          <span className="flex-1 text-lg tabular-nums">
-            {props.loggedAs && (
-              <span className="mr-2 text-xs text-neutral-400">{props.loggedAs.name}</span>
-            )}
-            {describeSet(logged ?? props.draft, props.loggedAs ?? exercise)}
-            {weighted &&
-              exercise.tracking === 'weight_reps' &&
-              (logged ?? props.draft).weight != null &&
-              ` ${props.units}`}
-          </span>
-          {logged && (
-            <span className="text-sm text-neutral-400">
-              {logged.rir == null ? '' : `RIR ${logged.rir === 4 ? '4+' : logged.rir}`}
-            </span>
-          )}
-          {logged && <span className="text-emerald-400">✓</span>}
-        </button>
+          <span className="mr-3">{props.setNumber}</span>
+          {props.loggedAs && <span className="mr-2">{props.loggedAs.name}</span>}
+          {describeSet(logged ?? props.draft, props.loggedAs ?? exercise)}
+          {weighted &&
+            exercise.tracking === 'weight_reps' &&
+            (logged ?? props.draft).weight != null &&
+            ` ${props.units}`}
+        </ListRow>
         {logged && props.askRir && <RirChips target={props.targetRir} onPick={props.onRir} />}
       </div>
     )
@@ -140,16 +129,20 @@ export default function SetRow(props: Props) {
     : draft.reps != null && (exercise.tracking !== 'weight_reps' || draft.weight != null)
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-neutral-900 p-2 ring-1 ring-amber-500/40">
-      <div className="flex items-center justify-between px-1 text-xs text-neutral-400">
-        <span>Set {props.setNumber}</span>
-        <span>
-          {weighted && (exercise.loadable ? `added ${props.units}` : props.units)}
-          {weighted && ' · '}
-          {timed ? 'seconds' : 'reps'}
-        </span>
-      </div>
-      <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-2 py-1">
+      <ListRow
+        status="current"
+        value={
+          <>
+            {weighted && (exercise.loadable ? `added ${props.units}` : props.units)}
+            {weighted && ' · '}
+            {timed ? 'seconds' : 'reps'}
+          </>
+        }
+      >
+        Set {props.setNumber}
+      </ListRow>
+      <div className="flex flex-wrap items-center gap-2">
         {weighted && (
           <Stepper
             label="weight"
@@ -180,37 +173,22 @@ export default function SetRow(props: Props) {
           />
         )}
       </div>
-      <div className="flex gap-2">
-        {editing && (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setEditing(false)
-                props.onDelete()
-              }}
-              className="h-14 rounded-xl px-4 text-red-400"
-            >
-              Delete
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditing(false)}
-              className="h-14 rounded-xl px-4 text-neutral-400"
-            >
-              Cancel
-            </button>
-          </>
-        )}
-        <button
-          type="button"
-          disabled={!canConfirm}
-          onClick={confirm}
-          className="h-14 flex-1 rounded-xl bg-amber-500 text-xl font-semibold text-neutral-950 disabled:opacity-40"
-        >
-          {editing ? 'Save' : 'Done ✓'}
-        </button>
-      </div>
+      <PrimaryButton stripe={false} disabled={!canConfirm} onClick={confirm}>
+        {editing ? 'Save' : 'Done'}
+      </PrimaryButton>
+      {editing && (
+        <div className="flex gap-2">
+          <Button
+            onClick={() => {
+              setEditing(false)
+              props.onDelete()
+            }}
+          >
+            Delete
+          </Button>
+          <Button onClick={() => setEditing(false)}>Cancel</Button>
+        </div>
+      )}
     </div>
   )
 }
@@ -223,27 +201,25 @@ export function RirChips({
   onPick: (rir: number | null) => void
 }) {
   return (
-    <div className="flex items-center gap-2 px-1 py-2" role="group" aria-label="Reps in reserve">
-      <span className="text-xs text-neutral-400">RIR</span>
-      {RIR_CHOICES.map((rir) => (
-        <button
-          key={rir}
-          type="button"
-          onClick={() => onPick(rir)}
-          className={`h-12 flex-1 rounded-full text-lg font-semibold ${
-            rir === target ? 'bg-neutral-700 ring-1 ring-amber-500/60' : 'bg-neutral-800'
-          }`}
-        >
-          {rir === 4 ? '4+' : rir}
+    <div className="flex flex-col gap-2 py-2" role="group" aria-label="Reps in reserve">
+      <span>Reps in reserve</span>
+      <div className="grid grid-cols-3 gap-1 min-[360px]:grid-cols-6">
+        {RIR_CHOICES.map((rir) => (
+          <button
+            key={rir}
+            type="button"
+            onClick={() => onPick(rir)}
+            className={`h-12 border-2 text-secondary ${
+              rir === target ? 'border-signal text-signal' : 'border-fg'
+            }`}
+          >
+            {rir === 4 ? '4+' : rir}
+          </button>
+        ))}
+        <button type="button" onClick={() => onPick(null)} className="h-12 border-2 border-fg">
+          Skip
         </button>
-      ))}
-      <button
-        type="button"
-        onClick={() => onPick(null)}
-        className="h-12 px-2 text-sm text-neutral-500"
-      >
-        Skip
-      </button>
+      </div>
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ExerciseBrief, ItemPlan } from '../api/client'
 import { newId } from '../lib/id'
 import { getRestSeconds } from '../lib/settings'
+import { Button } from '../ui/kit'
 import SetRow from './SetRow'
 import {
   addSet,
@@ -69,71 +70,61 @@ export default function ExerciseCard({
   const known = knownExercises(session, item)
 
   return (
-    <section
-      className={`flex flex-col gap-2 rounded-2xl p-4 ${done ? 'bg-neutral-900/50' : 'bg-neutral-900'}`}
-    >
+    <section className="flex flex-col gap-2 border-2 border-fg p-3">
       <header className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold leading-tight">{exercise.name}</h2>
-          <p className="text-sm text-neutral-400">
+          <h2 className="text-secondary">
+            {done && <span aria-hidden>[X] </span>}
+            {exercise.name}
+          </h2>
+          <p>
             {prescription(item, target?.sets ?? item.sets, timed)}
             {item.sets < item.planned_sets &&
               (session.plan.program.is_deload ? ' · deload' : ' · reduced')}
           </p>
           {isSwapped(session, item) && (
-            <p className="text-xs text-amber-400">Swapped from {item.exercise.name}</p>
+            <p className="text-signal">Swapped from {item.exercise.name}</p>
           )}
           {item.ladder && stage && !isSwapped(session, item) && (
-            <p className="text-xs text-neutral-500">
+            <p>
               {item.ladder.name}: stage {stage.stage} of {item.ladder.stages.length}
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onSwap}
-          className="h-10 shrink-0 rounded-lg bg-neutral-800 px-3 text-sm text-neutral-300"
-        >
+        <Button fit onClick={onSwap}>
           Swap
-        </button>
+        </Button>
       </header>
 
       {target && (
         <button
           type="button"
           onClick={() => setShowReason(!showReason)}
-          className="text-left text-sm"
+          className="min-h-11 text-left"
         >
-          <span className="text-amber-300">
+          <span className="text-signal">
             Target {target.sets} × {describeSet(target, exercise)}
             {target.weight != null && exercise.tracking === 'weight_reps' && ` ${units}`}
           </span>
           {target.reason && (
-            <span className={`block text-neutral-400 ${showReason ? '' : 'truncate'}`}>
-              {target.reason}
-            </span>
+            <span className={`block ${showReason ? '' : 'truncate'}`}>{target.reason}</span>
           )}
         </button>
       )}
       {!target && !last && exercise.tracking === 'weight_reps' && (
-        <p className="text-sm text-neutral-400">
-          First time: the weight you enter becomes the baseline.
-        </p>
+        <p>First time: the weight you enter becomes the baseline.</p>
       )}
       {last && (
-        <p className="text-sm text-neutral-400">
+        <p>
           Last{' '}
           {new Date(last.date + 'T12:00:00').toLocaleDateString(undefined, {
             day: 'numeric',
             month: 'short',
           })}
-          :{' '}
-          <span className="tabular-nums text-neutral-300">
-            {last.sets.map((s) => describeSet(s, exercise)).join(' · ')}
-          </span>
+          : <span>{last.sets.map((s) => describeSet(s, exercise)).join(' · ')}</span>
         </p>
       )}
-      {item.note && <p className="text-sm italic text-neutral-500">{item.note}</p>}
+      {item.note && <p>Note: {item.note}</p>}
 
       <div className="mt-1 flex flex-col gap-1">
         {Array.from({ length: rows }, (_, i) => i + 1).map((n) => {
@@ -166,13 +157,7 @@ export default function ExerciseCard({
           )
         })}
       </div>
-      <button
-        type="button"
-        onClick={() => void update((s) => addSet(s, item.item_id))}
-        className="h-10 self-start px-1 text-sm text-neutral-500"
-      >
-        + Add set
-      </button>
+      <Button onClick={() => void update((s) => addSet(s, item.item_id))}>+ Add set</Button>
     </section>
   )
 }

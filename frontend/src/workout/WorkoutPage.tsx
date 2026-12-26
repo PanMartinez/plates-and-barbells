@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useWakeLock } from '../lib/wakeLock'
+import { Button, ListRow, PrimaryButton, SectionHeader } from '../ui/kit'
 import SyncBadge from '../ui/SyncBadge'
 import ExerciseCard from './ExerciseCard'
 import RestTimer from './RestTimer'
@@ -25,37 +26,31 @@ function Warmup({ session }: { session: ActiveSession }) {
   const [open, setOpen] = useState(!allDone)
   if (items.length === 0) return null
   return (
-    <section className="rounded-2xl bg-neutral-900 p-4">
-      <button type="button" onClick={() => setOpen(!open)} className="flex w-full justify-between">
-        <h2 className="font-semibold">Warm-up</h2>
-        <span className="text-sm text-neutral-400">
-          {session.warmupDone.length}/{items.length}
-        </span>
+    <section>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center text-left"
+      >
+        <SectionHeader label="Warm-up" count={`${session.warmupDone.length}/${items.length}`} />
       </button>
       {open && (
-        <ul className="mt-2 flex flex-col">
+        <ul>
           {items.map((w, i) => {
             const done = session.warmupDone.includes(i)
             return (
               <li key={i}>
-                <button
-                  type="button"
+                <ListRow
+                  status={done ? 'done' : 'pending'}
+                  value={w.prescription}
                   onClick={() => {
                     void update((s) => toggleWarmup(s, i))
                     if (!done && session.warmupDone.length + 1 >= items.length) setOpen(false)
                   }}
-                  className="flex h-12 w-full items-center gap-3 text-left"
                 >
-                  <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-md ring-1 ${
-                      done ? 'bg-emerald-600 ring-emerald-600' : 'ring-neutral-600'
-                    }`}
-                  >
-                    {done && '✓'}
-                  </span>
-                  <span className={done ? 'text-neutral-500 line-through' : ''}>{w.name}</span>
-                  <span className="ml-auto text-sm text-neutral-500">{w.prescription}</span>
-                </button>
+                  {w.name}
+                </ListRow>
               </li>
             )
           })}
@@ -86,11 +81,11 @@ export default function WorkoutPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 p-3 pb-40">
-      <header className="sticky top-0 z-10 -mx-3 flex items-center justify-between bg-neutral-950/95 px-4 py-3 backdrop-blur">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pb-56">
+      <header className="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-3 bg-bg px-5 py-3">
         <div>
-          <h1 className="font-semibold leading-tight">{session.plan.template.name}</h1>
-          <p className="text-xs text-neutral-400">
+          <h1 className="text-secondary">{session.plan.template.name}</h1>
+          <p>
             {elapsed} · {done}/{planned} sets
             {session.plan.program.is_deload && ' · deload week'}
           </p>
@@ -108,44 +103,26 @@ export default function WorkoutPage() {
         />
       ))}
 
-      <footer className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-md flex-col gap-2 bg-neutral-950/95 p-3 pb-safe backdrop-blur">
+      <footer className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-md flex-col gap-3 bg-bg px-5 pt-3 pb-safe">
         <RestTimer session={session} />
         {confirming ? (
-          <div className="flex flex-col gap-2 rounded-2xl bg-neutral-900 p-3">
-            <p className="text-center text-neutral-300">
+          <>
+            <p className="text-center">
               {done < planned
                 ? `${done} of ${planned} sets done. Finish anyway?`
                 : 'Finish the workout?'}
             </p>
             <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="h-14 flex-1 rounded-xl bg-neutral-800"
-              >
-                Keep going
-              </button>
-              <button
-                type="button"
-                onClick={() => void complete()}
-                className="h-14 flex-1 rounded-xl bg-emerald-500 font-semibold text-neutral-950"
-              >
+              <Button onClick={() => setConfirming(false)}>Keep going</Button>
+              <PrimaryButton stripe={false} onClick={() => void complete()}>
                 Finish
-              </button>
+              </PrimaryButton>
             </div>
-          </div>
+          </>
+        ) : done >= planned ? (
+          <PrimaryButton onClick={() => setConfirming(true)}>Finish workout</PrimaryButton>
         ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className={`rounded-2xl font-semibold ${session.rest ? 'h-11 text-sm' : 'h-14'} ${
-              done >= planned
-                ? 'bg-emerald-500 text-neutral-950'
-                : 'bg-neutral-800 text-neutral-300'
-            }`}
-          >
-            Finish workout
-          </button>
+          <Button onClick={() => setConfirming(true)}>Finish workout</Button>
         )}
       </footer>
 

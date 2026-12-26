@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ExerciseBrief, type ItemPlan, type LastPerformance } from '../api/client'
 import { loadLibrary } from '../offline/db'
+import { Button, Input, ListRow, SectionHeader } from '../ui/kit'
 import { exerciseFor, swapExercise, type ActiveSession } from './state'
 import { update } from './store'
 
@@ -60,27 +61,26 @@ export default function SwapSheet({
 
   const option = (exercise: ExerciseBrief, label?: string) => (
     <li key={exercise.id}>
-      <button
-        type="button"
+      <ListRow
+        status={exercise.id === current.id ? 'current' : 'pending'}
         onClick={() => void choose(exercise)}
-        className={`flex h-14 w-full items-center justify-between rounded-xl px-4 text-left ${
-          exercise.id === current.id ? 'bg-amber-500/20 ring-1 ring-amber-500' : 'bg-neutral-800'
-        }`}
+        value={label ?? exercise.muscle_group}
       >
-        <span>{exercise.name}</span>
-        <span className="text-xs text-neutral-400">{label ?? exercise.muscle_group}</span>
-      </button>
+        {exercise.name}
+      </ListRow>
     </li>
   )
 
   return (
-    <div className="fixed inset-0 z-20 flex flex-col justify-end bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-20 flex flex-col justify-end bg-bg/80" onClick={onClose}>
       <div
-        className="mx-auto flex max-h-[85dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-t-3xl bg-neutral-900 p-4 pb-safe"
+        className="mx-auto flex max-h-[85dvh] w-full max-w-md flex-col gap-3 overflow-y-auto border-t-2 border-fg bg-bg p-5 pb-safe"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-lg font-semibold">Swap {item.exercise.name}</h2>
-        <ul className="flex flex-col gap-2">
+        <h2>
+          <SectionHeader label={`Swap ${item.exercise.name}`} count={listed.length} />
+        </h2>
+        <ul>
           {listed.map((e) =>
             option(
               e,
@@ -92,16 +92,17 @@ export default function SwapSheet({
             ),
           )}
         </ul>
-        <input
-          className="h-12 rounded-xl bg-neutral-800 px-4 outline-none"
-          placeholder="Search the exercise library"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <ul className="flex flex-col gap-2">{matches.map((e) => option(e))}</ul>
-        <button type="button" onClick={onClose} className="h-12 text-neutral-400">
-          Cancel
-        </button>
+        <div className="shrink-0">
+          <Input
+            placeholder="Search the exercise library"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <ul>{matches.map((e) => option(e))}</ul>
+        <div className="shrink-0">
+          <Button onClick={onClose}>Cancel</Button>
+        </div>
       </div>
     </div>
   )

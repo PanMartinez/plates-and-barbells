@@ -1,6 +1,7 @@
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { useSyncState } from '../offline/sync'
 import type { ExerciseBrief } from '../api/client'
+import { BottomNav, PageTitle, Panel } from '../ui/kit'
 import { describeSet, exerciseFor, type ActiveSession, type LocalSet } from './state'
 
 /** Sets grouped by the exercise actually done, in the order they were done. */
@@ -34,33 +35,25 @@ export default function DonePage() {
   const { waiting, online } = useSyncState()
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-5 pb-safe">
-      <h1 className="text-3xl font-semibold">Workout done</h1>
-      <p className="text-neutral-400">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+      <PageTitle>Workout done</PageTitle>
+      <p>
         {waiting === 0
           ? 'Every set is saved on the server.'
           : online
             ? 'Saving the last sets…'
             : `${waiting} writes are saved on this phone and will sync when you are online.`}
       </p>
-      {session && (
-        <ul className="flex flex-col gap-2">
-          {byExercise(session).map(({ exercise, sets }) => (
-            <li key={exercise.id} className="rounded-xl bg-neutral-900 p-3">
-              <p className="font-medium">{exercise.name}</p>
-              <p className="text-sm tabular-nums text-neutral-400">
-                {sets.map((s) => describeSet(s, exercise)).join(' · ')}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link
-        to="/"
-        className="mt-auto flex h-14 items-center justify-center rounded-2xl bg-neutral-800 font-semibold"
-      >
-        Home
-      </Link>
+      {session &&
+        byExercise(session).map(({ exercise, sets }) => (
+          <Panel key={exercise.id} label={exercise.name}>
+            <p className="text-secondary">
+              {sets.map((s) => describeSet(s, exercise)).join(' · ')}
+            </p>
+          </Panel>
+        ))}
+      <div className="flex-1" />
+      <BottomNav />
     </main>
   )
 }

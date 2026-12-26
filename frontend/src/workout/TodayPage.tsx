@@ -1,11 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { api, unwrap, type TodayOut, type WorkoutPlan } from '../api/client'
 import { unlockAudio } from '../lib/alarm'
 import { newId } from '../lib/id'
 import { loadPlan, loadToday, saveLibrary, savePlan, saveToday } from '../offline/db'
 import { enqueue } from '../offline/outbox'
+import {
+  Alert,
+  BottomNav,
+  Button,
+  HeaderTag,
+  HeroStat,
+  ListRow,
+  PageTitle,
+  Panel,
+  PrimaryButton,
+  ProgressBar,
+  SectionHeader,
+} from '../ui/kit'
 import SyncBadge from '../ui/SyncBadge'
 import { endSession, sessionPath, startSession } from './state'
 import { begin, finish, useActiveSession } from './store'
@@ -121,146 +134,133 @@ export default function TodayPage() {
       : null
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5 pb-safe">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
       <header className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-neutral-400">
-            {data?.date &&
-              new Date(data.date + 'T12:00:00').toLocaleDateString(undefined, {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-              })}
-          </p>
-          {data?.program && (
-            <p className="text-sm text-neutral-500">
-              {data.program.started
-                ? `Week ${data.program.week} of ${data.program.weeks}`
-                : 'Before the plan starts: practice week'}
-              {data.program.is_deload && ' · Deload week'}
-            </p>
-          )}
-        </div>
+        <HeaderTag />
         <SyncBadge />
       </header>
+      <div>
+        <PageTitle>Today</PageTitle>
+        <p>
+          {data?.date &&
+            new Date(data.date + 'T12:00:00').toLocaleDateString(undefined, {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+        </p>
+      </div>
 
-      {today.isPending && <p className="text-neutral-500">Loading…</p>}
-      {today.isError && <p className="text-red-400">Could not load today. Check the connection.</p>}
-      {data?.offline && <p className="text-sm text-amber-400">Offline: showing the saved plan.</p>}
-      {data && !data.program && (
-        <p className="text-neutral-400">No active training plan. Import one to get started.</p>
+      {today.isPending && <p>Loading…</p>}
+      {today.isError && <Alert>Could not load today. Check the connection.</Alert>}
+      {data?.offline && <p className="text-signal">Offline: showing the saved plan.</p>}
+      {data && !data.program && <p>No active training plan. Import one to get started.</p>}
+
+      {data?.program && (
+        <Panel label={data.program.is_deload ? 'Program week · Deload' : 'Program week'}>
+          {data.program.started ? (
+            <>
+              <HeroStat value={data.program.week} unit={`of ${data.program.weeks}`} />
+              <ProgressBar
+                label="Weeks completed"
+                value={data.program.week - 1}
+                max={data.program.weeks}
+              />
+            </>
+          ) : (
+            <p>Before the plan starts: practice week</p>
+          )}
+        </Panel>
       )}
 
-      <div className="flex flex-1 flex-col justify-end gap-4">
+      <div className="flex flex-1 flex-col justify-end gap-3">
         {active ? (
-          <section className="flex flex-col gap-3">
-            <p className="text-neutral-400">In progress</p>
-            <h1 className="text-3xl font-semibold">{active.plan.template.name}</h1>
-            <button
-              onClick={() => navigate('/workout')}
-              className="h-20 rounded-2xl bg-amber-500 text-2xl font-semibold text-neutral-950"
-            >
-              Resume
-            </button>
+          <>
+            <Panel label="In progress">
+              <h2 className="text-secondary text-signal">{active.plan.template.name}</h2>
+            </Panel>
+            <PrimaryButton onClick={() => navigate('/workout')}>Resume</PrimaryButton>
             {confirmDiscard ? (
               <div className="flex gap-2">
-                <button
-                  onClick={() => setConfirmDiscard(false)}
-                  className="h-12 flex-1 rounded-xl bg-neutral-800"
-                >
-                  Keep it
-                </button>
-                <button
+                <Button onClick={() => setConfirmDiscard(false)}>Keep it</Button>
+                <Button
                   onClick={() => {
                     setConfirmDiscard(false)
                     void discard()
                   }}
-                  className="h-12 flex-1 rounded-xl text-red-400 ring-1 ring-red-900"
                 >
                   Discard
-                </button>
+                </Button>
               </div>
             ) : (
-              <button onClick={() => setConfirmDiscard(true)} className="h-12 text-neutral-500">
-                Discard this session
-              </button>
+              <Button onClick={() => setConfirmDiscard(true)}>Discard this session</Button>
             )}
-          </section>
+          </>
         ) : suggested ? (
-          <section className="flex flex-col gap-3">
-            <p className="text-neutral-400">
-              {data?.scheduled?.id === suggested.id ? 'Today' : 'Catch up'}
-            </p>
-            <h1 className="text-3xl font-semibold">{suggested.name}</h1>
-            <button
-              disabled={starting}
-              onClick={() => start(suggested)}
-              className="h-20 rounded-2xl bg-amber-500 text-2xl font-semibold text-neutral-950 disabled:opacity-60"
-            >
+          <>
+            <Panel label={data?.scheduled?.id === suggested.id ? 'Workout' : 'Catch up'}>
+              <h2 className="text-secondary text-signal">{suggested.name}</h2>
+            </Panel>
+            <PrimaryButton disabled={starting} onClick={() => start(suggested)}>
               {starting ? 'Starting…' : 'Start'}
-            </button>
-          </section>
+            </PrimaryButton>
+          </>
         ) : (
           data?.program && (
-            <section className="flex flex-col gap-1">
-              <h1 className="text-3xl font-semibold">Rest day</h1>
+            <Panel label="Workout">
+              <h2 className="text-secondary">Rest day</h2>
               {data.done_today.length > 0 && (
-                <p className="text-neutral-400">
-                  Done today: {data.done_today.map((t) => t.name).join(', ')}
-                </p>
+                <p>Done today: {data.done_today.map((t) => t.name).join(', ')}</p>
               )}
               {data.next_up && (
-                <p className="text-neutral-400">
+                <p>
                   Next: {data.next_up.name}
                   {data.next_up.weekday && ` on ${WEEKDAYS[data.next_up.weekday]}`}
                 </p>
               )}
-            </section>
+            </Panel>
           )
         )}
 
-        {error && <p className="text-red-400">{error}</p>}
+        {error && <Alert>{error}</Alert>}
         {strayServerSession && (
-          <p className="text-sm text-neutral-400">
-            A session started on another device is still open.{' '}
-            <button
-              className="text-amber-400 underline"
-              onClick={() => closeServerSession(strayServerSession)}
-            >
-              Close it
-            </button>
-          </p>
+          <div className="flex flex-col gap-2">
+            <p>A session started on another device is still open.</p>
+            <Button onClick={() => closeServerSession(strayServerSession)}>Close it</Button>
+          </div>
         )}
 
         {!active && others.length > 0 && (
-          <details className="rounded-xl bg-neutral-900 p-4">
-            <summary className="cursor-pointer text-neutral-300">Start another workout</summary>
-            <ul className="mt-3 flex flex-col gap-2">
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center">
+              <SectionHeader label="Start another workout" count={others.length} />
+            </summary>
+            <ul>
               {others.map((t) => (
                 <li key={t.id}>
-                  <button
+                  <ListRow
+                    status={data?.done_today.some((d) => d.id === t.id) ? 'done' : 'pending'}
                     onClick={() => start(t)}
-                    className="flex h-14 w-full items-center justify-between rounded-xl bg-neutral-800 px-4 text-left"
+                    value={
+                      <>
+                        {data?.catch_up.some((c) => c.id === t.id)
+                          ? 'missed'
+                          : t.weekday
+                            ? WEEKDAYS[t.weekday]
+                            : ''}
+                        {t.optional && ' · optional'}
+                      </>
+                    }
                   >
-                    <span>{t.name}</span>
-                    <span className="text-sm text-neutral-500">
-                      {data?.catch_up.some((c) => c.id === t.id)
-                        ? 'missed'
-                        : t.weekday
-                          ? WEEKDAYS[t.weekday]
-                          : ''}
-                      {t.optional && ' · optional'}
-                    </span>
-                  </button>
+                    {t.name}
+                  </ListRow>
                 </li>
               ))}
             </ul>
           </details>
         )}
-        <Link to="/settings" className="self-center text-sm text-neutral-600">
-          Settings
-        </Link>
       </div>
+      <BottomNav />
     </main>
   )
 }

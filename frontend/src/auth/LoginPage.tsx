@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../api/client'
+import { Alert, Input, PageTitle, PrimaryButton } from '../ui/kit'
 import { setToken } from './token'
 
 export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
@@ -33,35 +34,28 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
     }
   }
 
-  const field =
-    'h-14 w-full rounded-xl bg-neutral-900 px-4 text-lg outline-none ring-1 ring-neutral-800 focus:ring-amber-500'
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-end gap-4 p-6 pb-safe">
-      <h1 className="mb-6 text-3xl font-semibold">Plates and Barbells</h1>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-end gap-3 p-5 pb-safe">
+      <PageTitle>Plates and Barbells</PageTitle>
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <input
-          className={field}
+        <Input
           autoComplete="username"
           autoCapitalize="none"
           placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
-        <input
-          className={field}
+        <Input
           type="password"
           autoComplete="current-password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {error && <p className="text-red-400">{error}</p>}
-        <button
-          disabled={busy || !username || !password}
-          className="h-14 rounded-xl bg-amber-500 text-lg font-semibold text-neutral-950 disabled:opacity-40"
-        >
+        {error && <Alert>{error}</Alert>}
+        <PrimaryButton type="submit" disabled={busy || !username || !password}>
           {busy ? 'Signing in…' : 'Sign in'}
-        </button>
+        </PrimaryButton>
       </form>
     </main>
   )

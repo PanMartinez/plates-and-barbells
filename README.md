@@ -6,6 +6,7 @@ with a shopping list.
 - `backend/`: FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL (Python 3.12, managed with `uv`)
 - `frontend/`: React + TypeScript + Vite PWA, Tailwind, TanStack Query, typed client from OpenAPI
 - `training-plan.json`, `meal-plan.json`: the initial plans, imported on first start
+- [`docs/design.md`](docs/design.md): the visual design every screen follows
 
 > Status: milestone 2 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
 

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { api } from './api/client'
 import { clearToken } from './auth/token'
 import { REST_CHOICES, getRestSeconds, setRestSeconds } from './lib/settings'
 import type { FailedOp } from './offline/db'
 import { dismissFailed, failed } from './offline/outbox'
 import { syncNow, useSyncState } from './offline/sync'
+import AppearanceSettings from './theme/AppearanceSettings'
+import { Alert, BottomNav, Button, Choice, HeaderTag, PageTitle, SectionHeader } from './ui/kit'
+import SyncBadge from './ui/SyncBadge'
 
 export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void }) {
   const navigate = useNavigate()
@@ -32,79 +35,73 @@ export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void 
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-5 pb-safe">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <Link to="/" className="text-neutral-400">
-          Done
-        </Link>
+        <HeaderTag />
+        <SyncBadge />
       </header>
+      <PageTitle>Settings</PageTitle>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-neutral-400">Rest between sets</h2>
+      <section className="flex flex-col gap-3">
+        <h2>
+          <SectionHeader label="Rest between sets" />
+        </h2>
         <div className="grid grid-cols-3 gap-2">
           {REST_CHOICES.map((seconds) => (
-            <button
+            <Choice
               key={seconds}
-              type="button"
+              selected={rest === seconds}
               onClick={() => {
                 setRestSeconds(seconds)
                 setRest(seconds)
               }}
-              className={`h-12 rounded-xl ${rest === seconds ? 'bg-amber-500 text-neutral-950' : 'bg-neutral-800'}`}
             >
               {seconds % 60 === 0
                 ? `${seconds / 60} min`
                 : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}
-            </button>
+            </Choice>
           ))}
         </div>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-neutral-400">Sync</h2>
+      <AppearanceSettings />
+
+      <section className="flex flex-col gap-3">
+        <h2>
+          <SectionHeader label="Sync" />
+        </h2>
         <p>
           {sync.waiting === 0 ? 'Everything is synced.' : `${sync.waiting} writes waiting.`}
           {!sync.online && ' Offline.'}
         </p>
-        <button
-          type="button"
-          onClick={() => void syncNow()}
-          className="h-12 rounded-xl bg-neutral-800"
-        >
-          Sync now
-        </button>
+        <Button onClick={() => void syncNow()}>Sync now</Button>
         {broken.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-xl bg-red-950/40 p-3">
-            <p className="text-red-300">The server refused these writes. They are kept here:</p>
+          <>
+            <Alert>The server refused these writes. They are kept here:</Alert>
             {broken.map((op) => (
-              <div key={op.id} className="text-sm">
-                <p className="font-mono text-xs text-neutral-400">
-                  {op.method} {op.path} → {op.status}
+              <div key={op.id} className="flex flex-col gap-2 border-2 border-fg p-3">
+                <p className="break-all normal-case">
+                  {op.method} {op.path} &gt; {op.status}
                 </p>
-                <pre className="overflow-x-auto text-xs text-neutral-500">
-                  {JSON.stringify(op.response)}
-                </pre>
-                <button
-                  type="button"
-                  className="text-red-300 underline"
+                <pre className="overflow-x-auto normal-case">{JSON.stringify(op.response)}</pre>
+                <Button
                   onClick={() => void dismissFailed(op.id!).then(() => failed().then(setBroken))}
                 >
                   Dismiss
-                </button>
+                </Button>
               </div>
             ))}
-          </div>
+          </>
         )}
       </section>
 
-      <button
-        type="button"
-        onClick={() => void signOut()}
-        className="mt-auto h-12 rounded-xl text-red-400 ring-1 ring-red-900"
-      >
-        Sign out
-      </button>
+      <section className="flex flex-col gap-3">
+        <h2>
+          <SectionHeader label="Account" />
+        </h2>
+        <Button onClick={() => void signOut()}>Sign out</Button>
+      </section>
+      <BottomNav />
     </main>
   )
 }
