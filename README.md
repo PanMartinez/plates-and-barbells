@@ -8,7 +8,7 @@ with a shopping list.
 - `training-plan.json`, `meal-plan.json`: the initial plans, imported on first start
 - [`docs/design.md`](docs/design.md): the visual design every screen follows
 
-> Status: milestone 4 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
+> Status: milestone 5 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
 
 ## Local setup (backend)
 
@@ -80,6 +80,20 @@ importing a file (check and preview, then apply), so there is one set of rules f
 - A new plan always gets an id of its own and never overwrites another one.
 - Exercises belong to the library, not to a plan: editing one changes it everywhere.
 - Past sessions are corrected under **History**. Targets follow the next time the plan is read.
+
+### How meals work
+
+- **Menu** shows a day's recipes in order, its totals against the targets, and its prep steps.
+- The **shopping list** belongs to a meal plan. The menu, list and ticks also work offline: changes
+  go through the same outbox as logged sets.
+- **Rebuild from menu** adds up the week's ingredients (`backend/app/domain/shopping.py`), one line
+  per item and unit. Units are never converted. Items you added or edited, and those from an
+  imported list, are never changed; the list says when the menu uses more than they cover.
+- An ingredient can name the item it is bought as (`shopping_item`), such as "Rice" as
+  "Rice in bags".
+- Recipes are a library shared by all meal plans: editing one changes it on every menu.
+- Editing a meal plan never touches its shopping list. Importing a file over an existing plan does
+  replace the hand-added items, and the preview says so.
 
 ## Checks
 

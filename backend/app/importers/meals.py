@@ -7,9 +7,10 @@ items built from the menu are left for "rebuild from menu".
 """
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
@@ -26,24 +27,97 @@ from app.models import (
     ShoppingItem,
 )
 from app.models.enums import ShoppingItemSource
-from app.packages.meals import MealPlanPackage, RecipeDef
+from app.packages.meals import (
+    DailyTargets,
+    DayDef,
+    MealPlanPackage,
+    PrepSessionDef,
+    RecipeDef,
+)
 
 
-def _dec(value: float | None) -> Decimal | None:
+def dec(value: float | None) -> Decimal | None:
     return None if value is None else Decimal(str(value))
 
 
-def _recipe_values(d: RecipeDef) -> dict[str, Any]:
+def recipe_values(d: RecipeDef) -> dict[str, Any]:
     return {
         "name": d.name,
         "minutes": d.minutes,
         "servings": d.servings,
-        "kcal": _dec(d.nutrition.kcal),
-        "protein_g": _dec(d.nutrition.protein_g),
-        "carbs_g": _dec(d.nutrition.carbs_g),
-        "fat_g": _dec(d.nutrition.fat_g),
+        "kcal": dec(d.nutrition.kcal),
+        "protein_g": dec(d.nutrition.protein_g),
+        "carbs_g": dec(d.nutrition.carbs_g),
+        "fat_g": dec(d.nutrition.fat_g),
         "steps": list(d.steps),
     }
+
+
+def recipe_ingredients(user_id: uuid.UUID, d: RecipeDef) -> list[RecipeIngredient]:
+    return [
+        RecipeIngredient(
+            user_id=user_id,
+            position=i,
+            name=ing.name,
+            amount=dec(ing.amount),
+            unit=ing.unit,
+            note=ing.note,
+            pantry=ing.pantry,
+            shopping_item=ing.shopping_item,
+        )
+        for i, ing in enumerate(d.ingredients)
+    ]
+
+
+class PlanFields(Protocol):
+    """What a package and the meal-plan editor have in common."""
+
+    description: str | None
+    daily_targets: DailyTargets | None
+    days: list[DayDef]
+    prep_sessions: list[PrepSessionDef]
+    notes: list[str]
+
+
+def write_plan(plan: MealPlan, d: PlanFields, recipes: Mapping[str, Recipe]) -> None:
+    """Replace the menu, targets, prep sessions and notes. recipes is keyed as in the menu."""
+    targets = d.daily_targets or DailyTargets()
+    plan.description = d.description
+    plan.target_kcal = dec(targets.kcal)
+    plan.target_protein_g = dec(targets.protein_g)
+    plan.target_carbs_g = dec(targets.carbs_g)
+    plan.target_fat_g = dec(targets.fat_g)
+    plan.notes = list(d.notes)
+
+    meals = [(day.day, meal) for day in d.days for meal in day.meals]
+    plan.menu = [
+        MenuEntry(
+            user_id=plan.user_id,
+            day=day,
+            slot=meal.slot,
+            position=position,
+            recipe_id=recipes[meal.recipe].id,
+            servings=dec(meal.servings),
+        )
+        for position, (day, meal) in enumerate(meals)
+    ]
+
+    # A step that is still there keeps its tick.
+    done = {(p.day, s.text) for p in plan.prep_sessions for s in p.steps if s.done}
+    plan.prep_sessions = [
+        PrepSession(
+            user_id=plan.user_id,
+            day=p.day,
+            title=p.title,
+            minutes=p.minutes,
+            position=i,
+            steps=[
+                PrepStep(user_id=plan.user_id, position=j, text=t, done=(p.day, t) in done)
+                for j, t in enumerate(p.steps)
+            ],
+        )
+        for i, p in enumerate(d.prep_sessions)
+    ]
 
 
 def _ingredient_rows(recipe: Recipe) -> list[tuple[Any, ...]]:
@@ -104,9 +178,9 @@ def plan_meal_import(
             )
             continue
         used.add(existing.id)
-        diff = _diff(existing, _recipe_values(d))
+        diff = _diff(existing, recipe_values(d))
         new_rows = [
-            (i.name, _dec(i.amount), i.unit, i.note, i.pantry, i.shopping_item)
+            (i.name, dec(i.amount), i.unit, i.note, i.pantry, i.shopping_item)
             for i in d.ingredients
         ]
         if new_rows != _ingredient_rows(existing):
@@ -200,21 +274,9 @@ def apply_meal_import(db: Session, user_id: uuid.UUID, plan: MealImportPlan) -> 
         if recipe is None:
             recipe = Recipe(user_id=user_id, key=d.id)
             db.add(recipe)
-        for name, value in _recipe_values(d).items():
+        for name, value in recipe_values(d).items():
             setattr(recipe, name, value)
-        recipe.ingredients = [
-            RecipeIngredient(
-                user_id=user_id,
-                position=i,
-                name=ing.name,
-                amount=_dec(ing.amount),
-                unit=ing.unit,
-                note=ing.note,
-                pantry=ing.pantry,
-                shopping_item=ing.shopping_item,
-            )
-            for i, ing in enumerate(d.ingredients)
-        ]
+        recipe.ingredients = recipe_ingredients(user_id, d)
         recipes[d.id] = recipe
     db.flush()
 
@@ -223,42 +285,7 @@ def apply_meal_import(db: Session, user_id: uuid.UUID, plan: MealImportPlan) -> 
         meal_plan = MealPlan(user_id=user_id, key=preview.target_key)
         db.add(meal_plan)
     meal_plan.name = preview.target_name
-    meal_plan.description = pkg.description
-    targets = pkg.daily_targets
-    meal_plan.target_kcal = _dec(targets.kcal) if targets else None
-    meal_plan.target_protein_g = _dec(targets.protein_g) if targets else None
-    meal_plan.target_carbs_g = _dec(targets.carbs_g) if targets else None
-    meal_plan.target_fat_g = _dec(targets.fat_g) if targets else None
-    meal_plan.notes = list(pkg.notes)
-
-    position = 0
-    menu: list[MenuEntry] = []
-    for day in pkg.days:
-        for meal in day.meals:
-            menu.append(
-                MenuEntry(
-                    user_id=user_id,
-                    day=day.day,
-                    slot=meal.slot,
-                    position=position,
-                    recipe_id=recipes[meal.recipe].id,
-                    servings=_dec(meal.servings),
-                )
-            )
-            position += 1
-    meal_plan.menu = menu
-
-    meal_plan.prep_sessions = [
-        PrepSession(
-            user_id=user_id,
-            day=p.day,
-            title=p.title,
-            minutes=p.minutes,
-            position=i,
-            steps=[PrepStep(user_id=user_id, position=j, text=t) for j, t in enumerate(p.steps)],
-        )
-        for i, p in enumerate(pkg.prep_sessions)
-    ]
+    write_plan(meal_plan, pkg, recipes)
 
     previous = {(s.name, s.unit): s.checked for s in meal_plan.shopping_items}
     kept = [s for s in meal_plan.shopping_items if s.source == ShoppingItemSource.menu]
@@ -267,7 +294,7 @@ def apply_meal_import(db: Session, user_id: uuid.UUID, plan: MealImportPlan) -> 
             user_id=user_id,
             position=i,
             name=s.name,
-            amount=_dec(s.amount),
+            amount=dec(s.amount),
             unit=s.unit,
             section=s.section,
             note=s.note,

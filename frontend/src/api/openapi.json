@@ -1,6 +1,87 @@
 {
   "components": {
     "schemas": {
+      "DailyTargets": {
+        "additionalProperties": false,
+        "properties": {
+          "carbs_g": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          }
+        },
+        "title": "DailyTargets",
+        "type": "object"
+      },
+      "DayDef": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "meals": {
+            "description": "In the order they are eaten.",
+            "items": {
+              "$ref": "#/components/schemas/MealDef"
+            },
+            "title": "Meals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "day",
+          "meals"
+        ],
+        "title": "DayDef",
+        "type": "object"
+      },
       "ExerciseBrief": {
         "properties": {
           "equipment": {
@@ -487,6 +568,128 @@
           "id"
         ],
         "title": "ImportResult",
+        "type": "object"
+      },
+      "IngredientDef": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "Per serving of the recipe.",
+            "exclusiveMinimum": 0.0,
+            "maximum": 100000.0,
+            "title": "Amount",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pantry": {
+            "default": false,
+            "description": "Normally already at home.",
+            "title": "Pantry",
+            "type": "boolean"
+          },
+          "shopping_item": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Name of the shopping_list item this is bought as, when the names or units differ (for example 'Rice' bought as 'Rice in bags'). Rebuilding the list from the menu adds it under this name if it is not listed.",
+            "title": "Shopping Item"
+          },
+          "unit": {
+            "description": "Free text, short and consistent: g, ml, pc, slice, can, jar...",
+            "examples": [
+              "g",
+              "ml",
+              "pc"
+            ],
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amount",
+          "unit"
+        ],
+        "title": "IngredientDef",
+        "type": "object"
+      },
+      "IngredientOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pantry": {
+            "title": "Pantry",
+            "type": "boolean"
+          },
+          "shopping_item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shopping Item"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amount",
+          "unit",
+          "note",
+          "pantry",
+          "shopping_item"
+        ],
+        "title": "IngredientOut",
         "type": "object"
       },
       "IssueModel": {
@@ -1193,6 +1396,243 @@
         "title": "LoginResponse",
         "type": "object"
       },
+      "MealDef": {
+        "additionalProperties": false,
+        "properties": {
+          "recipe": {
+            "description": "Id of a recipe in this package.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Recipe",
+            "type": "string"
+          },
+          "servings": {
+            "default": 1,
+            "exclusiveMinimum": 0.0,
+            "maximum": 20.0,
+            "title": "Servings",
+            "type": "number"
+          },
+          "slot": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "breakfast",
+              "lunch",
+              "snack",
+              "dinner"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot",
+          "recipe"
+        ],
+        "title": "MealDef",
+        "type": "object"
+      },
+      "MealPlanDef": {
+        "additionalProperties": false,
+        "description": "What the meal-plan editor saves. Recipes and the shopping list are edited on their own.",
+        "properties": {
+          "daily_targets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailyTargets"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "description": "recipe is a recipe's key.",
+            "items": {
+              "$ref": "#/components/schemas/DayDef"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "prep_sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PrepSessionDef"
+            },
+            "title": "Prep Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MealPlanDef",
+        "type": "object"
+      },
+      "MealPlanDetail": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "menu": {
+            "items": {
+              "$ref": "#/components/schemas/MenuMeal"
+            },
+            "title": "Menu",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "prep_sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PrepSessionOut"
+            },
+            "title": "Prep Sessions",
+            "type": "array"
+          },
+          "recipes": {
+            "description": "The recipes on the menu.",
+            "items": {
+              "$ref": "#/components/schemas/RecipeOut"
+            },
+            "title": "Recipes",
+            "type": "array"
+          },
+          "shopping": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingItemOut"
+            },
+            "title": "Shopping",
+            "type": "array"
+          },
+          "target_carbs_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Carbs G"
+          },
+          "target_fat_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Fat G"
+          },
+          "target_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Kcal"
+          },
+          "target_protein_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Protein G"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "description",
+          "is_active",
+          "target_kcal",
+          "target_protein_g",
+          "target_carbs_g",
+          "target_fat_g",
+          "notes",
+          "menu",
+          "recipes",
+          "shopping",
+          "prep_sessions"
+        ],
+        "title": "MealPlanDetail",
+        "type": "object"
+      },
       "MealPlanOut": {
         "properties": {
           "description": {
@@ -1232,6 +1672,110 @@
           "is_active"
         ],
         "title": "MealPlanOut",
+        "type": "object"
+      },
+      "MealsOut": {
+        "properties": {
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MealPlanDetail"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The active meal plan, if there is one."
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "MealsOut",
+        "type": "object"
+      },
+      "MenuMeal": {
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "number"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "slot",
+          "recipe_id",
+          "servings"
+        ],
+        "title": "MenuMeal",
+        "type": "object"
+      },
+      "NeedOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "title": "NeedOut",
+        "type": "object"
+      },
+      "Nutrition": {
+        "additionalProperties": false,
+        "description": "Per serving.",
+        "properties": {
+          "carbs_g": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "fat_g": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Fat G",
+            "type": "number"
+          },
+          "kcal": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Kcal",
+            "type": "number"
+          },
+          "protein_g": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Protein G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "Nutrition",
         "type": "object"
       },
       "PainCheck": {
@@ -1333,6 +1877,130 @@
           "pain"
         ],
         "title": "PainNextDayPut",
+        "type": "object"
+      },
+      "PrepSessionDef": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "title",
+          "steps"
+        ],
+        "title": "PrepSessionDef",
+        "type": "object"
+      },
+      "PrepSessionOut": {
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PrepStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "title",
+          "minutes",
+          "steps"
+        ],
+        "title": "PrepSessionOut",
+        "type": "object"
+      },
+      "PrepStepOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "done"
+        ],
+        "title": "PrepStepOut",
+        "type": "object"
+      },
+      "PrepStepPut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ],
+        "title": "PrepStepPut",
         "type": "object"
       },
       "PreviewChange": {
@@ -1506,6 +2174,138 @@
         ],
         "title": "Progression",
         "type": "string"
+      },
+      "RecipeDef": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.",
+            "examples": [
+              "incline_db_press"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9_]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientDef"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "minutes": {
+            "default": 0,
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/Nutrition"
+          },
+          "servings": {
+            "default": 1,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Servings",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nutrition"
+        ],
+        "title": "RecipeDef",
+        "type": "object"
+      },
+      "RecipeOut": {
+        "properties": {
+          "carbs_g": {
+            "title": "Carbs G",
+            "type": "number"
+          },
+          "fat_g": {
+            "title": "Fat G",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/IngredientOut"
+            },
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "kcal": {
+            "title": "Kcal",
+            "type": "number"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "protein_g": {
+            "title": "Protein G",
+            "type": "number"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "minutes",
+          "servings",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g",
+          "ingredients",
+          "steps"
+        ],
+        "title": "RecipeOut",
+        "type": "object"
       },
       "ReportOut": {
         "properties": {
@@ -2155,6 +2955,175 @@
           "working"
         ],
         "title": "SetType",
+        "type": "string"
+      },
+      "ShoppingItemOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "checked": {
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needed": {
+            "description": "What this week's menu uses of it, one entry per unit.",
+            "items": {
+              "$ref": "#/components/schemas/NeedOut"
+            },
+            "title": "Needed",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pantry": {
+            "title": "Pantry",
+            "type": "boolean"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ShoppingItemSource"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "amount",
+          "unit",
+          "section",
+          "note",
+          "pantry",
+          "checked",
+          "source"
+        ],
+        "title": "ShoppingItemOut",
+        "type": "object"
+      },
+      "ShoppingItemPut": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "checked": {
+            "default": false,
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "pantry": {
+            "default": false,
+            "title": "Pantry",
+            "type": "boolean"
+          },
+          "section": {
+            "default": "Other",
+            "description": "Store section, used for grouping.",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Section",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "description": "Free text, short and consistent: g, ml, pc, slice, can, jar...",
+                "examples": [
+                  "g",
+                  "ml",
+                  "pc"
+                ],
+                "maxLength": 32,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ShoppingItemPut",
+        "type": "object"
+      },
+      "ShoppingItemSource": {
+        "enum": [
+          "manual",
+          "menu"
+        ],
+        "title": "ShoppingItemSource",
         "type": "string"
       },
       "Soreness": {
@@ -3840,7 +4809,244 @@
         ],
         "summary": "List Meal Plans",
         "tags": [
-          "meal-plans"
+          "meals"
+        ]
+      },
+      "post": {
+        "operationId": "create_meal_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPlanDef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Meal Plan",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}": {
+      "delete": {
+        "description": "Delete a plan that is not active, with its shopping list. Recipes are kept.",
+        "operationId": "delete_meal_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Meal Plan",
+        "tags": [
+          "meals"
+        ]
+      },
+      "get": {
+        "operationId": "get_meal_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Meal Plan",
+        "tags": [
+          "meals"
+        ]
+      },
+      "put": {
+        "description": "Save the menu, targets, prep sessions and notes. The shopping list is not touched.",
+        "operationId": "update_meal_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPlanDef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Meal Plan",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}/activate": {
+      "post": {
+        "operationId": "activate_meal_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Activate Meal Plan",
+        "tags": [
+          "meals"
         ]
       }
     },
@@ -3885,6 +5091,354 @@
         "summary": "Export Meal Plan",
         "tags": [
           "meal-plans"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}/prep-steps/{step_id}": {
+      "put": {
+        "operationId": "put_prep_step",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "step_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Step Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepStepPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrepStepOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Prep Step",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}/prep-ticks/{prep_id}": {
+      "delete": {
+        "operationId": "clear_prep_ticks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "prep_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Prep Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Clear Prep Ticks",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}/shopping-ticks": {
+      "delete": {
+        "description": "Untick everything, for a new week.",
+        "operationId": "clear_shopping_ticks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Clear Shopping Ticks",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}/shopping/rebuild": {
+      "post": {
+        "description": "Rebuild from menu. Items added or edited by hand are kept as they are.",
+        "operationId": "rebuild_shopping",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rebuild Shopping",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meal-plans/{meal_plan_id}/shopping/{item_id}": {
+      "delete": {
+        "description": "Remove an item. Removing one that is already gone is fine.",
+        "operationId": "delete_shopping_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Shopping Item",
+        "tags": [
+          "meals"
+        ]
+      },
+      "put": {
+        "operationId": "put_shopping_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meal_plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meal Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShoppingItemPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Shopping Item",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/meals": {
+      "get": {
+        "description": "Everything the meals screens show, in one read, so it can be kept for offline use.",
+        "operationId": "meals",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Meals",
+        "tags": [
+          "meals"
         ]
       }
     },
@@ -4270,6 +5824,179 @@
         "summary": "Get Program Package",
         "tags": [
           "programs"
+        ]
+      }
+    },
+    "/recipes": {
+      "get": {
+        "operationId": "list_recipes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecipeOut"
+                  },
+                  "title": "Response List Recipes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Recipes",
+        "tags": [
+          "meals"
+        ]
+      },
+      "post": {
+        "description": "Add a recipe. If its id is taken, it gets a free one.",
+        "operationId": "create_recipe",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeDef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Recipe",
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/recipes/{recipe_id}": {
+      "delete": {
+        "operationId": "delete_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Recipe",
+        "tags": [
+          "meals"
+        ]
+      },
+      "put": {
+        "description": "Edit a recipe on every menu that uses it.",
+        "operationId": "update_recipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recipe_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recipe Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeDef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Recipe",
+        "tags": [
+          "meals"
         ]
       }
     },

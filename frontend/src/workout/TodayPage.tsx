@@ -131,9 +131,9 @@ export default function TodayPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-3">
         <HeaderTag />
-        <SyncBadge />
+        <SyncBadge settings />
       </header>
       <div>
         <PageTitle>Today</PageTitle>

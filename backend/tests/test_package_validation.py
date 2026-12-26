@@ -287,10 +287,8 @@ def test_meal_unknown_recipe_and_alias(meal_v2: Any) -> None:
     meal_v2["recipes"][0]["ingredients"][0]["shopping_item"] = "Rolled oats"
     found = {i["path"]: i for i in issues(meal_v2)}
     assert "Did you mean 'skyr_oats'?" in found["days[0].meals[0].recipe"]["fix"]
-    assert (
-        "match a shopping_list name exactly"
-        in (found["recipes[0].ingredients[0].shopping_item"]["fix"])
-    )
+    # Only a warning: the user may have taken the item off the list since.
+    assert found["recipes[0].ingredients[0].shopping_item"]["severity"] == "warning"
 
 
 def test_meal_duplicate_days_and_recipes(meal_v2: Any) -> None:

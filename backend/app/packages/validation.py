@@ -449,7 +449,9 @@ def check_meals(pkg: MealPlanPackage) -> list[IssueModel]:
                     IssueModel(
                         path=f"recipes[{ri}].ingredients[{ii}].shopping_item",
                         message=f"No shopping_list item is named {alias!r}.",
-                        fix=f"{hint}It must match a shopping_list name exactly, or be removed.",
+                        fix=f"{hint}If this is no typo, ignore it: rebuilding the list from the "
+                        "menu adds the item.",
+                        severity="warning",
                     )
                 )
     for di, day in enumerate(pkg.days):

@@ -66,8 +66,9 @@ A custom colour below 4.5:1 contrast against `--bg` is blocked, and the measured
 - The palette has no red or green. Errors are an inverted `[!]` line; completed items show `[X]`.
 - Brackets and markers are hidden from screen readers. Text fields keep the case the user types.
 - VT323 has no `✓` or `→`: use `[X]` and `>`.
-- The bottom nav shows only screens that exist: Today, History, Plans and Settings. That is the
-  maximum of four, so a Meals entry (milestone 5) has to replace one of them. The workout screen uses that space for the rest timer and Finish button.
+- The bottom nav has its maximum of four: Today, History, Plans and Meals. Settings opens from
+  the sync badge in the corner. The workout screen uses the nav's space for the rest
+  timer and Finish button.
 - Tailwind's default palette, type scale and radii are switched off in `index.css`, so only token
   sizes and colours work.
 - `favicon.svg` is a static file: its colours are copied from the tokens by hand.

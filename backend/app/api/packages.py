@@ -4,18 +4,15 @@ import uuid
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
 
 from app.api.schemas import (
     ImportResult,
-    MealPlanOut,
     ValidationReport,
 )
 from app.auth.deps import CurrentUser, DbSession
 from app.config import Settings, get_settings
 from app.exporters import EXPORTERS, ExportFile, ExportNotFoundError
 from app.importers import ImportRejectedError, PreparedImport, apply_import, prepare_import
-from app.models import MealPlan
 from app.packages.migrations import CURRENT_VERSION
 from app.packages.schemas import package_schema, schema_path
 
@@ -136,17 +133,6 @@ def export_program(program_id: uuid.UUID, user: CurrentUser, db: DbSession) -> R
         return _file(EXPORTERS["training-plan"].export(db, user.id, program_id=program_id))
     except ExportNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such program.") from exc
-
-
-@router.get("/meal-plans", response_model=list[MealPlanOut], tags=["meal-plans"])
-def list_meal_plans(user: CurrentUser, db: DbSession) -> list[MealPlan]:
-    return list(
-        db.scalars(
-            select(MealPlan)
-            .where(MealPlan.user_id == user.id)
-            .order_by(MealPlan.is_active.desc(), MealPlan.name)
-        )
-    )
 
 
 @router.get(

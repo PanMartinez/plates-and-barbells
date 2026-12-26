@@ -20,6 +20,10 @@ export type SessionOut = Schemas['SessionOut']
 export type SetOut = Schemas['SetOut']
 export type ExerciseOut = Schemas['ExerciseOut']
 export type ValidationReport = Schemas['ValidationReport']
+export type MealsOut = Schemas['MealsOut']
+export type MealPlanDetail = Schemas['MealPlanDetail']
+export type RecipeOut = Schemas['RecipeOut']
+export type ShoppingItemOut = Schemas['ShoppingItemOut']
 
 /** Called when the API rejects the token, so the app can show the login screen. */
 let onUnauthorized: () => void = () => {}
@@ -67,5 +71,13 @@ export class ApiError extends Error {
 export function errorText(error: unknown): string {
   const detail =
     error instanceof ApiError ? (error.body as { detail?: unknown } | undefined)?.detail : null
+  if (Array.isArray(detail) && detail[0]) {
+    // The server names the field: ["body", "steps", 0] and what is wrong with it.
+    const { loc = [], msg = '' } = detail[0] as { loc?: Array<string | number>; msg?: string }
+    const field = loc
+      .slice(1)
+      .map((part) => (typeof part === 'number' ? part + 1 : part.replaceAll('_', ' ')))
+    return `${field.join(', ')}: ${msg}`
+  }
   return typeof detail === 'string' ? detail : 'Could not save. Check the connection and try again.'
 }

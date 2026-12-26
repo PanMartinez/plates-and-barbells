@@ -47,7 +47,8 @@ class IngredientDef(PackageModel):
     shopping_item: Name | None = Field(
         default=None,
         description="Name of the shopping_list item this is bought as, when the names or "
-        "units differ (for example 'Rice' bought as 'Rice in bags').",
+        "units differ (for example 'Rice' bought as 'Rice in bags'). Rebuilding the list "
+        "from the menu adds it under this name if it is not listed.",
     )
 
 
@@ -97,7 +98,7 @@ class MealPlanPackage(PackageModel):
     name: Name
     description: Text | None = None
     daily_targets: DailyTargets | None = None
-    recipes: list[RecipeDef] = Field(min_length=1)
+    recipes: list[RecipeDef] = Field(default_factory=list)
     days: list[DayDef] = Field(default_factory=list)
     shopping_list: list[ShoppingItemDef] = Field(default_factory=list)
     prep_sessions: list[PrepSessionDef] = Field(default_factory=list)

@@ -205,7 +205,50 @@ export interface paths {
         /** List Meal Plans */
         get: operations["list_meal_plans"];
         put?: never;
+        /** Create Meal Plan */
+        post: operations["create_meal_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Meal Plan */
+        get: operations["get_meal_plan"];
+        /**
+         * Update Meal Plan
+         * @description Save the menu, targets, prep sessions and notes. The shopping list is not touched.
+         */
+        put: operations["update_meal_plan"];
         post?: never;
+        /**
+         * Delete Meal Plan
+         * @description Delete a plan that is not active, with its shopping list. Recipes are kept.
+         */
+        delete: operations["delete_meal_plan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate Meal Plan */
+        post: operations["activate_meal_plan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -221,6 +264,121 @@ export interface paths {
         };
         /** Export Meal Plan */
         get: operations["export_meal_plan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}/prep-steps/{step_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Prep Step */
+        put: operations["put_prep_step"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}/prep-ticks/{prep_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Clear Prep Ticks */
+        delete: operations["clear_prep_ticks"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}/shopping-ticks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Clear Shopping Ticks
+         * @description Untick everything, for a new week.
+         */
+        delete: operations["clear_shopping_ticks"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}/shopping/rebuild": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rebuild Shopping
+         * @description Rebuild from menu. Items added or edited by hand are kept as they are.
+         */
+        post: operations["rebuild_shopping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meal-plans/{meal_plan_id}/shopping/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Shopping Item */
+        put: operations["put_shopping_item"];
+        post?: never;
+        /**
+         * Delete Shopping Item
+         * @description Remove an item. Removing one that is already gone is fine.
+         */
+        delete: operations["delete_shopping_item"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meals
+         * @description Everything the meals screens show, in one read, so it can be kept for offline use.
+         */
+        get: operations["meals"];
         put?: never;
         post?: never;
         delete?: never;
@@ -355,6 +513,48 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Recipes */
+        get: operations["list_recipes"];
+        put?: never;
+        /**
+         * Create Recipe
+         * @description Add a recipe. If its id is taken, it gets a free one.
+         */
+        post: operations["create_recipe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recipes/{recipe_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Recipe
+         * @description Edit a recipe on every menu that uses it.
+         */
+        put: operations["update_recipe"];
+        post?: never;
+        /** Delete Recipe */
+        delete: operations["delete_recipe"];
         options?: never;
         head?: never;
         patch?: never;
@@ -589,6 +789,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** DailyTargets */
+        DailyTargets: {
+            /** Carbs G */
+            carbs_g?: number | null;
+            /** Fat G */
+            fat_g?: number | null;
+            /** Kcal */
+            kcal?: number | null;
+            /** Protein G */
+            protein_g?: number | null;
+        };
+        /** DayDef */
+        DayDef: {
+            day: components["schemas"]["Weekday"];
+            /**
+             * Meals
+             * @description In the order they are eaten.
+             */
+            meals: components["schemas"]["MealDef"][];
+        };
         /** ExerciseBrief */
         ExerciseBrief: {
             /** Equipment */
@@ -802,6 +1022,52 @@ export interface components {
              */
             id: string;
             report: components["schemas"]["ValidationReport"];
+        };
+        /** IngredientDef */
+        IngredientDef: {
+            /**
+             * Amount
+             * @description Per serving of the recipe.
+             */
+            amount: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Pantry
+             * @description Normally already at home.
+             * @default false
+             */
+            pantry: boolean;
+            /**
+             * Shopping Item
+             * @description Name of the shopping_list item this is bought as, when the names or units differ (for example 'Rice' bought as 'Rice in bags'). Rebuilding the list from the menu adds it under this name if it is not listed.
+             */
+            shopping_item?: string | null;
+            /**
+             * Unit
+             * @description Free text, short and consistent: g, ml, pc, slice, can, jar...
+             * @example g
+             * @example ml
+             * @example pc
+             */
+            unit: string;
+        };
+        /** IngredientOut */
+        IngredientOut: {
+            /** Amount */
+            amount: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Pantry */
+            pantry: boolean;
+            /** Shopping Item */
+            shopping_item: string | null;
+            /** Unit */
+            unit: string;
         };
         /** IssueModel */
         IssueModel: {
@@ -1078,6 +1344,86 @@ export interface components {
              */
             token_type: "bearer";
         };
+        /** MealDef */
+        MealDef: {
+            /**
+             * Recipe
+             * @description Id of a recipe in this package.
+             * @example incline_db_press
+             */
+            recipe: string;
+            /**
+             * Servings
+             * @default 1
+             */
+            servings: number;
+            /**
+             * Slot
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example breakfast
+             * @example lunch
+             * @example snack
+             * @example dinner
+             */
+            slot: string;
+        };
+        /**
+         * MealPlanDef
+         * @description What the meal-plan editor saves. Recipes and the shopping list are edited on their own.
+         */
+        MealPlanDef: {
+            daily_targets?: components["schemas"]["DailyTargets"] | null;
+            /**
+             * Days
+             * @description recipe is a recipe's key.
+             */
+            days?: components["schemas"]["DayDef"][];
+            /** Description */
+            description?: string | null;
+            /** Name */
+            name: string;
+            /** Notes */
+            notes?: string[];
+            /** Prep Sessions */
+            prep_sessions?: components["schemas"]["PrepSessionDef"][];
+        };
+        /** MealPlanDetail */
+        MealPlanDetail: {
+            /** Description */
+            description: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Key */
+            key: string;
+            /** Menu */
+            menu: components["schemas"]["MenuMeal"][];
+            /** Name */
+            name: string;
+            /** Notes */
+            notes: string[];
+            /** Prep Sessions */
+            prep_sessions: components["schemas"]["PrepSessionOut"][];
+            /**
+             * Recipes
+             * @description The recipes on the menu.
+             */
+            recipes: components["schemas"]["RecipeOut"][];
+            /** Shopping */
+            shopping: components["schemas"]["ShoppingItemOut"][];
+            /** Target Carbs G */
+            target_carbs_g: number | null;
+            /** Target Fat G */
+            target_fat_g: number | null;
+            /** Target Kcal */
+            target_kcal: number | null;
+            /** Target Protein G */
+            target_protein_g: number | null;
+        };
         /** MealPlanOut */
         MealPlanOut: {
             /** Description */
@@ -1093,6 +1439,45 @@ export interface components {
             key: string;
             /** Name */
             name: string;
+        };
+        /** MealsOut */
+        MealsOut: {
+            /** @description The active meal plan, if there is one. */
+            plan: components["schemas"]["MealPlanDetail"] | null;
+        };
+        /** MenuMeal */
+        MenuMeal: {
+            day: components["schemas"]["Weekday"];
+            /**
+             * Recipe Id
+             * Format: uuid
+             */
+            recipe_id: string;
+            /** Servings */
+            servings: number;
+            /** Slot */
+            slot: string;
+        };
+        /** NeedOut */
+        NeedOut: {
+            /** Amount */
+            amount: number;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * Nutrition
+         * @description Per serving.
+         */
+        Nutrition: {
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
         };
         /**
          * PainCheck
@@ -1146,6 +1531,48 @@ export interface components {
              * @description Null when the question is skipped.
              */
             pain: number | null;
+        };
+        /** PrepSessionDef */
+        PrepSessionDef: {
+            day: components["schemas"]["Weekday"];
+            /** Minutes */
+            minutes?: number | null;
+            /** Steps */
+            steps: string[];
+            /** Title */
+            title: string;
+        };
+        /** PrepSessionOut */
+        PrepSessionOut: {
+            day: components["schemas"]["Weekday"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Steps */
+            steps: components["schemas"]["PrepStepOut"][];
+            /** Title */
+            title: string;
+        };
+        /** PrepStepOut */
+        PrepStepOut: {
+            /** Done */
+            done: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** PrepStepPut */
+        PrepStepPut: {
+            /** Done */
+            done: boolean;
         };
         /** PreviewChange */
         PreviewChange: {
@@ -1226,6 +1653,60 @@ export interface components {
          * @enum {string}
          */
         Progression: "double";
+        /** RecipeDef */
+        RecipeDef: {
+            /**
+             * Id
+             * @description Stable snake_case id: lowercase letters, digits and underscores, starting with a letter or digit, at most 64 characters.
+             * @example incline_db_press
+             */
+            id: string;
+            /** Ingredients */
+            ingredients?: components["schemas"]["IngredientDef"][];
+            /**
+             * Minutes
+             * @default 0
+             */
+            minutes: number;
+            /** Name */
+            name: string;
+            nutrition: components["schemas"]["Nutrition"];
+            /**
+             * Servings
+             * @default 1
+             */
+            servings: number;
+            /** Steps */
+            steps?: string[];
+        };
+        /** RecipeOut */
+        RecipeOut: {
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ingredients */
+            ingredients: components["schemas"]["IngredientOut"][];
+            /** Kcal */
+            kcal: number;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+            /** Protein G */
+            protein_g: number;
+            /** Servings */
+            servings: number;
+            /** Steps */
+            steps: string[];
+        };
         /** ReportOut */
         ReportOut: {
             /** Effort */
@@ -1453,6 +1934,66 @@ export interface components {
          * @enum {string}
          */
         SetType: "warmup" | "working";
+        /** ShoppingItemOut */
+        ShoppingItemOut: {
+            /** Amount */
+            amount: number | null;
+            /** Checked */
+            checked: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Needed
+             * @description What this week's menu uses of it, one entry per unit.
+             */
+            needed?: components["schemas"]["NeedOut"][];
+            /** Note */
+            note: string | null;
+            /** Pantry */
+            pantry: boolean;
+            /** Section */
+            section: string;
+            source: components["schemas"]["ShoppingItemSource"];
+            /** Unit */
+            unit: string | null;
+        };
+        /** ShoppingItemPut */
+        ShoppingItemPut: {
+            /** Amount */
+            amount?: number | null;
+            /**
+             * Checked
+             * @default false
+             */
+            checked: boolean;
+            /** Name */
+            name: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Pantry
+             * @default false
+             */
+            pantry: boolean;
+            /**
+             * Section
+             * @description Store section, used for grouping.
+             * @default Other
+             */
+            section: string;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * ShoppingItemSource
+         * @enum {string}
+         */
+        ShoppingItemSource: "manual" | "menu";
         /**
          * Soreness
          * @enum {string}
@@ -2266,6 +2807,165 @@ export interface operations {
             };
         };
     };
+    create_meal_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealPlanDef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_meal_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_meal_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealPlanDef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_meal_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_meal_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_meal_plan: {
         parameters: {
             query?: never;
@@ -2293,6 +2993,216 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_prep_step: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+                step_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepStepPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrepStepOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_prep_ticks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+                prep_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_shopping_ticks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rebuild_shopping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealPlanDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_shopping_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShoppingItemPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_shopping_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_plan_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    meals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealsOut"];
                 };
             };
         };
@@ -2507,6 +3417,123 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TrainingPlanPackage"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_recipes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeOut"][];
+                };
+            };
+        };
+    };
+    create_recipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeDef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_recipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeDef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_recipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recipe_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

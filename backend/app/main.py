@@ -4,15 +4,17 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 
-from app.api import auth, packages, plans, workouts
+from app.api import auth, meals, packages, plans, workouts
 from app.auth.rate_limit import LoginLimiter
 from app.bootstrap import run_first_start
 from app.config import Settings, get_settings
 from app.db import get_session_factory
+from app.services.common import ConflictError, NotFoundError
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -57,10 +59,19 @@ def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> 
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.exception_handler(NotFoundError)
+    def not_found(_: Request, exc: NotFoundError) -> JSONResponse:
+        return JSONResponse({"detail": f"No such {exc.args[0]}."}, status_code=404)
+
+    @app.exception_handler(ConflictError)
+    def conflict(_: Request, exc: ConflictError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=409)
+
     app.include_router(auth.router)
     app.include_router(packages.router)
     app.include_router(plans.router)
     app.include_router(workouts.router)
+    app.include_router(meals.router)
     return app
 
 

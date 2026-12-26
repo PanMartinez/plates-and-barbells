@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Choice, Input, TextArea } from './kit'
 import Stepper from './Stepper'
 
@@ -10,20 +10,36 @@ export function TextField(props: {
   onChange: (value: string) => void
   type?: 'text' | 'date'
   multiline?: boolean
+  rows?: number
+  /** Earlier values to pick from while typing. */
+  suggestions?: string[]
   placeholder?: string
 }) {
+  const listId = useId()
   const shared = { value: props.value ?? '', placeholder: props.placeholder }
   return (
     <label className="flex flex-col gap-1">
       {props.label}
       {props.multiline ? (
-        <TextArea {...shared} onChange={(e) => props.onChange(e.target.value)} />
+        <TextArea
+          {...shared}
+          rows={props.rows ?? 2}
+          onChange={(e) => props.onChange(e.target.value)}
+        />
       ) : (
         <Input
           {...shared}
           type={props.type ?? 'text'}
+          list={props.suggestions && listId}
           onChange={(e) => props.onChange(e.target.value)}
         />
+      )}
+      {props.suggestions && (
+        <datalist id={listId}>
+          {props.suggestions.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
       )}
     </label>
   )

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { TextField } from '../ui/fields'
 import { Alert, BackLink, BottomNav, Button, PageTitle, PrimaryButton } from '../ui/kit'
 import PackageReview from './PackageReview'
 
 export default function ImportPage() {
   const navigate = useNavigate()
+  const fromMeals = useSearchParams()[0].has('meals')
   const [text, setText] = useState('')
   const [pkg, setPkg] = useState<Record<string, unknown> | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -23,11 +24,15 @@ export default function ImportPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
-      <BackLink to="/plans">Plans</BackLink>
+      <BackLink to={fromMeals ? '/meals/plans' : '/plans'}>Plans</BackLink>
       <PageTitle>Import</PageTitle>
       {pkg ? (
         <>
-          <PackageReview pkg={pkg} chooseMode onApplied={() => navigate('/plans')} />
+          <PackageReview
+            pkg={pkg}
+            chooseMode
+            onApplied={(format) => navigate(format === 'meal-plan' ? '/meals/plans' : '/plans')}
+          />
           <Button onClick={() => setPkg(null)}>Choose another file</Button>
         </>
       ) : (

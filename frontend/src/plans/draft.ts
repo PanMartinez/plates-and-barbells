@@ -141,11 +141,12 @@ export function finalize(plan: Plan, library: ExerciseOut[]): Plan {
 
 /** "workouts[0].items[2].reps" -> "Gym A, exercise 3, reps". */
 export function describePath(raw: unknown, path: string): string {
-  const plan = raw as Partial<Plan> | null
+  const plan = raw as (Partial<Plan> & { recipes?: Array<{ name?: string }> }) | null
   return path
     .replace(/^workouts\[(\d+)\]/, (_, i) => plan?.workouts?.[+i]?.name || `Workout ${+i + 1}`)
     .replace(/^ladders\[(\d+)\]/, (_, i) => plan?.ladders?.[+i]?.name || `Ladder ${+i + 1}`)
     .replace(/^exercises\[(\d+)\]/, (_, i) => plan?.exercises?.[+i]?.name || `Exercise ${+i + 1}`)
+    .replace(/^recipes\[(\d+)\]/, (_, i) => plan?.recipes?.[+i]?.name || `Recipe ${+i + 1}`)
     .replace(/items\[(\d+)\]/, (_, i) => `exercise ${+i + 1}`)
     .replace(/\[(\d+)\]/g, (_, i) => ` ${+i + 1}`)
     .replaceAll('.', ', ')

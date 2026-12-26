@@ -109,7 +109,7 @@ export default function PackageReview({
           {shown.map((c) => (
             <div key={`${c.entity}:${c.key}`}>
               <ListRow status={c.action === 'delete' ? 'done' : 'pending'} value={VERBS[c.action]}>
-                {c.entity}: {c.name}
+                {c.entity.replaceAll('_', ' ')}: {c.name}
               </ListRow>
               {c.details?.map((d) => (
                 <p key={d} className="pl-8">

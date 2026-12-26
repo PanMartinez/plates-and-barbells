@@ -94,7 +94,7 @@ export function ListRow({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`${className} min-h-11 disabled:opacity-50`}
+      className={`${className} min-h-11 py-1.5 disabled:opacity-50`}
     >
       {content}
     </button>
@@ -185,7 +185,7 @@ const DESTINATIONS = [
   { to: '/', label: 'Today' },
   { to: '/history', label: 'History' },
   { to: '/plans', label: 'Plans' },
-  { to: '/settings', label: 'Settings' },
+  { to: '/meals', label: 'Meals' },
 ] as const
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
@@ -239,7 +239,7 @@ export function ConfirmButton({
   )
 }
 
-/** Later milestones add their screens to DESTINATIONS (four at most). */
+/** Four at most, so Settings is opened from the sync badge in the corner. */
 export function BottomNav() {
   return (
     <nav className="sticky bottom-0 flex gap-2 bg-bg pt-3 pb-safe">

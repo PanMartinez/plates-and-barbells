@@ -1,10 +1,13 @@
 import { Link } from 'react-router'
 import { useSyncState } from '../offline/sync'
 
-/** Shows whether every set has reached the server. */
-export default function SyncBadge() {
+/**
+ * Shows whether everything has reached the server, and opens Settings. With `settings` it says
+ * so, when there is nothing more urgent to say.
+ */
+export default function SyncBadge({ settings = false }: { settings?: boolean }) {
   const { waiting, failed, online, needsLogin } = useSyncState()
-  let text = 'Saved'
+  let text = settings ? 'Saved · Settings' : 'Saved'
   let tone = ''
   if (failed > 0) {
     text = `[!] ${failed} not saved`
@@ -16,12 +19,12 @@ export default function SyncBadge() {
     text = online ? `Syncing ${waiting}` : `${waiting} waiting · offline`
     tone = 'text-signal'
   } else if (!online) {
-    text = 'Offline'
+    text = settings ? 'Offline · Settings' : 'Offline'
   }
   return (
     <Link
       to="/settings"
-      className="flex min-h-11 min-w-11 items-center justify-end"
+      className="flex min-h-11 min-w-11 items-center justify-end text-right"
       aria-live="polite"
     >
       <span className={tone}>{text}</span>

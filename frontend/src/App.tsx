@@ -5,6 +5,12 @@ import LoginPage from './auth/LoginPage'
 import { getToken } from './auth/token'
 import HistoryPage from './history/HistoryPage'
 import SessionPage from './history/SessionPage'
+import MealPlanEditor from './meals/MealPlanEditor'
+import MealPlansPage from './meals/MealPlansPage'
+import MenuPage from './meals/MenuPage'
+import RecipeEditPage from './meals/RecipeEditPage'
+import RecipesPage from './meals/RecipesPage'
+import ShoppingPage from './meals/ShoppingPage'
 import ExerciseEditPage from './plans/ExerciseEditPage'
 import ExercisesPage from './plans/ExercisesPage'
 import ImportPage from './plans/ImportPage'
@@ -58,6 +64,12 @@ export default function App() {
         <Route path="rules" element={<RulesEditor />} />
         <Route path="review" element={<ReviewPage />} />
       </Route>
+      <Route path="/meals" element={<MenuPage />} />
+      <Route path="/meals/shopping" element={<ShoppingPage />} />
+      <Route path="/meals/plans" element={<MealPlansPage />} />
+      <Route path="/meals/plans/:planId" element={<MealPlanEditor />} />
+      <Route path="/meals/recipes" element={<RecipesPage />} />
+      <Route path="/meals/recipes/:recipeId" element={<RecipeEditPage />} />
       <Route path="/settings" element={<SettingsPage onSignedOut={() => setSignedIn(false)} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
