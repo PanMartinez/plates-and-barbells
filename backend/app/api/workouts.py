@@ -27,6 +27,7 @@ from app.api.workout_schemas import (
     TargetOut,
     TargetPut,
     TargetsAccept,
+    TargetsDismiss,
     TodayOut,
     WorkoutPlan,
 )
@@ -176,6 +177,14 @@ def accept_targets(body: TargetsAccept, user: CurrentUser, db: DbSession) -> lis
     accepted = targets.accept_targets(db, user, body.ids)
     db.commit()
     return accepted
+
+
+@router.post("/targets/dismiss", status_code=status.HTTP_204_NO_CONTENT, tags=["targets"])
+def dismiss_targets(body: TargetsDismiss, user: CurrentUser, db: DbSession) -> Response:
+    """Drop an AI's suggestions, or accepted targets: the rules then propose again."""
+    targets.dismiss_targets(db, user, body.ids)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.put("/items/{item_id}/target", response_model=TargetOut, tags=["targets"])

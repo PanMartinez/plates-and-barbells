@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     initial_training_plan: str = "training-plan.json"
     initial_meal_plan: str = "meal-plan.json"
 
+    # Served to AI models by the API and the MCP server.
+    authoring_guide: Path = REPO_ROOT / "docs" / "ai-authoring-guide.md"
+
     # Comma-separated list of allowed browser origins, for example https://app.example.com
     cors_origins: list[str] = Field(default_factory=list)
 

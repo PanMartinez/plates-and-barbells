@@ -1,6 +1,161 @@
 {
   "components": {
     "schemas": {
+      "AiTarget": {
+        "additionalProperties": false,
+        "description": "The next target of one item. Give reps or seconds, whichever the item uses.",
+        "properties": {
+          "exercise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only to swap: id of another exercise to do instead, for the next time only.",
+            "title": "Exercise"
+          },
+          "item": {
+            "description": "The item's id within the workout, for example main_press.",
+            "title": "Item",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why, in one or two plain sentences.",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per set, within the item's rep range.",
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For timed items.",
+            "title": "Seconds"
+          },
+          "sets": {
+            "description": "Working sets.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In the plan's units. For a bodyweight exercise: the added load. Omit if there is no load, or to let the user find a starting weight.",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "item",
+          "sets",
+          "reason"
+        ],
+        "title": "AiTarget",
+        "type": "object"
+      },
+      "AiTargetsCheck": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/TargetChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IssueModel"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TemplateBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "units": {
+            "default": "kg",
+            "title": "Units",
+            "type": "string"
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "errors"
+        ],
+        "title": "AiTargetsCheck",
+        "type": "object"
+      },
+      "AnalysisOut": {
+        "description": "Everything an AI without a connector needs to analyse one workout.",
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "AnalysisOut",
+        "type": "object"
+      },
       "DailyTargets": {
         "additionalProperties": false,
         "properties": {
@@ -1002,6 +1157,26 @@
             "title": "Sets",
             "type": "integer"
           },
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "swap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SwapOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "target": {
             "anyOf": [
               {
@@ -1739,6 +1914,43 @@
         ],
         "title": "NeedOut",
         "type": "object"
+      },
+      "NoteOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/NoteSource"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "body",
+          "created_at"
+        ],
+        "title": "NoteOut",
+        "type": "object"
+      },
+      "NoteSource": {
+        "enum": [
+          "user",
+          "ai"
+        ],
+        "title": "NoteSource",
+        "type": "string"
       },
       "Nutrition": {
         "additionalProperties": false,
@@ -2493,6 +2705,13 @@
             "title": "Id",
             "type": "string"
           },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
           "program_id": {
             "anyOf": [
               {
@@ -2562,7 +2781,8 @@
           "status",
           "sets",
           "exercises",
-          "report"
+          "report",
+          "notes"
         ],
         "title": "SessionOut",
         "type": "object"
@@ -3167,6 +3387,158 @@
         "title": "StagePut",
         "type": "object"
       },
+      "SuggestionOut": {
+        "description": "A target proposed by an AI. It has no effect until the user accepts it.",
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseBrief"
+          },
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_swap": {
+            "description": "True when it asks for another exercise than the plan's.",
+            "title": "Is Swap",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "title": "Sets",
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TargetSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TargetStatus"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "id",
+          "exercise_id",
+          "weight",
+          "sets",
+          "reps",
+          "seconds",
+          "status",
+          "source",
+          "reason",
+          "exercise",
+          "is_swap"
+        ],
+        "title": "SuggestionOut",
+        "type": "object"
+      },
+      "SwapOut": {
+        "description": "An accepted target for another exercise than the plan's, for the next time only.",
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseBrief"
+          },
+          "last_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastPerformance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "exercise",
+          "last_time"
+        ],
+        "title": "SwapOut",
+        "type": "object"
+      },
+      "TargetChange": {
+        "description": "One line of the diff between the current target and the AI's.",
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_exercise": {
+            "$ref": "#/components/schemas/ExerciseBrief"
+          },
+          "item": {
+            "title": "Item",
+            "type": "string"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "new": {
+            "$ref": "#/components/schemas/AiTarget"
+          },
+          "new_exercise": {
+            "$ref": "#/components/schemas/ExerciseBrief"
+          }
+        },
+        "required": [
+          "item_id",
+          "item",
+          "current",
+          "current_exercise",
+          "new",
+          "new_exercise"
+        ],
+        "title": "TargetChange",
+        "type": "object"
+      },
       "TargetOut": {
         "properties": {
           "exercise_id": {
@@ -3355,6 +3727,26 @@
         "title": "TargetsAccept",
         "type": "object"
       },
+      "TargetsDismiss": {
+        "properties": {
+          "ids": {
+            "description": "The targets that were shown to the user.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "TargetsDismiss",
+        "type": "object"
+      },
       "TemplateBrief": {
         "properties": {
           "id": {
@@ -3525,6 +3917,16 @@
             "description": "Omit for a token that does not expire.",
             "title": "Expires In Days"
           },
+          "kind": {
+            "default": "personal",
+            "description": "personal: the whole API, for scripts. connector: only the MCP server.",
+            "enum": [
+              "personal",
+              "connector"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "examples": [
               "Claude connector"
@@ -3569,6 +3971,14 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "enum": [
+              "personal",
+              "connector"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "last_used_at": {
             "anyOf": [
               {
@@ -3605,6 +4015,7 @@
         },
         "required": [
           "id",
+          "kind",
           "name",
           "display_prefix",
           "created_at",
@@ -3644,6 +4055,14 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "enum": [
+              "personal",
+              "connector"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "last_used_at": {
             "anyOf": [
               {
@@ -3675,6 +4094,7 @@
         },
         "required": [
           "id",
+          "kind",
           "name",
           "display_prefix",
           "created_at",
@@ -4317,6 +4737,21 @@
         "summary": "Me",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/authoring-guide": {
+      "get": {
+        "description": "How to write plan packages, for an AI model. Public, like the JSON Schemas.",
+        "operationId": "authoring_guide",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Authoring Guide",
+        "tags": [
+          "ai"
         ]
       }
     },
@@ -6255,6 +6690,172 @@
         ]
       }
     },
+    "/sessions/{session_id}/ai-targets": {
+      "post": {
+        "description": "Step 2: the user has seen the changes and accepts them.",
+        "operationId": "apply_ai_targets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "description": "The AI's answer: { workout, targets: [...], note }.",
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Ai Targets",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/sessions/{session_id}/ai-targets/check": {
+      "post": {
+        "description": "Step 1 of pasting an answer: check it and show what it would change.",
+        "operationId": "check_ai_targets",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "description": "The AI's answer: { workout, targets: [...], note }.",
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTargetsCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Ai Targets",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/sessions/{session_id}/analysis": {
+      "get": {
+        "description": "The workout, the rules and the next targets as one document to paste into an AI.",
+        "operationId": "session_analysis",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Session Analysis",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/sessions/{session_id}/pain-next-day": {
       "put": {
         "description": "The answer to the question asked on a later day, or null when it is skipped.",
@@ -6537,6 +7138,47 @@
           }
         ],
         "summary": "Accept Targets",
+        "tags": [
+          "workouts",
+          "targets"
+        ]
+      }
+    },
+    "/targets/dismiss": {
+      "post": {
+        "description": "Drop an AI's suggestions, or accepted targets: the rules then propose again.",
+        "operationId": "dismiss_targets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetsDismiss"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Targets",
         "tags": [
           "workouts",
           "targets"

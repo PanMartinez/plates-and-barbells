@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { api, errorText, unwrap, type ExerciseBrief, type SetOut } from '../api/client'
 import { newId } from '../lib/id'
 import { useSyncState } from '../offline/sync'
+import AnalyzePanel from '../claude/AnalyzePanel'
 import {
   Alert,
   BackLink,
@@ -315,6 +316,19 @@ export default function SessionPage() {
                 }
               />
             </>
+          )}
+          {data.notes.length > 0 && <SectionHeader label="Notes" />}
+          {data.notes.map((note) => (
+            <Panel key={note.id} label={note.source === 'ai' ? 'Claude' : 'You'}>
+              <p className="break-words whitespace-pre-wrap normal-case">{note.body}</p>
+            </Panel>
+          ))}
+          {data.status === 'completed' && data.template_id && (
+            <AnalyzePanel
+              sessionId={data.id}
+              workout={data.template_name}
+              startedAt={data.started_at}
+            />
           )}
           {data.status !== 'completed' && (
             <Button disabled={busy} onClick={() => void setStatus('completed')}>

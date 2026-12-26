@@ -55,6 +55,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/authoring-guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Authoring Guide
+         * @description How to write plan packages, for an AI model. Public, like the JSON Schemas.
+         */
+        get: operations["authoring_guide"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/exercises": {
         parameters: {
             query?: never;
@@ -638,6 +658,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sessions/{session_id}/ai-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Ai Targets
+         * @description Step 2: the user has seen the changes and accepts them.
+         */
+        post: operations["apply_ai_targets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{session_id}/ai-targets/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Ai Targets
+         * @description Step 1 of pasting an answer: check it and show what it would change.
+         */
+        post: operations["check_ai_targets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sessions/{session_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Analysis
+         * @description The workout, the rules and the next targets as one document to paste into an AI.
+         */
+        get: operations["session_analysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sessions/{session_id}/pain-next-day": {
         parameters: {
             query?: never;
@@ -707,6 +787,26 @@ export interface paths {
          * @description Accept proposed targets. Any that were replaced in the meantime are left out.
          */
         post: operations["accept_targets"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/targets/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Targets
+         * @description Drop an AI's suggestions, or accepted targets: the rules then propose again.
+         */
+        post: operations["dismiss_targets"];
         delete?: never;
         options?: never;
         head?: never;
@@ -789,6 +889,74 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AiTarget
+         * @description The next target of one item. Give reps or seconds, whichever the item uses.
+         */
+        AiTarget: {
+            /**
+             * Exercise
+             * @description Only to swap: id of another exercise to do instead, for the next time only.
+             */
+            exercise?: string | null;
+            /**
+             * Item
+             * @description The item's id within the workout, for example main_press.
+             */
+            item: string;
+            /**
+             * Reason
+             * @description Why, in one or two plain sentences.
+             */
+            reason: string;
+            /**
+             * Reps
+             * @description Per set, within the item's rep range.
+             */
+            reps?: number | null;
+            /**
+             * Seconds
+             * @description For timed items.
+             */
+            seconds?: number | null;
+            /**
+             * Sets
+             * @description Working sets.
+             */
+            sets: number;
+            /**
+             * Weight
+             * @description In the plan's units. For a bodyweight exercise: the added load. Omit if there is no load, or to let the user find a starting weight.
+             */
+            weight?: number | null;
+        };
+        /** AiTargetsCheck */
+        AiTargetsCheck: {
+            /** Changes */
+            changes?: components["schemas"]["TargetChange"][];
+            /** Errors */
+            errors: components["schemas"]["IssueModel"][];
+            /** Note */
+            note?: string | null;
+            template?: components["schemas"]["TemplateBrief"] | null;
+            /**
+             * Units
+             * @default kg
+             */
+            units: string;
+            /** Valid */
+            valid: boolean;
+        };
+        /**
+         * AnalysisOut
+         * @description Everything an AI without a connector needs to analyse one workout.
+         */
+        AnalysisOut: {
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+        };
         /** DailyTargets */
         DailyTargets: {
             /** Carbs G */
@@ -1180,6 +1348,8 @@ export interface components {
              * @description Sets this week, after set overrides and deloads.
              */
             sets: number;
+            suggestion?: components["schemas"]["SuggestionOut"] | null;
+            swap?: components["schemas"]["SwapOut"] | null;
             target: components["schemas"]["TargetOut"] | null;
             /** Target Rir */
             target_rir: number;
@@ -1465,6 +1635,27 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** NoteOut */
+        NoteOut: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            source: components["schemas"]["NoteSource"];
+        };
+        /**
+         * NoteSource
+         * @enum {string}
+         */
+        NoteSource: "user" | "ai";
         /**
          * Nutrition
          * @description Per serving.
@@ -1765,6 +1956,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Notes */
+            notes: components["schemas"]["NoteOut"][];
             /** Program Id */
             program_id: string | null;
             /** Program Week */
@@ -2009,6 +2202,65 @@ export interface components {
              */
             weight?: number | string | null;
         };
+        /**
+         * SuggestionOut
+         * @description A target proposed by an AI. It has no effect until the user accepts it.
+         */
+        SuggestionOut: {
+            exercise: components["schemas"]["ExerciseBrief"];
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Swap
+             * @description True when it asks for another exercise than the plan's.
+             */
+            is_swap: boolean;
+            /** Reason */
+            reason: string;
+            /** Reps */
+            reps: number | null;
+            /** Seconds */
+            seconds: number | null;
+            /** Sets */
+            sets: number;
+            source: components["schemas"]["TargetSource"];
+            status: components["schemas"]["TargetStatus"];
+            /** Weight */
+            weight: number | null;
+        };
+        /**
+         * SwapOut
+         * @description An accepted target for another exercise than the plan's, for the next time only.
+         */
+        SwapOut: {
+            exercise: components["schemas"]["ExerciseBrief"];
+            last_time: components["schemas"]["LastPerformance"] | null;
+        };
+        /**
+         * TargetChange
+         * @description One line of the diff between the current target and the AI's.
+         */
+        TargetChange: {
+            current: components["schemas"]["TargetOut"] | null;
+            current_exercise: components["schemas"]["ExerciseBrief"];
+            /** Item */
+            item: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            new: components["schemas"]["AiTarget"];
+            new_exercise: components["schemas"]["ExerciseBrief"];
+        };
         /** TargetOut */
         TargetOut: {
             /**
@@ -2075,6 +2327,14 @@ export interface components {
              */
             ids: string[];
         };
+        /** TargetsDismiss */
+        TargetsDismiss: {
+            /**
+             * Ids
+             * @description The targets that were shown to the user.
+             */
+            ids: string[];
+        };
         /** TemplateBrief */
         TemplateBrief: {
             /**
@@ -2125,6 +2385,13 @@ export interface components {
              */
             expires_in_days?: number | null;
             /**
+             * Kind
+             * @description personal: the whole API, for scripts. connector: only the MCP server.
+             * @default personal
+             * @enum {string}
+             */
+            kind: "personal" | "connector";
+            /**
              * Name
              * @example Claude connector
              */
@@ -2146,6 +2413,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "personal" | "connector";
             /** Last Used At */
             last_used_at: string | null;
             /** Name */
@@ -2174,6 +2446,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "personal" | "connector";
             /** Last Used At */
             last_used_at: string | null;
             /** Name */
@@ -2491,6 +2768,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserOut"];
                 };
+            };
+        };
+    };
+    authoring_guide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3700,6 +3995,109 @@ export interface operations {
             };
         };
     };
+    apply_ai_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_ai_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiTargetsCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_analysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_pain_next_day: {
         parameters: {
             query?: never;
@@ -3857,6 +4255,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TargetOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dismiss_targets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetsDismiss"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

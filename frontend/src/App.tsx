@@ -3,6 +3,8 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { setUnauthorizedHandler } from './api/client'
 import LoginPage from './auth/LoginPage'
 import { getToken } from './auth/token'
+import AnswerPage from './claude/AnswerPage'
+import ClaudePage from './claude/ClaudePage'
 import HistoryPage from './history/HistoryPage'
 import SessionPage from './history/SessionPage'
 import MealPlanEditor from './meals/MealPlanEditor'
@@ -53,6 +55,7 @@ export default function App() {
       <Route path="/targets/:templateId" element={<TargetsPage />} />
       <Route path="/history" element={<HistoryPage />} />
       <Route path="/history/:sessionId" element={<SessionPage />} />
+      <Route path="/history/:sessionId/answer" element={<AnswerPage />} />
       <Route path="/plans" element={<PlansPage />} />
       <Route path="/plans/import" element={<ImportPage />} />
       <Route path="/plans/exercises" element={<ExercisesPage />} />
@@ -71,6 +74,7 @@ export default function App() {
       <Route path="/meals/recipes" element={<RecipesPage />} />
       <Route path="/meals/recipes/:recipeId" element={<RecipeEditPage />} />
       <Route path="/settings" element={<SettingsPage onSignedOut={() => setSignedIn(false)} />} />
+      <Route path="/settings/claude" element={<ClaudePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

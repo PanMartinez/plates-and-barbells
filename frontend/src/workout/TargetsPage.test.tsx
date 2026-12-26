@@ -61,6 +61,32 @@ it('accepts exactly the targets that are shown', async () => {
   expect(requests).toEqual([{ method: 'POST', path: '/targets/accept', body: { ids: ['t1'] } }])
 })
 
+it('takes a suggestion from Claude only when asked to', async () => {
+  const press = exercise({ id: 'press', name: 'Machine press' })
+  const suggestion = {
+    ...target,
+    id: 's1',
+    exercise_id: 'press',
+    source: 'ai' as const,
+    weight: 40,
+    reason: 'Easier on the shoulder.',
+    exercise: press,
+    is_swap: true,
+  }
+  current = plan([item({ target, suggestion })])
+  open()
+  expect(await screen.findByText(/Claude suggests 3 × 8 at 40 kg/)).toBeInTheDocument()
+  expect(screen.getByText('3 × 8 at 62.5 kg')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Use this' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Accept all 1, 1 from Claude' }))
+  expect(requests.map((r) => [r.path, r.body])).toEqual([
+    ['/targets/dismiss', { ids: ['s1'] }],
+    ['/targets/accept', { ids: ['s1'] }],
+    ['/targets/accept', { ids: ['s1'] }],
+  ])
+})
+
 it('saves an edited target', async () => {
   current = plan([item({ target })])
   open()

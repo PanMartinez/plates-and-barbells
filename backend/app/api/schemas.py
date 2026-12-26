@@ -33,6 +33,10 @@ class UserOut(ApiModel):
 
 class TokenCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100, examples=["Claude connector"])
+    kind: Literal["personal", "connector"] = Field(
+        default="personal",
+        description="personal: the whole API, for scripts. connector: only the MCP server.",
+    )
     expires_in_days: int | None = Field(
         default=None, ge=1, le=3650, description="Omit for a token that does not expire."
     )
@@ -40,6 +44,7 @@ class TokenCreate(BaseModel):
 
 class TokenOut(ApiModel):
     id: uuid.UUID
+    kind: Literal["personal", "connector"]
     name: str
     display_prefix: str
     created_at: datetime

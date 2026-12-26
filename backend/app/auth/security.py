@@ -14,7 +14,11 @@ from app.models.enums import TokenKind
 
 _hasher = PasswordHasher()
 
-TOKEN_PREFIX = {TokenKind.session: "pbs_", TokenKind.personal: "pbp_"}
+TOKEN_PREFIX = {
+    TokenKind.session: "pbs_",
+    TokenKind.personal: "pbp_",
+    TokenKind.connector: "pbc_",
+}
 
 # Verified against when the username is unknown, so the response time does not reveal it.
 _DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))

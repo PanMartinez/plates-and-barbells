@@ -126,6 +126,26 @@ export function PrimaryButton({
   )
 }
 
+/** A primary button that opens another site or app. */
+export function PrimaryLink({ children, ...props }: ComponentProps<'a'>) {
+  return (
+    <a
+      target="_blank"
+      rel="noreferrer"
+      {...props}
+      className="flex min-h-12 w-full items-center justify-center bg-signal px-2 text-center text-secondary text-on-signal"
+    >
+      <span aria-hidden className="whitespace-pre">
+        {'[ '}
+      </span>
+      {children}
+      <span aria-hidden className="whitespace-pre">
+        {' ]'}
+      </span>
+    </a>
+  )
+}
+
 /** Full width, or only as wide as its label with `fit`. */
 export function Button({ fit, ...props }: ComponentProps<'button'> & { fit?: boolean }) {
   return (

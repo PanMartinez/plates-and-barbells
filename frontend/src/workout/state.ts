@@ -219,8 +219,13 @@ export function startSession(plan: WorkoutPlan, sessionId: string, now: Date): C
     templateId: plan.template.id,
     startedAt: now.toISOString(),
     plan,
-    swaps: {},
-    swapLast: {},
+    // Swaps the user accepted with the target. Plans cached by an older version have none.
+    swaps: Object.fromEntries(
+      plan.items.flatMap((i) => (i.swap ? [[i.item_id, i.swap.exercise]] : [])),
+    ),
+    swapLast: Object.fromEntries(
+      plan.items.flatMap((i) => (i.swap ? [[i.item_id, i.swap.last_time ?? null]] : [])),
+    ),
     extraSets: {},
     sets: [],
     warmupDone: [],

@@ -2,18 +2,20 @@
 
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from starlette.routing import Route
 
-from app.api import auth, meals, packages, plans, workouts
+from app.api import ai, auth, meals, packages, plans, workouts
 from app.auth.rate_limit import LoginLimiter
 from app.bootstrap import run_first_start
 from app.config import Settings, get_settings
-from app.db import get_session_factory
+from app.db import get_db, get_session_factory
+from app.mcp_server import create_mcp
 from app.services.common import ConflictError, NotFoundError
 
 
@@ -30,7 +32,8 @@ def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> 
         if run_bootstrap:
             with get_session_factory()() as db:
                 run_first_start(db, settings)
-        yield
+        async with mcp.session_manager.run():
+            yield
 
     app = FastAPI(
         title="Plates and Barbells API",
@@ -38,6 +41,9 @@ def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> 
         lifespan=lifespan,
         generate_unique_id_function=_operation_id,
     )
+    # Looked up on every call, so tests can hand the MCP tools their own database session.
+    app.state.open_db = contextmanager(get_db)
+    mcp, mcp_endpoint = create_mcp(settings, lambda: app.state.open_db())
     app.state.login_limiter = LoginLimiter(
         settings.login_max_failures, settings.login_window_seconds, settings.login_lockout_seconds
     )
@@ -72,6 +78,8 @@ def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> 
     app.include_router(plans.router)
     app.include_router(workouts.router)
     app.include_router(meals.router)
+    app.include_router(ai.router)
+    app.router.routes.append(Route("/mcp", endpoint=mcp_endpoint))
     return app
 
 

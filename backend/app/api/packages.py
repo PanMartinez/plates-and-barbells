@@ -38,7 +38,7 @@ Activate = Annotated[
 ]
 
 
-def _report(prepared: PreparedImport) -> ValidationReport:
+def validation_report(prepared: PreparedImport) -> ValidationReport:
     outcome = prepared.outcome
     preview = prepared.preview
     return ValidationReport(
@@ -67,7 +67,7 @@ def validate(
     activate: Activate = None,
 ) -> ValidationReport:
     """Step 1 of an import: check the package and preview what it would change."""
-    return _report(prepare_import(db, user.id, body, mode, activate))
+    return validation_report(prepare_import(db, user.id, body, mode, activate))
 
 
 @router.post(
@@ -88,10 +88,10 @@ def import_package(
         prepared, target_id = apply_import(db, user.id, body, mode, activate)
     except ImportRejectedError as exc:
         db.rollback()
-        report = _report(PreparedImport(exc.outcome, None))
+        report = validation_report(PreparedImport(exc.outcome, None))
         return Response(report.model_dump_json(), status_code=422, media_type="application/json")
     db.commit()
-    return ImportResult(report=_report(prepared), id=target_id)
+    return ImportResult(report=validation_report(prepared), id=target_id)
 
 
 @router.get("/schemas", tags=["schemas"])

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.workout_schemas import StagePut, TargetPut
@@ -70,7 +70,11 @@ class ItemState:
     exercise: Exercise
     history: list[Performance]
     target: Target | None = None
+    suggestion: Target | None = None
+    """An AI's target that waits for the user."""
     move: Move | None = None
+    last_session: uuid.UUID | None = None
+    """The newest session with this item, whatever exercise was done."""
 
 
 @dataclass
@@ -156,15 +160,24 @@ def sync_targets(db: Session, user: User, template: WorkoutTemplate, now: dateti
     held_exercises = {s.exercise_id for s in held_ladder.stages} if held_ladder else set()
 
     logs = _logs(db, template, sessions)
-    stored = {
-        t.template_item_id: t
-        for t in db.scalars(
-            select(Target)
-            .where(Target.template_item_id.in_([i.id for i in template.items]), Target.is_active)
-            .options(selectinload(Target.exercise))
-            .execution_options(populate_existing=True)
+    stored: dict[uuid.UUID, Target] = {}
+    pending: dict[uuid.UUID, Target] = {}
+    for t in db.scalars(
+        select(Target)
+        .where(
+            Target.template_item_id.in_([i.id for i in template.items]),
+            or_(Target.is_active, Target.is_pending),
         )
-    }
+        .options(selectinload(Target.exercise))
+        .execution_options(populate_existing=True)
+    ):
+        (stored if t.is_active else pending)[t.template_item_id] = t
+    order = {session_id: n for n, session_id in enumerate(sessions)}  # newest first
+    last_done: dict[uuid.UUID, uuid.UUID] = {}
+    for (item_id, _), by_session in logs.items():
+        candidates = [*by_session, *([last_done[item_id]] if item_id in last_done else [])]
+        if candidates:
+            last_done[item_id] = min(candidates, key=order.__getitem__)
     names = _alternative_names(db, template)
 
     state = TargetState(items={}, week=week, hold=hold if held_ladder else None)
@@ -218,8 +231,14 @@ def sync_targets(db: Session, user: User, template: WorkoutTemplate, now: dateti
             NextStage(following.exercise.name, following.earliest_week) if following else None,
             names[item.id],
         )
-        entry = ItemState(exercise, history)
-        entry.target = _reconcile(db, user, item, exercise, stored.get(item.id), history, proposal)
+        entry = ItemState(exercise, history, last_session=last_done.get(item.id))
+        suggestion = pending.get(item.id)
+        if suggestion is not None:
+            if _still_waiting(suggestion, entry):
+                entry.suggestion = suggestion
+            else:
+                suggestion.is_pending = False
+        entry.target = _reconcile(db, user, item, entry, stored.get(item.id), proposal)
         if item.ladder is not None:
             entry.move = _move(item.ladder, item, when, item_hold, history, logs)
         state.items[item.id] = entry
@@ -288,23 +307,22 @@ def _reconcile(
     db: Session,
     user: User,
     item: TemplateItem,
-    exercise: Exercise,
+    state: ItemState,
     stored: Target | None,
-    history: list[Performance],
     proposal: Proposal | None,
 ) -> Target | None:
     """Keep the stored target if it still holds, else replace it with a new proposal."""
-    basis = history[0].session_id if history else None
-    if stored is not None and stored.exercise_id == exercise.id:
-        waiting = stored.based_on_session_id == basis
-        # The user's (or an AI's) target stands until the exercise is next done.
-        if waiting and stored.source != TargetSource.rules:
+    exercise = state.exercise
+    basis = state.history[0].session_id if state.history else None
+    if stored is not None and _still_waiting(stored, state):
+        # The user's (or an accepted AI's) target stands until the exercise is next done.
+        if stored.source != TargetSource.rules:
             return stored
-        if (
-            waiting
-            and proposal is not None
-            and (stored.weight, stored.sets, stored.reps, stored.seconds)
-            == (proposal.weight, proposal.sets, proposal.reps, proposal.seconds)
+        if proposal is not None and (stored.weight, stored.sets, stored.reps, stored.seconds) == (
+            proposal.weight,
+            proposal.sets,
+            proposal.reps,
+            proposal.seconds,
         ):
             if stored.reason != proposal.reason:
                 stored.reason = proposal.reason
@@ -314,7 +332,7 @@ def _reconcile(
         db.flush()
     if proposal is None:
         return None
-    return _add_target(
+    return add_target(
         db,
         user,
         item,
@@ -330,7 +348,15 @@ def _reconcile(
     )
 
 
-def _add_target(
+def _still_waiting(target: Target, state: ItemState) -> bool:
+    """True until the target's exercise is next done, or for a swap the item itself."""
+    if target.is_swap:
+        return target.based_on_session_id == state.last_session
+    basis = state.history[0].session_id if state.history else None
+    return target.exercise_id == state.exercise.id and target.based_on_session_id == basis
+
+
+def add_target(
     db: Session,
     user: User,
     item: TemplateItem,
@@ -387,16 +413,63 @@ def _move(
 
 
 def accept_targets(db: Session, user: User, ids: list[uuid.UUID]) -> list[Target]:
-    """Accept the targets the user saw. One that was replaced since then is left alone."""
-    targets = list(
-        db.scalars(
-            select(Target).where(Target.id.in_(ids), Target.user_id == user.id, Target.is_active)
+    """Accept the targets the user saw. One that was replaced since then is left alone.
+
+    An accepted suggestion takes the place of the item's current target.
+    """
+    targets = _open_targets(db, user, ids)
+    for suggestion in (t for t in targets if t.is_pending):
+        current = db.scalar(
+            select(Target).where(
+                Target.template_item_id == suggestion.template_item_id, Target.is_active
+            )
         )
-    )
+        if current is not None:
+            current.is_active = False
+            current.status = TargetStatus.overridden
+            db.flush()
+        suggestion.is_pending = False
+        suggestion.is_active = True
+        db.flush()
+    targets = [t for t in targets if t.is_active]
     for target in targets:
         target.status = TargetStatus.accepted
     db.flush()
     return targets
+
+
+def dismiss_targets(db: Session, user: User, ids: list[uuid.UUID]) -> None:
+    """Drop suggestions, or the user's own targets. The rules then propose again."""
+    for target in _open_targets(db, user, ids):
+        target.is_active = target.is_pending = False
+        target.status = TargetStatus.overridden
+    db.flush()
+
+
+def _open_targets(db: Session, user: User, ids: list[uuid.UUID]) -> list[Target]:
+    # Locked in the order sync_targets uses, so a sync cannot replace them halfway.
+    templates = (
+        select(TemplateItem.template_id)
+        .join(Target, Target.template_item_id == TemplateItem.id)
+        .where(Target.id.in_(ids), Target.user_id == user.id)
+    )
+    db.execute(
+        select(WorkoutTemplate.id)
+        .where(WorkoutTemplate.id.in_(templates))
+        .order_by(WorkoutTemplate.id)
+        .with_for_update()
+    )
+    return list(
+        db.scalars(
+            select(Target)
+            .where(
+                Target.id.in_(ids),
+                Target.user_id == user.id,
+                or_(Target.is_active, Target.is_pending),
+            )
+            .execution_options(populate_existing=True)
+        )
+    )
 
 
 def _own_target(
@@ -410,6 +483,8 @@ def _own_target(
         "seconds": body.seconds,
     }
     stored = state.target
+    if state.suggestion is not None:
+        state.suggestion.is_pending = False
     if stored is not None and stored.source == TargetSource.user:
         for name, value in values.items():
             setattr(stored, name, value)
@@ -419,12 +494,15 @@ def _own_target(
         stored.is_active = False
         stored.status = TargetStatus.overridden
         db.flush()
-    return _add_target(
+    swap = stored is not None and stored.is_swap
+    basis = state.history[0].session_id if state.history else None
+    return add_target(
         db,
         user,
         item,
-        state.exercise,
-        state.history[0].session_id if state.history else None,
+        stored.exercise if stored is not None and swap else state.exercise,
+        state.last_session if swap else basis,
+        is_swap=swap,
         **values,
         reason="Set by you.",
         source=TargetSource.user,
@@ -440,6 +518,7 @@ def put_target(
         raise NotFoundError("template item")
     template = load_template(db, user, item.template_id)
     state = sync_targets(db, user, template, now).items[item.id]
+    # A swap is always to an exercise measured the same way.
     if (state.exercise.tracking == Tracking.time) != (body.seconds is not None):
         raise ConflictError(f"{state.exercise.name} is measured in {_measure(state.exercise)}.")
     return _own_target(db, user, item, state, body)
@@ -477,6 +556,15 @@ def put_stage(
 
     ladder.current_stage = stage.stage
     ladder.stage_since = now
+    # Suggestions and swaps were made for the old stage.
+    db.execute(
+        update(Target)
+        .where(
+            Target.template_item_id.in_([i.id for i in items]),
+            or_(Target.is_pending, and_(Target.is_active, Target.is_swap)),
+        )
+        .values(is_active=False, is_pending=False)
+    )
     db.flush()
     for item in items:
         template = load_template(db, user, item.template_id)

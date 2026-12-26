@@ -40,6 +40,7 @@ const session: SessionOut = {
   sets: [set(1, 12), set(2, 21)],
   exercises: [exercise()],
   report: null,
+  notes: [],
 }
 let writes: Array<{ method: string; path: string; body: Record<string, unknown> | null }> = []
 

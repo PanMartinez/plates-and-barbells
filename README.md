@@ -6,9 +6,11 @@ with a shopping list.
 - `backend/`: FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL (Python 3.12, managed with `uv`)
 - `frontend/`: React + TypeScript + Vite PWA, Tailwind, TanStack Query, typed client from OpenAPI
 - `training-plan.json`, `meal-plan.json`: the initial plans, imported on first start
+- [`docs/ai-authoring-guide.md`](docs/ai-authoring-guide.md): how an AI writes plans and targets;
+  served by the API and the MCP server
 - [`docs/design.md`](docs/design.md): the visual design every screen follows
 
-> Status: milestone 5 of 7. Deployment, DNS and AI-client setup are documented in milestone 7.
+> Status: milestone 6 of 7. Deployment and DNS are documented in milestone 7.
 
 ## Local setup (backend)
 
@@ -95,6 +97,41 @@ importing a file (check and preview, then apply), so there is one set of rules f
 - Editing a meal plan never touches its shopping list. Importing a file over an existing plan does
   replace the hand-added items, and the preview says so.
 
+### How Claude works with the app
+
+The app never calls an AI itself. Claude reaches it in one of two ways, chosen under
+**Settings > Claude**:
+
+- **With the connector**, Claude uses the MCP server at `/mcp` (`backend/app/mcp_server.py`). It
+  reads the log and saves targets as suggestions. **Analyze with Claude** opens Claude with the
+  question filled in, and copies it too.
+- **Without it**, the same button copies the workout, rules and targets as JSON. Paste that into
+  Claude, then paste its answer back: the app checks it and shows the changes before you accept.
+
+Claude's targets wait next to the current ones and change nothing in the gym until you accept them.
+They may swap an exercise, for the next time only. Importing a plan through the connector does take
+effect at once, so keep Claude's approval for that tool on.
+
+To connect Claude, create a **Claude connector** token under Settings > Claude. It opens `/mcp` and
+nothing else, and can be revoked at any time.
+
+- **Claude Code**, also with a local server:
+
+  ```sh
+  claude mcp add --transport http plates http://localhost:8000/mcp \
+    --header "Authorization: Bearer <token>"
+  ```
+
+- **Claude on the web, desktop and phone** needs the API on a public HTTPS address (milestone 7).
+  Add a custom connector with `https://<api address>/mcp`, choose API key as the sign-in, and send
+  the token as `Authorization: Bearer`.
+
+There is no OAuth server, because Claude does not need one. ChatGPT does, and is planned for after
+the public version.
+
+`docs/ai-authoring-guide.md` is read from disk by the API (`AUTHORING_GUIDE` changes the path). A
+test compares its field tables and examples with the code.
+
 ## Checks
 
 ```sh
@@ -117,6 +154,7 @@ Training plans and meal plans are exported and imported as JSON "plan packages".
 | `GET /programs/{id}/export`, `GET /meal-plans/{id}/export` | Export as a package |
 | `GET /exports/history.csv` | Every logged set as CSV |
 | `GET /schemas` | Links to the JSON Schemas (public, no login) |
+| `GET /authoring-guide` | The guide for AI models (public, no login) |
 
 Both endpoints accept `mode=update|copy` (what to do when the id already exists) and
 `activate=true|false`. Version 1 packages are upgraded automatically; the current version is 2.

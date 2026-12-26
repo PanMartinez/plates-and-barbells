@@ -1,7 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router'
-import { api, errorText, unwrap, type ItemPlan, type LadderMove } from '../api/client'
+import { useLocation, useParams } from 'react-router'
+import {
+  api,
+  errorText,
+  unwrap,
+  type ItemPlan,
+  type LadderMove,
+  type SuggestionOut,
+} from '../api/client'
+import AnalyzePanel from '../claude/AnalyzePanel'
 import { useSyncState } from '../offline/sync'
 import { Alert, BottomNav, Button, PageTitle, Panel, PrimaryButton } from '../ui/kit'
 import Stepper from '../ui/Stepper'
@@ -23,7 +31,8 @@ function TargetEditor({
   onSave: (draft: Draft) => void
   onCancel: () => void
 }) {
-  const { exercise, target } = item
+  const { target } = item
+  const exercise = item.swap?.exercise ?? item.exercise
   const timed = exercise.tracking === 'time'
   const weighted = exercise.tracking === 'weight_reps' || exercise.loadable
   const [draft, setDraft] = useState<Draft>({
@@ -82,6 +91,39 @@ function TargetEditor({
   )
 }
 
+/** What Claude proposes. Nothing changes until the user takes it. */
+function Suggestion({
+  suggestion,
+  units,
+  busy,
+  onAccept,
+  onDismiss,
+}: {
+  suggestion: SuggestionOut
+  units: string
+  busy: boolean
+  onAccept: () => void
+  onDismiss: () => void
+}) {
+  return (
+    <div className="flex flex-col gap-2 border-t-2 border-dashed border-fg pt-2">
+      <p className="text-signal">
+        Claude suggests {describeTarget(suggestion, suggestion.exercise, units)}
+      </p>
+      {suggestion.is_swap && <p>Next time only, instead: {suggestion.exercise.name}</p>}
+      <p>{suggestion.reason}</p>
+      <div className="flex gap-2">
+        <Button disabled={busy} onClick={onDismiss}>
+          Dismiss
+        </Button>
+        <Button disabled={busy} onClick={onAccept}>
+          Use this
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function StageMove({
   move,
   current,
@@ -126,6 +168,7 @@ function StageMove({
 /** The proposed targets for a workout's next time: accept them all, or change any of them. */
 export default function TargetsPage() {
   const { templateId = '' } = useParams()
+  const done = (useLocation().state as { done?: { id: string; startedAt: string } } | null)?.done
   const queryClient = useQueryClient()
   const { waiting, online } = useSyncState()
   // Targets are worked out on the server, so everything logged must reach it first.
@@ -156,9 +199,21 @@ export default function TargetsPage() {
 
   const data = waiting === 0 ? plan.data : undefined
   const units = data?.program.units ?? 'kg'
-  const proposed = (data?.items ?? []).flatMap((i) =>
-    i.target?.status === 'proposed' ? [i.target.id] : [],
-  )
+  // Where Claude suggests something, that is what "accept all" takes.
+  const suggested = (data?.items ?? []).filter((i) => i.suggestion).length
+  const proposed = (data?.items ?? []).flatMap((i) => {
+    if (i.suggestion) return [i.suggestion.id]
+    return i.target?.status === 'proposed' ? [i.target.id] : []
+  })
+  const accept = (ids: string[]) =>
+    run(async () => unwrap(await api.POST('/targets/accept', { body: { ids } })))
+  const dismiss = (id: string) =>
+    run(async () => {
+      const { error: failed, response } = await api.POST('/targets/dismiss', {
+        body: { ids: [id] },
+      })
+      if (!response.ok) unwrap({ error: failed ?? {}, response })
+    })
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
@@ -203,8 +258,9 @@ export default function TargetsPage() {
                   {item.target ? (
                     <>
                       <p className="text-secondary text-signal">
-                        {describeTarget(item.target, item.exercise, units)}
+                        {describeTarget(item.target, item.swap?.exercise ?? item.exercise, units)}
                       </p>
+                      {item.swap && <p>Next time only, instead: {item.swap.exercise.name}</p>}
                       <p>{item.target.reason}</p>
                       {item.target.status === 'accepted' && <p>[X] Accepted</p>}
                     </>
@@ -226,6 +282,20 @@ export default function TargetsPage() {
                 </p>
               )}
             </>
+          )}
+          {item.swap && editing !== item.item_id && (
+            <Button disabled={busy} onClick={() => void dismiss(item.target!.id)}>
+              Back to {item.exercise.name}
+            </Button>
+          )}
+          {item.suggestion && editing !== item.item_id && (
+            <Suggestion
+              suggestion={item.suggestion}
+              units={units}
+              busy={busy}
+              onAccept={() => void accept([item.suggestion!.id])}
+              onDismiss={() => void dismiss(item.suggestion!.id)}
+            />
           )}
           {item.ladder?.move && (
             <StageMove
@@ -249,18 +319,16 @@ export default function TargetsPage() {
         </Panel>
       ))}
 
+      {data && done && (
+        <AnalyzePanel sessionId={done.id} workout={data.template.name} startedAt={done.startedAt} />
+      )}
+
       <div className="flex-1" />
       {error && <Alert>{error}</Alert>}
       {proposed.length > 0 && editing === null && (
-        <PrimaryButton
-          disabled={busy}
-          onClick={() =>
-            void run(async () =>
-              unwrap(await api.POST('/targets/accept', { body: { ids: proposed } })),
-            )
-          }
-        >
+        <PrimaryButton disabled={busy} onClick={() => void accept(proposed)}>
           Accept all {proposed.length}
+          {suggested > 0 && `, ${suggested} from Claude`}
         </PrimaryButton>
       )}
       <BottomNav />

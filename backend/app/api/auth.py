@@ -90,7 +90,7 @@ def list_tokens(user: CurrentUser, db: DbSession) -> list[AuthToken]:
     return list(
         db.scalars(
             select(AuthToken)
-            .where(AuthToken.user_id == user.id, AuthToken.kind == TokenKind.personal)
+            .where(AuthToken.user_id == user.id, AuthToken.kind != TokenKind.session)
             .order_by(AuthToken.created_at.desc())
         )
     )
@@ -99,7 +99,7 @@ def list_tokens(user: CurrentUser, db: DbSession) -> list[AuthToken]:
 @router.post("/tokens", response_model=TokenCreated, status_code=201, tags=["tokens"])
 def create_token(body: TokenCreate, user: CurrentUser, db: DbSession) -> TokenCreated:
     lifetime = timedelta(days=body.expires_in_days) if body.expires_in_days else None
-    issued = issue_token(db, user, TokenKind.personal, name=body.name, lifetime=lifetime)
+    issued = issue_token(db, user, TokenKind(body.kind), name=body.name, lifetime=lifetime)
     db.commit()
     return TokenCreated.model_validate(
         {**TokenOut.model_validate(issued.record).model_dump(), "token": issued.token}
@@ -109,7 +109,7 @@ def create_token(body: TokenCreate, user: CurrentUser, db: DbSession) -> TokenCr
 @router.delete("/tokens/{token_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["tokens"])
 def delete_token(token_id: uuid.UUID, user: CurrentUser, db: DbSession) -> Response:
     record = db.get(AuthToken, token_id)
-    if record is None or record.user_id != user.id or record.kind != TokenKind.personal:
+    if record is None or record.user_id != user.id or record.kind == TokenKind.session:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such token.")
     record.revoked_at = record.revoked_at or utcnow()
     db.commit()

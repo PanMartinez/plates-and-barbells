@@ -3,7 +3,7 @@
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.workout_schemas import (
@@ -20,6 +20,8 @@ from app.api.workout_schemas import (
     SessionPut,
     SetOut,
     SetPut,
+    SuggestionOut,
+    SwapOut,
     TargetOut,
     TargetReview,
     TemplateBrief,
@@ -138,11 +140,11 @@ def today_view(db: Session, user: User, now: datetime) -> TodayOut:
         reviews=[
             TargetReview(template=briefs[template_id], proposed=n)
             for template_id, n in db.execute(
-                select(TemplateItem.template_id, func.count())
+                select(TemplateItem.template_id, func.count(TemplateItem.id.distinct()))
                 .join(Target, Target.template_item_id == TemplateItem.id)
                 .where(
                     TemplateItem.template_id.in_(briefs),
-                    Target.is_active,
+                    or_(Target.is_active, Target.is_pending),
                     Target.status == TargetStatus.proposed,
                 )
                 .group_by(TemplateItem.template_id)
@@ -299,6 +301,15 @@ def workout_plan(db: Session, user: User, template_id: uuid.UUID, now: datetime)
                     for a in item.alternatives
                 ],
                 target=TargetOut.model_validate(entry.target) if entry.target else None,
+                swap=SwapOut(
+                    exercise=ExerciseBrief.model_validate(entry.target.exercise),
+                    last_time=last_performance(db, user, entry.target.exercise_id),
+                )
+                if entry.target and entry.target.is_swap
+                else None,
+                suggestion=SuggestionOut.model_validate(entry.suggestion)
+                if entry.suggestion
+                else None,
                 last_time=last_performance(db, user, exercise.id),
             )
         )

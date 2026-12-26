@@ -69,6 +69,8 @@ class Soreness(StrEnum):
 class TokenKind(StrEnum):
     session = "session"
     personal = "personal"
+    # For an AI client: accepted by the MCP server and nowhere else.
+    connector = "connector"
 
 
 class NoteSource(StrEnum):

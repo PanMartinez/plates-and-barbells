@@ -64,6 +64,14 @@ export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void 
         </div>
       </section>
 
+      <section className="flex flex-col gap-3">
+        <h2>
+          <SectionHeader label="Claude" />
+        </h2>
+        <p>Connect Claude to your log, and change what it is asked.</p>
+        <Button onClick={() => navigate('/settings/claude')}>Set up Claude</Button>
+      </section>
+
       <AppearanceSettings />
 
       <section className="flex flex-col gap-3">

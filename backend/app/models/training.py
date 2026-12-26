@@ -215,7 +215,11 @@ class TemplateItemAlternative(Owned, Base):
 
 
 class Target(Owned, Base):
-    """What to do next time for one template item. Only one target per item is active."""
+    """What to do next time for one template item.
+
+    At most one target per item is active: that is the one shown in the gym. An AI's suggestion
+    waits next to it as pending and takes its place only when the user accepts it.
+    """
 
     __tablename__ = "targets"
     __table_args__ = (
@@ -225,6 +229,13 @@ class Target(Owned, Base):
             unique=True,
             postgresql_where=text("is_active"),
         ),
+        Index(
+            "uq_targets_one_pending_per_item",
+            "template_item_id",
+            unique=True,
+            postgresql_where=text("is_pending"),
+        ),
+        CheckConstraint("NOT (is_active AND is_pending)", name="active_or_pending"),
     )
 
     template_item_id: Mapped[uuid.UUID] = mapped_column(
@@ -245,6 +256,10 @@ class Target(Owned, Base):
         ForeignKey("workout_sessions.id", ondelete="SET NULL")
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_pending: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    # Another exercise than the plan's, for one time only. The basis is then the last session
+    # with this item, whatever was done in it.
+    is_swap: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
     exercise: Mapped[Exercise] = relationship()
 
@@ -276,6 +291,9 @@ class WorkoutSession(Owned, Base):
     )
     report: Mapped["SessionReport | None"] = relationship(
         back_populates="session", cascade="all, delete-orphan"
+    )
+    notes: Mapped[list["Note"]] = relationship(
+        cascade="all, delete-orphan", order_by="Note.created_at"
     )
 
     @property

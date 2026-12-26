@@ -41,7 +41,13 @@ export default function DonePage() {
   const { waiting, online } = useSyncState()
   const [saving, setSaving] = useState(false)
 
-  const next = () => navigate(session ? `/targets/${session.templateId}` : '/', { replace: true })
+  const next = () =>
+    session
+      ? navigate(`/targets/${session.templateId}`, {
+          replace: true,
+          state: { done: { id: sessionId!, startedAt: session.startedAt } },
+        })
+      : navigate('/', { replace: true })
 
   async function save(report: ReportPut) {
     setSaving(true)

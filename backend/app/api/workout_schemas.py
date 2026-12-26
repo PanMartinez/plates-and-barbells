@@ -7,6 +7,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import (
+    NoteSource,
     SessionStatus,
     SetType,
     Soreness,
@@ -148,6 +149,20 @@ class LadderOut(BaseModel):
     move: LadderMove | None = None
 
 
+class SwapOut(BaseModel):
+    """An accepted target for another exercise than the plan's, for the next time only."""
+
+    exercise: ExerciseBrief
+    last_time: LastPerformance | None
+
+
+class SuggestionOut(TargetOut):
+    """A target proposed by an AI. It has no effect until the user accepts it."""
+
+    exercise: ExerciseBrief
+    is_swap: bool = Field(description="True when it asks for another exercise than the plan's.")
+
+
 class ItemPlan(BaseModel):
     item_id: uuid.UUID
     key: str
@@ -164,6 +179,8 @@ class ItemPlan(BaseModel):
     note: str | None
     alternatives: list[ExerciseBrief]
     target: TargetOut | None
+    swap: SwapOut | None = None
+    suggestion: SuggestionOut | None = None
     last_time: LastPerformance | None
 
 
@@ -244,6 +261,10 @@ class TargetsAccept(BaseModel):
     )
 
 
+class TargetsDismiss(TargetsAccept):
+    pass
+
+
 class StagePut(BaseModel):
     stage: int = Field(ge=1, le=50)
     weight: Decimal | None = Field(
@@ -254,6 +275,13 @@ class StagePut(BaseModel):
 class LadderStageSet(BaseModel):
     id: uuid.UUID
     current_stage: int
+
+
+class NoteOut(ApiModel):
+    id: uuid.UUID
+    source: NoteSource
+    body: str
+    created_at: datetime
 
 
 class SessionOut(ApiModel):
@@ -268,6 +296,7 @@ class SessionOut(ApiModel):
     sets: list[SetOut]
     exercises: list[ExerciseBrief]
     report: ReportOut | None
+    notes: list[NoteOut]
 
 
 class SessionSummary(ApiModel):

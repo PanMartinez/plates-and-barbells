@@ -11,6 +11,7 @@ from app.auth.service import resolve_token
 from app.config import Settings, get_settings
 from app.db import get_db
 from app.models import AuthToken, User
+from app.models.enums import TokenKind
 
 _bearer = HTTPBearer(auto_error=False, description="A login token or a personal access token.")
 
@@ -29,7 +30,7 @@ def current_token(
             headers={"WWW-Authenticate": "Bearer"},
         )
     record = resolve_token(db, credentials.credentials, timedelta(days=settings.session_token_days))
-    if record is None:
+    if record is None or record.kind == TokenKind.connector:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
             "Invalid or expired token.",

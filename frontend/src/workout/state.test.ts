@@ -381,3 +381,29 @@ describe('session changes', () => {
     })
   })
 })
+
+it('starts with the exercise of an accepted swap, and ignores an open suggestion', () => {
+  const press = exercise({ id: 'press', name: 'Machine press' })
+  const base = item()
+  const target = {
+    id: 't1',
+    exercise_id: 'press',
+    weight: 40,
+    sets: 3,
+    reps: 8,
+    seconds: null,
+    status: 'accepted' as const,
+    source: 'ai' as const,
+    reason: 'Easier on the shoulder.',
+  }
+  const swapped = { ...base, target, swap: { exercise: press, last_time: null } }
+  const session = startSession(plan([swapped]), 'sess-1', NOW).session
+  expect(exerciseFor(session, swapped).id).toBe('press')
+  expect(targetFor(session, swapped)?.weight).toBe(40)
+
+  const suggestion = { ...target, status: 'proposed' as const, exercise: press, is_swap: true }
+  const open = { ...base, suggestion }
+  const other = startSession(plan([open]), 'sess-2', NOW).session
+  expect(exerciseFor(other, open).id).toBe(base.exercise.id)
+  expect(targetFor(other, open)).toBeNull()
+})
