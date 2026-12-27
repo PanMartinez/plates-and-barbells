@@ -93,7 +93,7 @@ def settings(tmp_path: Path) -> Settings:
     return Settings(
         environment="test",
         database_url=TEST_DATABASE_URL,
-        initial_username="lifter",
+        initial_email="lifter@example.com",
         initial_password=PASSWORD,  # type: ignore[arg-type]
         initial_data_dir=REPO,
         cors_origins=["https://app.example.com"],  # type: ignore[arg-type]
@@ -103,7 +103,9 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def user(db: Session) -> User:
-    user = User(username="lifter", password_hash=hash_password(PASSWORD), timezone="Europe/Warsaw")
+    user = User(
+        email="lifter@example.com", password_hash=hash_password(PASSWORD), timezone="Europe/Warsaw"
+    )
     db.add(user)
     db.flush()
     return user
@@ -120,6 +122,8 @@ def client(db: Session, settings: Settings) -> Iterator[TestClient]:
 
 @pytest.fixture
 def auth(client: TestClient, user: User) -> dict[str, str]:
-    response = client.post("/auth/login", json={"username": "lifter", "password": PASSWORD})
+    response = client.post(
+        "/auth/login", json={"email": "lifter@example.com", "password": PASSWORD}
+    )
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['token']}"}

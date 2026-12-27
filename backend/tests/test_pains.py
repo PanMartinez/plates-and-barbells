@@ -58,7 +58,7 @@ def test_entries_are_validated(client: TestClient, auth: dict[str, str], wrong: 
 def test_another_users_entry_is_out_of_reach(
     client: TestClient, auth: dict[str, str], db: Session
 ) -> None:
-    stranger = User(username="stranger", password_hash="x", timezone="UTC")
+    stranger = User(email="stranger@example.com", password_hash="x", timezone="UTC")
     db.add(stranger)
     db.flush()
     entry = PainEntry(user_id=stranger.id, **{**ENTRY, "started_on": "2027-01-04"})

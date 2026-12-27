@@ -15,7 +15,7 @@ class ApiModel(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    username: str = Field(min_length=1, max_length=64)
+    email: str = Field(min_length=1, max_length=254)
     password: str = Field(min_length=1, max_length=256)
 
 
@@ -27,7 +27,7 @@ class LoginResponse(BaseModel):
 
 class UserOut(ApiModel):
     id: uuid.UUID
-    username: str
+    email: str
     timezone: str
 
 

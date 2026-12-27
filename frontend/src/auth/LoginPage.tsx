@@ -6,7 +6,7 @@ import { setToken } from './token'
 
 export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
   const navigate = useNavigate()
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -16,7 +16,7 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
     setBusy(true)
     setError(null)
     try {
-      const { data, response } = await api.POST('/auth/login', { body: { username, password } })
+      const { data, response } = await api.POST('/auth/login', { body: { email, password } })
       if (data) {
         setToken(data.token)
         onSignedIn()
@@ -25,7 +25,7 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
         const wait = Math.ceil(Number(response.headers.get('Retry-After') ?? 60) / 60)
         setError(`Too many attempts. Try again in ${wait} min.`)
       } else {
-        setError('Wrong username or password.')
+        setError('Wrong email or password.')
       }
     } catch {
       setError('No connection to the server.')
@@ -39,11 +39,12 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
       <PageTitle>Plates and Barbells</PageTitle>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <Input
+          type="email"
           autoComplete="username"
           autoCapitalize="none"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
         <Input
           type="password"
@@ -53,7 +54,7 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
         />
         {error && <Alert>{error}</Alert>}
-        <PrimaryButton type="submit" disabled={busy || !username || !password}>
+        <PrimaryButton type="submit" disabled={busy || !email || !password}>
           {busy ? 'Signing in…' : 'Sign in'}
         </PrimaryButton>
       </form>

@@ -443,7 +443,7 @@ def test_a_workout_is_saved_even_if_the_engine_fails(
 
 def test_other_users_data_is_not_found(gym: Gym) -> None:
     session_id = gym.do(MONDAY, ROW, [12])
-    stranger = User(username="other", password_hash="x", timezone="Europe/Warsaw")
+    stranger = User(email="other@example.com", password_hash="x", timezone="Europe/Warsaw")
     gym.db.add(stranger)
     gym.db.flush()
     with pytest.raises(svc.NotFoundError):

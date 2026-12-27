@@ -25,9 +25,9 @@ class BootstrapError(RuntimeError):
 
 def run_first_start(db: Session, settings: Settings) -> User | None:
     password = settings.initial_password.get_secret_value() if settings.initial_password else None
-    user = ensure_initial_user(db, settings.initial_username, password, settings.initial_timezone)
+    user = ensure_initial_user(db, settings.initial_email, password, settings.initial_timezone)
     if user is None:
-        log.warning("No user exists and INITIAL_USERNAME / INITIAL_PASSWORD are not set.")
+        log.warning("No user exists and INITIAL_EMAIL / INITIAL_PASSWORD are not set.")
         return None
 
     if user.initial_import_done_at is None:

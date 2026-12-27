@@ -36,7 +36,7 @@ services:
     environment:
       ENVIRONMENT: production
       DATABASE_URL: postgresql+psycopg://plates:${POSTGRES_PASSWORD}@db:5432/plates
-      INITIAL_USERNAME: ${INITIAL_USERNAME:-}
+      INITIAL_EMAIL: ${INITIAL_EMAIL:-}
       INITIAL_PASSWORD: ${INITIAL_PASSWORD:-}
       INITIAL_TIMEZONE: ${INITIAL_TIMEZONE:-Europe/Warsaw}
       CORS_ORIGINS: ${APP_ORIGIN:?set it in deploy/.env}

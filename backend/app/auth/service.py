@@ -1,5 +1,6 @@
 """Issuing, checking and revoking tokens; creating the Phase 1 user."""
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -14,6 +15,19 @@ from app.models.enums import TokenKind
 
 # Write last_used_at at most this often, so ordinary requests do not each cause a write.
 TOUCH_INTERVAL = timedelta(minutes=5)
+
+
+# Catches typing mistakes; whether the address exists is not checked, as the app sends no mail.
+EMAIL = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
+EMAIL_MAX_LENGTH = 254
+
+
+def normalize_email(value: str) -> str:
+    """The form an address is stored and looked up in. Raises ValueError if it is not one."""
+    email = value.strip().lower()
+    if len(email) > EMAIL_MAX_LENGTH or not EMAIL.fullmatch(email):
+        raise ValueError(f"{value!r} is not an email address.")
+    return email
 
 
 @dataclass
@@ -71,15 +85,17 @@ def revoke_token(db: Session, user_id: uuid.UUID, token_id: uuid.UUID) -> bool:
 
 
 def ensure_initial_user(
-    db: Session, username: str | None, password: str | None, timezone: str
+    db: Session, email: str | None, password: str | None, timezone: str
 ) -> User | None:
     """Create the single Phase 1 user from settings if there is no user yet."""
     existing = db.scalar(select(User).limit(1))
     if existing is not None:
         return existing
-    if not username or not password:
+    if not email or not password:
         return None
-    user = User(username=username.strip(), password_hash=hash_password(password), timezone=timezone)
+    user = User(
+        email=normalize_email(email), password_hash=hash_password(password), timezone=timezone
+    )
     db.add(user)
     db.flush()
     return user

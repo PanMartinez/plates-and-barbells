@@ -334,7 +334,7 @@ def test_activate_switches_the_active_program(db: Session, user: Any, training_v
 def test_users_do_not_see_each_others_data(db: Session, user: Any, training_v2: Any) -> None:
     from app.models import User
 
-    other = User(username="someone", password_hash="x")
+    other = User(email="someone@example.com", password_hash="x")
     db.add(other)
     db.flush()
     do_import(db, user.id, training_v2)

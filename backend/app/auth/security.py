@@ -20,7 +20,7 @@ TOKEN_PREFIX = {
     TokenKind.connector: "pbc_",
 }
 
-# Verified against when the username is unknown, so the response time does not reveal it.
+# Verified against when the email is unknown, so the response time does not reveal it.
 _DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
 
 

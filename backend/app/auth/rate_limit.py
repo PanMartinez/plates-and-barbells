@@ -1,4 +1,4 @@
-"""A simple in-memory limit on failed logins, per client address and username.
+"""A simple in-memory limit on failed logins, per client address and email.
 
 It lives in process memory, so a restart clears it. That is acceptable for Phase 1, where the
 API runs as a single process; Phase 2 can move it to a shared store if it scales out.
@@ -27,8 +27,8 @@ class LoginLimiter:
         self._lock = threading.Lock()
 
     @staticmethod
-    def key(client: str, username: str) -> str:
-        return f"{client}|{username.strip().lower()}"
+    def key(client: str, email: str) -> str:
+        return f"{client}|{email.strip().lower()}"
 
     def retry_after(self, key: str) -> int:
         """Seconds until the key may try again; 0 when it is not locked out."""

@@ -39,12 +39,12 @@ def test_second_start_changes_nothing(db: Session, settings: Settings) -> None:
 
 def test_existing_user_is_not_changed_by_settings(db: Session, settings: Settings) -> None:
     run_first_start(db, settings)
-    changed = settings.model_copy(update={"initial_username": "other"})
-    assert run_first_start(db, changed).username == "lifter"
+    changed = settings.model_copy(update={"initial_email": "other@example.com"})
+    assert run_first_start(db, changed).email == "lifter@example.com"
 
 
 def test_no_credentials_means_no_user(db: Session, settings: Settings) -> None:
-    bare = settings.model_copy(update={"initial_username": None, "initial_password": None})
+    bare = settings.model_copy(update={"initial_email": None, "initial_password": None})
     assert run_first_start(db, bare) is None
     assert count(db, User) == 0
 

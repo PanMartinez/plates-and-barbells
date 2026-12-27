@@ -1540,21 +1540,21 @@
       },
       "LoginRequest": {
         "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Email",
+            "type": "string"
+          },
           "password": {
             "maxLength": 256,
             "minLength": 1,
             "title": "Password",
             "type": "string"
-          },
-          "username": {
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Username",
-            "type": "string"
           }
         },
         "required": [
-          "username",
+          "email",
           "password"
         ],
         "title": "LoginRequest",
@@ -4480,6 +4480,10 @@
       },
       "UserOut": {
         "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -4488,15 +4492,11 @@
           "timezone": {
             "title": "Timezone",
             "type": "string"
-          },
-          "username": {
-            "title": "Username",
-            "type": "string"
           }
         },
         "required": [
           "id",
-          "username",
+          "email",
           "timezone"
         ],
         "title": "UserOut",
@@ -4828,7 +4828,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "Wrong username or password"
+            "description": "Wrong email or password"
           },
           "422": {
             "content": {

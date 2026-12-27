@@ -148,7 +148,7 @@ def suggest_as_claude():
 
 def main():
     global token
-    token = call("POST", "/auth/login", {"username": "demo", "password": "demo-barbell"})["token"]
+    token = call("POST", "/auth/login", {"email": "demo@example.com", "password": "demo-barbell"})["token"]
     if call("GET", "/sessions"):
         print("The demo already has workouts; nothing added.")
         return

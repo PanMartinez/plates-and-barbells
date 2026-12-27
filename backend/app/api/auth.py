@@ -36,7 +36,7 @@ def get_limiter(request: Request) -> LoginLimiter:
     "/auth/login",
     response_model=LoginResponse,
     responses={
-        401: {"description": "Wrong username or password"},
+        401: {"description": "Wrong email or password"},
         429: {"description": "Too many failed logins"},
     },
 )
@@ -48,7 +48,7 @@ def login(
     limiter: Annotated[LoginLimiter, Depends(get_limiter)],
 ) -> LoginResponse:
     client = request.client.host if request.client else "unknown"
-    key = limiter.key(client, body.username)
+    key = limiter.key(client, body.email)
     retry_after = limiter.retry_after(key)
     if retry_after:
         raise HTTPException(
@@ -56,10 +56,10 @@ def login(
             "Too many failed logins. Try again later.",
             headers={"Retry-After": str(retry_after)},
         )
-    user = db.scalar(select(User).where(User.username == body.username.strip()))
+    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
     if not verify_password(user.password_hash if user else None, body.password) or user is None:
         limiter.record_failure(key)
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong username or password.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong email or password.")
     limiter.record_success(key)
     issued = issue_token(
         db,

@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://localhost/plates"
 
     # The Phase 1 single user, created on first start when no user exists.
-    initial_username: str | None = None
+    initial_email: str | None = None
     initial_password: SecretStr | None = None
     initial_timezone: str = "Europe/Warsaw"
 

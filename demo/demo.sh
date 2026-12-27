@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A local demo with made-up training history, separate from any other data.
-#   demo/demo.sh up       build, start and fill it: http://localhost:8080 (demo / demo-barbell)
+#   demo/demo.sh up       build, start and fill it: http://localhost:8080 (demo@example.com / demo-barbell)
 #   demo/demo.sh stop     stop it and keep its data
 #   demo/demo.sh delete   remove it with its data
 set -euo pipefail

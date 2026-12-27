@@ -255,9 +255,15 @@ def test_switch_and_delete_plans(small: Api) -> None:
 def test_another_users_data_is_out_of_reach(imported: Api, db: Any, client: TestClient) -> None:
     from app.auth.security import hash_password
 
-    db.add(User(username="other", password_hash=hash_password("other pass 123"), timezone="UTC"))
+    db.add(
+        User(
+            email="other@example.com", password_hash=hash_password("other pass 123"), timezone="UTC"
+        )
+    )
     db.flush()
-    token = client.post("/auth/login", json={"username": "other", "password": "other pass 123"})
+    token = client.post(
+        "/auth/login", json={"email": "other@example.com", "password": "other pass 123"}
+    )
     other = Api(client, {"Authorization": f"Bearer {token.json()['token']}"})
     plan = imported.plan()
     path = f"/meal-plans/{plan['id']}"

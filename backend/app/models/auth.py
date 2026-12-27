@@ -13,7 +13,8 @@ from app.models.enums import TokenKind
 class User(Base):
     __tablename__ = "users"
 
-    username: Mapped[str] = mapped_column(String(64), unique=True)
+    # Stored in lower case; see normalize_email.
+    email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     timezone: Mapped[str] = mapped_column(String(64), default="Europe/Warsaw")
     initial_import_done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

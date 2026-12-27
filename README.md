@@ -21,20 +21,20 @@ createdb plates
 createdb plates_test               # used by the tests
 
 cd backend
-cp .env.example .env               # then set INITIAL_USERNAME and INITIAL_PASSWORD
+cp .env.example .env               # then set INITIAL_EMAIL and INITIAL_PASSWORD
 uv sync
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
-On first start the API creates your user from `INITIAL_USERNAME` / `INITIAL_PASSWORD` and
+On first start the API creates your user from `INITIAL_EMAIL` / `INITIAL_PASSWORD` and
 imports `training-plan.json` and `meal-plan.json` through the normal import path. This happens
 once; after that the plans are ordinary data you can edit, export and re-import.
 
 Interactive API docs: <http://localhost:8000/docs>. Use **POST /auth/login**, copy the token,
 then click **Authorize** and paste it.
 
-To change the password later: `uv run python -m app.cli set-password <username>`.
+To change the password later: `uv run python -m app.cli set-password <email>`.
 
 ## Local setup (frontend)
 
@@ -177,7 +177,9 @@ The first start creates your user and imports both plans. Once you have signed i
   without new commits. It uses the SSH host `dance-system` and the clone in `/home/deploy/plates`;
   set `SSH_TARGET` and `APP_DIR` for another server.
 - **Logs:** `docker compose logs -f plates-api`
-- **Change the password:** `docker compose exec plates-api python -m app.cli set-password <username>`
+- **Change the password:** `docker compose exec plates-api python -m app.cli set-password <email>`
+- **Change the email you sign in with:**
+  `docker compose exec plates-api python -m app.cli set-email <current> <new>`
 
 **If the server already has a web server on ports 80 and 443,** set `COMPOSE_PROFILES=` (empty) in
 `.env` and point that server at `127.0.0.1:8000` (`API_PORT` changes the port). For nginx, inside

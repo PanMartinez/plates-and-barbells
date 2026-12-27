@@ -1542,10 +1542,10 @@ export interface components {
         };
         /** LoginRequest */
         LoginRequest: {
+            /** Email */
+            email: string;
             /** Password */
             password: string;
-            /** Username */
-            username: string;
         };
         /** LoginResponse */
         LoginResponse: {
@@ -2678,6 +2678,8 @@ export interface components {
         Units: "kg" | "lb";
         /** UserOut */
         UserOut: {
+            /** Email */
+            email: string;
             /**
              * Id
              * Format: uuid
@@ -2685,8 +2687,6 @@ export interface components {
             id: string;
             /** Timezone */
             timezone: string;
-            /** Username */
-            username: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -2818,7 +2818,7 @@ export interface operations {
                     "application/json": components["schemas"]["LoginResponse"];
                 };
             };
-            /** @description Wrong username or password */
+            /** @description Wrong email or password */
             401: {
                 headers: {
                     [name: string]: unknown;
