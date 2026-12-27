@@ -1,0 +1,10 @@
+# For a server where another project's proxy container owns ports 80 and 443.
+# Turned on by COMPOSE_FILE in deploy/.env. That proxy joins the same network and
+# forwards API_HOST to plates-api:8000. Create the network once: docker network create proxy
+services:
+  plates-api:
+    networks: [default, proxy]
+
+networks:
+  proxy:
+    external: true

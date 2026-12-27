@@ -1,6 +1,6 @@
 # Added on top of deploy/compose.yaml by demo.sh: serves the built app, without HTTPS.
 services:
-  api:
+  plates-api:
     environment:
       PUBLIC_BASE_URL: http://localhost:8010
   web:

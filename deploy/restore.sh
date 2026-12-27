@@ -18,8 +18,8 @@ sql -c 'DROP DATABASE IF EXISTS plates_restore' -c 'CREATE DATABASE plates_resto
 docker compose exec -T db pg_restore -U plates -d plates_restore --no-owner --exit-on-error < "$dump"
 
 # Whatever happens from here on, start the API again. It also applies newer migrations.
-trap 'docker compose up -d --wait api' EXIT
-docker compose stop api
+trap 'docker compose up -d --wait plates-api' EXIT
+docker compose stop plates-api
 sql -c 'DROP DATABASE IF EXISTS plates_old'
 sql --single-transaction \
   -c 'ALTER DATABASE plates RENAME TO plates_old' \

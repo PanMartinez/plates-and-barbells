@@ -174,8 +174,8 @@ The first start creates your user and imports both plans. Once you have signed i
 
 - **Update:** `git pull && docker compose up -d --build --wait`. Migrations run at startup, so make
   a backup first.
-- **Logs:** `docker compose logs -f api`
-- **Change the password:** `docker compose exec api python -m app.cli set-password <username>`
+- **Logs:** `docker compose logs -f plates-api`
+- **Change the password:** `docker compose exec plates-api python -m app.cli set-password <username>`
 
 **If the server already has a web server on ports 80 and 443,** set `COMPOSE_PROFILES=` (empty) in
 `.env` and point that server at `127.0.0.1:8000` (`API_PORT` changes the port). For nginx, inside
@@ -191,6 +191,11 @@ location / {
     client_max_body_size 5m;
 }
 ```
+
+**If that web server is a container of another project,** it cannot reach `127.0.0.1` on the server.
+Run `docker network create proxy` once, set `COMPOSE_PROFILES=` (empty) and
+`COMPOSE_FILE=compose.yaml:compose.shared-proxy.yaml`, connect that container to the `proxy` network
+too, and have it forward `api.<domain>` to `plates-api:8000`.
 
 ### 3. The app on Vercel
 
@@ -215,6 +220,12 @@ Both are run by hand in `deploy/` on the server, while the app is running.
 ```sh
 ./backup.sh                                 # prints the file it wrote in deploy/backups/
 ./restore.sh backups/plates-<time>.dump     # asks first; replaces all current data
+```
+
+To run it every night and keep the last 14, add this to `crontab -e`:
+
+```
+45 2 * * * KEEP=14 <path to the clone>/deploy/backup.sh >> <path to the clone>/deploy/backups/backup.log 2>&1
 ```
 
 A backup on the same server does not survive losing that server, so copy it elsewhere. `restore.sh`
