@@ -22,6 +22,9 @@ dist/
 backups/
 *.dump
 
+# Local notes
+*.local.txt
+
 # OS and editors
 .DS_Store
 .idea/

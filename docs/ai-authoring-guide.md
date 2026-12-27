@@ -84,7 +84,7 @@ What an import does:
 | `deload_weeks` | list of weeks | no | empty | Easy weeks: fewer sets, same load, no increase. |
 | `deload_set_reduction` | 0-10 | no | `1` | Sets taken off each item in a deload week. At least 1 set stays. |
 | `set_overrides` | list | no | empty | Another number of sets from some week on. |
-| `pain_hold` | object | no | none | Holds one ladder's load after pain. |
+| `pain_hold` | object | no | none | Optional add-on: holds one ladder's load after pain. |
 | `regression_pct` | above 0, to 50 | no | `7.5` | Percent taken off the load after repeated misses. |
 | `regression_after_sessions` | 1-10 | no | `2` | Missed sessions in a row before that happens. |
 | `seconds_increment` | 0-120 | no | `5` | Seconds added to a completed timed hold. |
@@ -104,7 +104,10 @@ Give `muscle_groups`, `exercises` or both. If several match, the last one in the
 
 ### rules.pain_hold
 
-Pain is asked after each workout and again the next day, from 0 to 10.
+Leave this out unless the user asks for it: no plan has a pain rule by default, and none is tied to a
+body part. It uses the optional pain score of the workout report, from 0 to 10. The next-day question
+is asked only if `next_morning_above` is set. Pains and injuries themselves are kept in a separate
+log, not in the plan: read it with `get_pain_log`.
 
 | Field | Type | Required | Default | Meaning |
 |---|---|---|---|---|
@@ -178,17 +181,27 @@ Give exactly one of `exercise` and `ladder`, and exactly one of `reps` and `seco
 | `sets` | 1-20 | yes | | Working sets. |
 | `reps` | `[low, high]` | no | | Rep range, 1-100. `[10, 10]` is a fixed count. |
 | `seconds` | 1-3600 | no | | For timed exercises. |
+| `rest_seconds` | 0-900 | no | `120` | Rest after each set, in seconds. Starts the rest timer. 0 means no timer. |
 | `rir` | 0-4 | no | `rules.target_rir` | |
 | `per_side` | true or false | no | `false` | |
 | `alternatives` | list of exercise ids | no | empty | |
 | `note` | text | no | | A short cue, shown in the gym. |
+
+There is no rest setting for the whole plan or the app, so give every item its own `rest_seconds`:
+
+- 150-240 for heavy compound lifts and low reps, such as squats and deadlifts.
+- 90-120 for other compound lifts, such as presses, rows and pulldowns.
+- 45-75 for isolation work, calves, core and timed holds.
+
+For a ladder, choose a rest that fits its hardest stage. A swapped-in alternative keeps the slot's
+rest. When you change an older plan where every item has 120, propose values that fit.
 
 ### How targets progress
 
 After each workout the app proposes the next target for every item. It applies the first rule that
 fits, using the last workout that was not a deload:
 
-1. **Pain hold.** While a hold is active, that ladder's load stays, and the app suggests going back
+1. **Pain hold**, if the plan has `rules.pain_hold`. While a hold is active, that ladder's load stays, and the app suggests going back
    one stage.
 2. **Deload week.** Same load, fewer sets, no increase.
 3. **Regression.** If more than half of the sets fell below the bottom of the rep range in
@@ -223,13 +236,7 @@ that is too big for the exercise stalls it. A higher `target_rir` makes progress
   "rules": {
     "target_rir": 2,
     "deload_weeks": [5],
-    "set_overrides": [{ "from_week": 6, "muscle_groups": ["legs"], "sets": 2 }],
-    "pain_hold": {
-      "applies_to_ladder": "press",
-      "during_session_above": 3,
-      "next_morning_above": 2,
-      "hold_weeks": 1
-    }
+    "set_overrides": [{ "from_week": 6, "muscle_groups": ["legs"], "sets": 2 }]
   },
   "warmup": [{ "name": "Band pull-aparts", "prescription": "2 x 15" }],
   "exercises": [
@@ -256,8 +263,8 @@ that is too big for the exercise stalls it. A higher `target_rir` makes progress
       "name": "Day A",
       "weekday": "mon",
       "items": [
-        { "ladder": "press", "sets": 3, "reps": [8, 12] },
-        { "exercise": "goblet_squat", "sets": 3, "reps": [8, 12], "alternatives": ["leg_press"] }
+        { "ladder": "press", "sets": 3, "reps": [8, 12], "rest_seconds": 120 },
+        { "exercise": "goblet_squat", "sets": 3, "reps": [8, 12], "rest_seconds": 150, "alternatives": ["leg_press"] }
       ]
     },
     {
@@ -265,8 +272,8 @@ that is too big for the exercise stalls it. A higher `target_rir` makes progress
       "name": "Day B",
       "weekday": "thu",
       "items": [
-        { "exercise": "one_arm_db_row", "sets": 3, "reps": [8, 12], "per_side": true },
-        { "exercise": "side_plank", "sets": 2, "seconds": 30, "per_side": true, "note": "Hips high" }
+        { "exercise": "one_arm_db_row", "sets": 3, "reps": [8, 12], "rest_seconds": 90, "per_side": true },
+        { "exercise": "side_plank", "sets": 2, "seconds": 30, "rest_seconds": 45, "per_side": true, "note": "Hips high" }
       ]
     }
   ]
@@ -432,9 +439,9 @@ After a workout you may adjust what the app proposes for that workout's next tim
   "workout": "day_a",
   "targets": [
     { "item": "goblet_squat", "weight": 22, "sets": 3, "reps": 8, "reason": "All sets reached 12 with 2 or more in reserve." },
-    { "item": "press", "sets": 3, "reps": 10, "reason": "Pain was 2, so one rep more is enough." }
+    { "item": "press", "sets": 3, "reps": 10, "reason": "Effort was high, so one rep more is enough." }
   ],
-  "note": "Good session. Watch the shoulder next time."
+  "note": "Good session. Keep the same pace next time."
 }
 ```
 
@@ -454,7 +461,8 @@ How to judge a workout:
 
 - The app's own proposal already follows the rules above. Change it only when the report, the
   history or the reps in reserve say something the rules cannot see.
-- Respect pain. During a pain hold do not raise that ladder's load. With pain, poor sleep or a
+- Respect pain. Look at the user's pain log (`get_pain_log`, or `pain_log` in the pasted data): the
+  app never acts on it, so you decide whether an open entry matters for an exercise. During a pain hold do not raise that ladder's load. With pain, poor sleep or a
   hard effort, repeat or reduce rather than add.
 - Do not raise anything in a deload week.
 - You decide how fast timed holds grow, from the effort and the reports. The rules only add a
@@ -472,6 +480,7 @@ The user confirms every target in the app. Until then nothing changes.
 - Giving an item both `exercise` and `ladder`, or both `reps` and `seconds`, or neither.
 - Writing `reps` as `"8-12"` or `8`. It is a list of two numbers: `[8, 12]`.
 - Using `seconds` with an exercise tracked by reps, or `reps` with `tracking: "time"`.
+- Leaving `rest_seconds` out, so that a heavy squat and a curl get the same rest.
 - Leaving `increment` out for a `weight_reps` exercise. Its load then never goes up.
 - Setting `per_side` on an item whose exercise is not `unilateral`.
 - Using a week after the last one in `deload_weeks`, `earliest_week` or `from_week`.

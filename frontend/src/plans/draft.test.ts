@@ -24,7 +24,14 @@ const plank: ExerciseOut = exercise({
   tracking: 'time',
 })
 const curl: ExerciseOut = exercise({ id: 'ex-curl', key: 'curl', name: 'Curl' })
-const slot: Item = { id: 'slot', exercise: 'row', sets: 3, reps: [8, 12], per_side: false }
+const slot: Item = {
+  id: 'slot',
+  exercise: 'row',
+  sets: 3,
+  reps: [8, 12],
+  rest_seconds: 90,
+  per_side: false,
+}
 
 const plan: Plan = {
   ...emptyPlan('2027-01-04'),

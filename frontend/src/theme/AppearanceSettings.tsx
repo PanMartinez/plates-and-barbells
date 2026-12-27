@@ -1,14 +1,5 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Button,
-  Choice,
-  HeroStat,
-  ListRow,
-  Panel,
-  ProgressBar,
-  SectionHeader,
-} from '../ui/kit'
+import { Alert, Button, Choice, HeroStat, Panel, ProgressBar, SectionHeader } from '../ui/kit'
 import {
   MIN_CONTRAST,
   isReadable,
@@ -72,12 +63,11 @@ export default function AppearanceSettings() {
       <Panel label="Preview">
         <HeroStat value="42.5" unit="kg" />
         <ProgressBar label="Preview" value={3} max={5} />
-        <ListRow status="done" value="10 reps">
-          Set 1
-        </ListRow>
-        <ListRow status="current" value="10 reps">
-          Set 2
-        </ListRow>
+        <p className="text-long">Same weight, one more rep in every set.</p>
+        <p className="flex min-h-11 items-center justify-between bg-signal px-3 font-semibold text-on-signal">
+          <span>Set 2</span>
+          <span>Now</span>
+        </p>
       </Panel>
       <Presets
         label="Signal colour"
@@ -85,7 +75,7 @@ export default function AppearanceSettings() {
         value={appearance.signal}
         onPick={(signal) => change({ signal })}
       />
-      <label className="flex min-h-12 items-center justify-between border-2 border-fg px-3">
+      <label className="frame flex min-h-12 items-center justify-between bg-bg px-3">
         Custom signal
         <input
           type="color"
@@ -116,10 +106,10 @@ export default function AppearanceSettings() {
           selected={appearance.scanlines}
           onClick={() => change({ scanlines: !appearance.scanlines })}
         >
-          Scanlines
+          Scanlines {appearance.scanlines ? 'on' : 'off'}
         </Choice>
         <Choice selected={appearance.glow} onClick={() => change({ glow: !appearance.glow })}>
-          Glow
+          Glow {appearance.glow ? 'on' : 'off'}
         </Choice>
       </div>
       <Button onClick={reset}>Reset to default</Button>

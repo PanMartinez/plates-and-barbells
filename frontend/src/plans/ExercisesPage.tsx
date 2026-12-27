@@ -1,3 +1,4 @@
+import { sentence } from '../lib/text'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Alert, BackLink, BottomNav, Button, Input, ListRow, PageTitle } from '../ui/kit'
@@ -12,10 +13,10 @@ export default function ExercisesPage() {
     (e) => e.name.toLowerCase().includes(q) || e.muscle_group.includes(q),
   )
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/plans">Plans</BackLink>
       <PageTitle>Exercises</PageTitle>
-      <Button onClick={() => navigate('/plans/exercises/new')}>+ New exercise</Button>
+      <Button onClick={() => navigate('/plans/exercises/new')}>New exercise</Button>
       <Input
         aria-label="Search"
         placeholder="Search"
@@ -28,8 +29,7 @@ export default function ExercisesPage() {
         {shown.map((e) => (
           <ListRow
             key={e.id}
-            status="pending"
-            value={e.muscle_group.replaceAll('_', ' ')}
+            value={sentence(e.muscle_group)}
             onClick={() => navigate(`/plans/exercises/${e.id}`)}
           >
             {e.name}

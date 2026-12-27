@@ -90,7 +90,7 @@ def test_training_import_creates_the_plan(db: Session, user: Any, training_v2: A
     program = db.get(Program, program_id)
     assert program.key == "strength_2027"
     assert program.is_active
-    assert program.rules["pain_hold"]["applies_to_ladder"] == "main_press"
+    assert program.rules["pain_hold"] is None
     assert count(db, Exercise) == 28
     assert [t.key for t in program.templates] == ["gym_a", "gym_b", "gym_c"]
     gym_a = program.templates[0]
@@ -119,6 +119,23 @@ def test_training_round_trip(
     # The exported JSON imports again, unchanged.
     again = json.loads(exported.model_dump_json(exclude_none=True))
     assert validate_package(again).valid
+
+
+def test_rest_is_set_per_item(db: Session, user: Any, training_v2: Any) -> None:
+    items = training_v2["workouts"][0]["items"]
+    items[0]["rest_seconds"] = 200
+    del items[1]["rest_seconds"]  # older packages do not have it
+    do_import(db, user.id, training_v2)
+    assert item(db, "gym_a", "main_press").rest_seconds == 200
+    assert item(db, "gym_a", "chest_supported_row").rest_seconds == 120
+    items[0]["rest_seconds"] = 90
+    changes = prepare_import(db, user.id, training_v2).preview.changes
+    [workout] = [c for c in changes if c.entity == "workout" and c.action == "update"]
+    assert workout.details == ["Pressing ladder, rest, s: 200 -> 90"]
+    items[0]["rest_seconds"] = 901
+    assert [e.path for e in validate_package(training_v2).errors] == [
+        "workouts[0].items[0].rest_seconds"
+    ]
 
 
 def test_reimport_is_idempotent(db: Session, user: Any, training_v2: Any) -> None:

@@ -11,10 +11,11 @@ import {
 } from '../api/client'
 import AnalyzePanel from '../claude/AnalyzePanel'
 import { useSyncState } from '../offline/sync'
-import { Alert, BottomNav, Button, PageTitle, Panel, PrimaryButton } from '../ui/kit'
+import { Alert, BottomNav, Button, Panel, PrimaryButton } from '../ui/kit'
+import ScreenHeader from '../ui/ScreenHeader'
 import Stepper from '../ui/Stepper'
 import { fetchPlan } from './plans'
-import { describeSet, describeTarget, stepCount, stepWeight } from './state'
+import { describeSets, describeTarget, stepCount, stepWeight } from './state'
 
 type Draft = { weight: number | null; sets: number; reps: number | null; seconds: number | null }
 
@@ -47,9 +48,9 @@ function TargetEditor({
     <>
       {weighted && (
         <>
-          <p>Weight, {units}</p>
           <Stepper
             label="weight"
+            caption={`Weight, ${units}`}
             decimal
             value={draft.weight}
             onChange={(weight) => setDraft({ ...draft, weight })}
@@ -59,9 +60,9 @@ function TargetEditor({
           />
         </>
       )}
-      <p>{amount}</p>
       <Stepper
         label={amount}
+        caption
         value={draft[amount]}
         onChange={(value) =>
           setDraft({ ...draft, [amount]: value == null ? null : Math.round(value) })
@@ -70,20 +71,16 @@ function TargetEditor({
           setDraft({ ...draft, [amount]: Math.max(1, stepCount(draft[amount], step, d)) })
         }
       />
-      <p>Sets</p>
       <Stepper
         label="sets"
+        caption
         value={draft.sets}
         onChange={(sets) => setDraft({ ...draft, sets: Math.max(1, Math.round(sets ?? 1)) })}
         onStep={(d) => setDraft({ ...draft, sets: Math.max(1, stepCount(draft.sets, 1, d)) })}
       />
       <div className="flex gap-2">
         <Button onClick={onCancel}>Cancel</Button>
-        <PrimaryButton
-          stripe={false}
-          disabled={busy || !draft[amount]}
-          onClick={() => onSave(draft)}
-        >
+        <PrimaryButton disabled={busy || !draft[amount]} onClick={() => onSave(draft)}>
           Save
         </PrimaryButton>
       </div>
@@ -106,8 +103,8 @@ function Suggestion({
   onDismiss: () => void
 }) {
   return (
-    <div className="flex flex-col gap-2 border-t-2 border-dashed border-fg pt-2">
-      <p className="text-signal">
+    <div className="flex flex-col gap-3 border-[1.5px] border-dashed border-signal p-3.5">
+      <p className="font-semibold">
         Claude suggests {describeTarget(suggestion, suggestion.exercise, units)}
       </p>
       {suggestion.is_swap && <p>Next time only, instead: {suggestion.exercise.name}</p>}
@@ -141,16 +138,16 @@ function StageMove({
   const weighted = move.exercise.tracking === 'weight_reps' || move.exercise.loadable
   const up = move.stage > current
   return (
-    <div className="flex flex-col gap-2 border-t-2 border-dashed border-fg pt-2">
-      <p className="text-signal">
+    <div className="flex flex-col gap-3 border-[1.5px] border-dashed border-signal p-3.5">
+      <p className="font-semibold">
         {up ? 'Next stage' : 'Previous stage'}: {move.exercise.name}
       </p>
       <p>{move.reason}</p>
       {up && weighted && (
         <>
-          <p>First weight, {units} (optional)</p>
           <Stepper
             label="first weight"
+            caption={`First weight, ${units} (optional)`}
             decimal
             value={weight}
             onChange={setWeight}
@@ -216,8 +213,8 @@ export default function TargetsPage() {
     })
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
-      <PageTitle>Next time</PageTitle>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
+      <ScreenHeader title="Next time" />
       {waiting > 0 && (
         <p>
           {online
@@ -229,11 +226,30 @@ export default function TargetsPage() {
       {waiting === 0 && plan.isError && !data && (
         <Alert>Could not load the targets. Check the connection.</Alert>
       )}
-      {data && <h2 className="text-secondary">{data.template.name}</h2>}
-      {data?.pain_hold && <Alert>Pressing load is held: {data.pain_hold}</Alert>}
+      {data && <p>{data.template.name}</p>}
+      {data?.pain_hold && (
+        <Panel long strong title="Pressing is on hold">
+          <p>{data.pain_hold}</p>
+        </Panel>
+      )}
 
       {data?.items.map((item) => (
-        <Panel key={item.item_id} label={item.exercise.name}>
+        <Panel
+          key={item.item_id}
+          long
+          title={item.exercise.name}
+          action={
+            editing !== item.item_id && (
+              <Button
+                fit
+                aria-label={`Edit ${item.exercise.name}`}
+                onClick={() => setEditing(item.item_id)}
+              >
+                Edit
+              </Button>
+            )
+          }
+        >
           {editing === item.item_id ? (
             <TargetEditor
               item={item}
@@ -253,33 +269,27 @@ export default function TargetsPage() {
             />
           ) : (
             <>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  {item.target ? (
-                    <>
-                      <p className="text-secondary text-signal">
-                        {describeTarget(item.target, item.swap?.exercise ?? item.exercise, units)}
-                      </p>
-                      {item.swap && <p>Next time only, instead: {item.swap.exercise.name}</p>}
-                      <p>{item.target.reason}</p>
-                      {item.target.status === 'accepted' && <p>[X] Accepted</p>}
-                    </>
-                  ) : (
-                    <p>Not done yet: your first session sets the baseline.</p>
+              {item.target ? (
+                <>
+                  <p className="font-display text-number text-signal">
+                    {describeTarget(item.target, item.swap?.exercise ?? item.exercise, units)}
+                  </p>
+                  {item.swap && <p>Next time only, instead: {item.swap.exercise.name}</p>}
+                  <p>{item.target.reason}</p>
+                  {item.target.status === 'accepted' && (
+                    <p className="text-label text-soft">
+                      <span aria-hidden>[X] </span>Accepted
+                    </p>
                   )}
-                </div>
-                <Button
-                  fit
-                  aria-label={`Edit ${item.exercise.name}`}
-                  onClick={() => setEditing(item.item_id)}
-                >
-                  Edit
-                </Button>
-              </div>
+                </>
+              ) : (
+                <p>Not done yet: your first session sets the baseline.</p>
+              )}
               {item.last_time && (
-                <p>
-                  Last: {item.last_time.sets.map((s) => describeSet(s, item.exercise)).join(' · ')}
-                </p>
+                <div>
+                  <p className="text-label text-soft">Last time</p>
+                  <p>{describeSets(item.last_time.sets, item.exercise, units)}</p>
+                </div>
               )}
             </>
           )}
@@ -326,10 +336,12 @@ export default function TargetsPage() {
       <div className="flex-1" />
       {error && <Alert>{error}</Alert>}
       {proposed.length > 0 && editing === null && (
-        <PrimaryButton disabled={busy} onClick={() => void accept(proposed)}>
-          Accept all {proposed.length}
-          {suggested > 0 && `, ${suggested} from Claude`}
-        </PrimaryButton>
+        <div className="sticky bottom-above-nav z-10 -mx-4 border-t border-line bg-bg px-4 py-3">
+          <PrimaryButton disabled={busy} onClick={() => void accept(proposed)}>
+            Accept all {proposed.length}
+            {suggested > 0 && `, ${suggested} from Claude`}
+          </PrimaryButton>
+        </div>
       )}
       <BottomNav />
     </main>

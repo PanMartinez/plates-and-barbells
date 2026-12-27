@@ -1,3 +1,4 @@
+import { sentence } from '../lib/text'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -57,7 +58,7 @@ export default function MealPlanEditor() {
     gcTime: 0,
   })
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/meals/plans">Meal plans</BackLink>
       <PageTitle>Meal plan</PageTitle>
       {loaded.data && recipes.data ? (
@@ -309,11 +310,7 @@ function DayMeals({ day, plan, recipes, onChange }: PartProps & { recipes: Recip
       {meals.length > 0 && <MacroLine macros={total} />}
       {meals.map((meal, i) =>
         open === i ? (
-          <section
-            key={i}
-            aria-label={meal.slot}
-            className="flex flex-col gap-3 border-2 border-signal p-3"
-          >
+          <section key={i} aria-label={meal.slot} className="flex flex-col gap-3 frame-signal p-3">
             <TextField
               label="Meal"
               value={meal.slot.replaceAll('_', ' ')}
@@ -366,12 +363,7 @@ function DayMeals({ day, plan, recipes, onChange }: PartProps & { recipes: Recip
             <Button onClick={() => setOpen(null)}>Close</Button>
           </section>
         ) : (
-          <ListRow
-            key={i}
-            status="pending"
-            value={meal.slot.replaceAll('_', ' ')}
-            onClick={() => setOpen(i)}
-          >
+          <ListRow key={i} value={sentence(meal.slot)} onClick={() => setOpen(i)}>
             {byKey.get(meal.recipe)?.name ?? `${meal.recipe} (deleted)`}
           </ListRow>
         ),
@@ -384,7 +376,7 @@ function DayMeals({ day, plan, recipes, onChange }: PartProps & { recipes: Recip
           setOpen(meals.length)
         }}
       >
-        + Add meal
+        Add meal
       </Button>
       {recipes.length === 0 && <p>There are no recipes yet. Add some under Recipes first.</p>}
       {others.length > 0 && (
@@ -415,7 +407,7 @@ function DayPrep({ day, plan, onChange }: PartProps) {
         const set = (part: Partial<typeof prep>) =>
           onChange({ prep_sessions: replaceAt(all, i, { ...prep, ...part }) })
         return (
-          <section key={i} className="flex flex-col gap-3 border-2 border-fg p-3" aria-label="Prep">
+          <section key={i} className="flex flex-col gap-3 frame p-3" aria-label="Prep">
             <TextField
               label="Prep"
               multiline
@@ -443,7 +435,7 @@ function DayPrep({ day, plan, onChange }: PartProps) {
         )
       })}
       <Button onClick={() => onChange({ prep_sessions: [...all, { day, title: '', steps: [] }] })}>
-        + Add prep for {WEEKDAYS[day]}
+        Add prep for {WEEKDAYS[day]}
       </Button>
     </>
   )

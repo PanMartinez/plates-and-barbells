@@ -66,6 +66,13 @@ class Soreness(StrEnum):
     strong = "strong"
 
 
+class PainKind(StrEnum):
+    pain = "pain"
+    contusion = "contusion"
+    strain = "strain"
+    other = "other"
+
+
 class TokenKind(StrEnum):
     session = "session"
     personal = "personal"

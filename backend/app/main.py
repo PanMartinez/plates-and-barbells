@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from starlette.routing import Route
 
-from app.api import ai, auth, meals, packages, plans, workouts
+from app.api import ai, auth, meals, packages, pains, plans, workouts
 from app.auth.rate_limit import LoginLimiter
 from app.bootstrap import run_first_start
 from app.config import Settings, get_settings
@@ -77,6 +77,7 @@ def create_app(settings: Settings | None = None, run_bootstrap: bool = True) -> 
     app.include_router(packages.router)
     app.include_router(plans.router)
     app.include_router(workouts.router)
+    app.include_router(pains.router)
     app.include_router(meals.router)
     app.include_router(ai.router)
     app.router.routes.append(Route("/mcp", endpoint=mcp_endpoint))

@@ -41,13 +41,12 @@ export default function TokenSettings() {
       </h2>
       {tokens.isError && <Alert>Could not load the tokens. Check the connection.</Alert>}
       {live.map((token) => (
-        <div key={token.id} className="flex flex-col gap-2 border-2 border-fg p-3">
+        <div key={token.id} className="flex flex-col gap-2 frame p-3">
           <p>
-            {token.name} · {token.kind === 'connector' ? 'Claude connector' : 'whole API'}
+            {token.name}, {token.kind === 'connector' ? 'Claude connector' : 'whole API'}
           </p>
           <p>
-            <span className="normal-case">{token.display_prefix}…</span> · created{' '}
-            {day(token.created_at)} ·{' '}
+            <span>{token.display_prefix}…</span>, created {day(token.created_at)},{' '}
             {token.last_used_at ? `last used ${day(token.last_used_at)}` : 'never used'}
           </p>
           <ConfirmButton
@@ -70,9 +69,9 @@ export default function TokenSettings() {
       ))}
 
       {created && (
-        <div className="flex flex-col gap-2 border-2 border-signal p-3">
+        <div className="flex flex-col gap-2 frame-signal p-3">
           <p>Copy this token now. It is not shown again.</p>
-          <p className="break-all normal-case select-all">{created.token}</p>
+          <p className="break-all select-all">{created.token}</p>
           <Button
             onClick={() =>
               void navigator.clipboard?.writeText(created.token).then(

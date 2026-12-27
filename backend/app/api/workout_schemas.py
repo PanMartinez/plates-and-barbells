@@ -62,11 +62,12 @@ class ProgramBrief(BaseModel):
 
 
 class PainCheck(BaseModel):
-    """The one question asked on a later day about the last session."""
+    """The question asked on a later day about the last session, if the plan's pain rule uses it."""
 
     session_id: uuid.UUID
     template_name: str
     date: date
+    ladder: str = Field(description="Name of the ladder the pain rule holds.")
 
 
 class TargetReview(BaseModel):
@@ -174,6 +175,7 @@ class ItemPlan(BaseModel):
     rep_min: int | None
     rep_max: int | None
     seconds: int | None
+    rest_seconds: int = Field(description="Rest after each set. 0 means no rest timer.")
     target_rir: int
     per_side: bool
     note: str | None
@@ -215,7 +217,9 @@ class SessionPut(BaseModel):
 class ReportPut(BaseModel):
     """The post-workout report. Safe to send again: it replaces the previous answers."""
 
-    pain: int = Field(ge=0, le=10, description="Shoulder or joint pain during the session.")
+    pain: int | None = Field(
+        default=None, ge=0, le=10, description="Pain during the session. Optional."
+    )
     effort: int = Field(ge=1, le=5)
     energy: int = Field(ge=1, le=5)
     sleep: int = Field(ge=1, le=5)

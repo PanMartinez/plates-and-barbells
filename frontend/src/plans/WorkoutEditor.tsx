@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
+import { restText } from '../lib/text'
 import { WEEKDAYS } from '../lib/weekdays'
 import { NumberField, SelectField, TextField, Toggle, type Option } from '../ui/fields'
 import {
@@ -11,6 +12,7 @@ import {
   PageTitle,
   SectionHeader,
 } from '../ui/kit'
+import { DEFAULT_REST_SECONDS } from '../workout/state'
 import { moveBy, prescription, replaceAt, withExercise, type Item } from './draft'
 import { exerciseOptions } from './library'
 import { useEditor } from './PlanEditor'
@@ -54,7 +56,13 @@ export default function WorkoutEditor() {
   function addItem() {
     const first = slots[0]
     if (!first) return
-    const fresh: Item = { sets: 3, reps: [8, 12], per_side: false, alternatives: [] }
+    const fresh: Item = {
+      sets: 3,
+      reps: [8, 12],
+      rest_seconds: DEFAULT_REST_SECONDS,
+      per_side: false,
+      alternatives: [],
+    }
     update({ items: [...workout!.items, pick(fresh, first.value)] })
     setOpen(workout!.items.length)
   }
@@ -65,7 +73,7 @@ export default function WorkoutEditor() {
       : (names.get(item.exercise ?? '') ?? item.exercise)
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to={back}>Plan</BackLink>
       <PageTitle>Workout</PageTitle>
       <TextField label="Name" value={workout.name} onChange={(name) => update({ name })} />
@@ -105,13 +113,24 @@ export default function WorkoutEditor() {
             onClose={() => setOpen(null)}
           />
         ) : (
-          <ListRow key={i} status="pending" value={prescription(item)} onClick={() => setOpen(i)}>
+          <ListRow
+            key={i}
+            value={
+              <>
+                {prescription(item)}
+                <span className="block">
+                  Rest: {restText(item.rest_seconds ?? DEFAULT_REST_SECONDS)}
+                </span>
+              </>
+            }
+            onClick={() => setOpen(i)}
+          >
             {title(item)}
           </ListRow>
         ),
       )}
       <Button onClick={addItem} disabled={slots.length === 0}>
-        + Add exercise
+        Add exercise
       </Button>
       {slots.length === 0 && <p>The exercise library is empty. Add exercises there first.</p>}
 
@@ -157,7 +176,7 @@ function ItemEditor({
   const alternatives = item.alternatives ?? []
   const free = exercises.filter((o) => o.value !== item.exercise && !alternatives.includes(o.value))
   return (
-    <section className="flex flex-col gap-3 border-2 border-signal p-3" aria-label={title}>
+    <section className="flex flex-col gap-3 frame-signal p-3" aria-label={title}>
       <SelectField
         label="Exercise or ladder"
         value={item.ladder ? LADDER + item.ladder : (item.exercise ?? '')}
@@ -198,6 +217,13 @@ function ItemEditor({
           onChange={(seconds) => onChange({ seconds })}
         />
       )}
+      <NumberField
+        label="Rest after a set, s"
+        max={900}
+        step={15}
+        value={item.rest_seconds ?? DEFAULT_REST_SECONDS}
+        onChange={(rest_seconds) => onChange({ rest_seconds })}
+      />
       <SelectField
         label="Reps in reserve"
         value={item.rir == null ? '' : String(item.rir)}

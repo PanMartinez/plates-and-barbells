@@ -1,3 +1,4 @@
+import { sentence } from '../lib/text'
 import { NumberField, SelectField, TextField, Toggle } from '../ui/fields'
 import { BackLink, BottomNav, Button, Choice, PageTitle, SectionHeader } from '../ui/kit'
 import { emptyPlan, replaceAt, type Rules } from './draft'
@@ -17,7 +18,7 @@ export default function RulesEditor() {
   const weeks = Array.from({ length: plan.weeks }, (_, i) => i + 1)
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to={`/plans/${programId}`}>Plan</BackLink>
       <PageTitle>Rules</PageTitle>
 
@@ -87,7 +88,7 @@ export default function RulesEditor() {
         const chosen = o.muscle_groups ?? []
         const named = o.exercises ?? []
         return (
-          <section key={i} className="flex flex-col gap-3 border-2 border-fg p-3">
+          <section key={i} className="flex flex-col gap-3 frame p-3">
             <NumberField
               label="From week"
               min={1}
@@ -130,7 +131,7 @@ export default function RulesEditor() {
                     })
                   }
                 >
-                  {group.replaceAll('_', ' ')}
+                  {sentence(group)}
                 </Choice>
               ))}
             </div>
@@ -164,10 +165,10 @@ export default function RulesEditor() {
           })
         }
       >
-        + Add set change
+        Add set change
       </Button>
 
-      <SectionHeader label="Pain rule" />
+      <SectionHeader label="Pain rule (optional)" />
       {ladders.length === 0 ? (
         <p>The pain rule holds the load of a ladder. Add a ladder to use it.</p>
       ) : (

@@ -42,7 +42,7 @@ export function connectorPrompt(template: string, subject: Subject): string {
 
 Use the Plates and Barbells connector:
 1. Read the workout with get_workout, session_id ${subject.sessionId}.
-2. Read get_program for the rules and get_proposed_targets for that workout.
+2. Read get_program for the rules and get_proposed_targets for that workout, and get_pain_log for pains and injuries.
 3. Save your changes with set_next_targets, with a reason for each. I confirm them in the app.
 4. Save a short analysis with add_note, for the same session_id.`
 }
@@ -51,7 +51,7 @@ Use the Plates and Barbells connector:
 export function pastePrompt(template: string, subject: Subject, data: unknown): string {
   return `${question(template, subject)}
 
-The data is at the end. "next_time" holds the targets the app proposes, "rules" the rules of the plan. rir is reps in reserve; 4 means 4 or more.
+The data is at the end. "next_time" holds the targets the app proposes, "rules" the rules of the plan, "pain_log" the pains and injuries I have now. rir is reps in reserve; 4 means 4 or more.
 
 End your answer with one JSON block in exactly this form. List only the items you would change.
 {"workout": "<next_time.workout>", "targets": [{"item": "<item>", "weight": 60, "sets": 3, "reps": 8, "reason": "<why, in one sentence>"}], "note": "<short analysis>"}

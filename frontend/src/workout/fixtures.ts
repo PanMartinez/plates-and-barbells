@@ -29,6 +29,7 @@ export function item(over: Partial<ItemPlan> = {}): ItemPlan {
     rep_min: 8,
     rep_max: 12,
     seconds: null,
+    rest_seconds: 120,
     target_rir: 2,
     per_side: false,
     note: null,

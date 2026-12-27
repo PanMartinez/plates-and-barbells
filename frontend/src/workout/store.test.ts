@@ -20,7 +20,7 @@ beforeEach(async () => {
 describe('active session store', () => {
   it('saves every change on the device and queues its writes', async () => {
     await begin(startSession(plan(), 'sess-1', NOW))
-    await apply((s) => confirmSet(s, item(), 1, draft, 'set-1', NOW, 90))
+    await apply((s) => confirmSet(s, item(), 1, draft, 'set-1', NOW))
     expect((await stored())!.sets).toHaveLength(1)
     expect((await pending()).map((op) => op.key)).toEqual(['session:sess-1', 'set:set-1'])
   })
@@ -29,7 +29,7 @@ describe('active session store', () => {
     await begin(startSession(plan(), 'sess-1', NOW))
     // Both run "at once": the rest timer clearing itself, and the user confirming a set.
     await Promise.all([
-      apply((s) => confirmSet(s, item(), 1, draft, 'set-1', NOW, 90)),
+      apply((s) => confirmSet(s, item(), 1, draft, 'set-1', NOW)),
       update(stopRest),
       update((s) => toggleWarmup(s, 0)),
     ])
@@ -50,7 +50,7 @@ describe('active session store', () => {
   it('changes after finishing are ignored', async () => {
     await begin(startSession(plan(), 'sess-1', NOW))
     await finish((s) => endSession(s, 'completed', NOW))
-    await apply((s) => confirmSet(s, item(), 1, draft, 'late', NOW, 90))
+    await apply((s) => confirmSet(s, item(), 1, draft, 'late', NOW))
     expect(await stored()).toBeUndefined()
     expect((await pending()).some((op) => op.key === 'set:late')).toBe(false)
   })

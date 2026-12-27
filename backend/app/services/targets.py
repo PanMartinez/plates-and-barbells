@@ -405,7 +405,7 @@ def _move(
     if hold is not None:
         reason = f"Step back one stage: {hold.reason}"
     else:
-        reason = f"Open since week {stage.earliest_week}. Move when this stage is pain-free."
+        reason = f"Open since week {stage.earliest_week}. Move when this stage feels solid."
     return Move(stage, weight, reason)
 
 

@@ -1,3 +1,4 @@
+import { sentence } from '../lib/text'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, errorText, unwrap } from '../api/client'
@@ -84,7 +85,7 @@ export default function PackageReview({
       )}
       {preview && (
         <>
-          <p className="text-secondary">{preview.target_name}</p>
+          <p className="text-heading font-semibold">{preview.target_name}</p>
           {chooseMode && (preview.action === 'update' || mode === 'copy') && (
             <div className="grid grid-cols-2 gap-2">
               <Choice selected={mode === 'update'} onClick={() => setMode('update')}>
@@ -109,7 +110,7 @@ export default function PackageReview({
           {shown.map((c) => (
             <div key={`${c.entity}:${c.key}`}>
               <ListRow status={c.action === 'delete' ? 'done' : 'pending'} value={VERBS[c.action]}>
-                {c.entity.replaceAll('_', ' ')}: {c.name}
+                {sentence(c.entity)}: {c.name}
               </ListRow>
               {c.details?.map((d) => (
                 <p key={d} className="pl-8">
@@ -150,7 +151,7 @@ function Issue({
   const plain = (text: string) => text.toLowerCase().replace(/\.$/, '')
   const same = plain(issue.fix ?? '') === plain(issue.message)
   return (
-    <div className="border-2 border-fg p-3">
+    <div className="frame p-3">
       <p className="text-signal">{describePath(pkg, issue.path)}</p>
       <p>{issue.message}</p>
       {issue.fix && !same && <p>{issue.fix}</p>}

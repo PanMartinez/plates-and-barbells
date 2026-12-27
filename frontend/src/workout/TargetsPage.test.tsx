@@ -69,7 +69,7 @@ it('takes a suggestion from Claude only when asked to', async () => {
     exercise_id: 'press',
     source: 'ai' as const,
     weight: 40,
-    reason: 'Easier on the shoulder.',
+    reason: 'A change of grip.',
     exercise: press,
     is_swap: true,
   }

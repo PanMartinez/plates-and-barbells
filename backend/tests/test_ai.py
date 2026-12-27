@@ -276,6 +276,7 @@ def test_mcp_tools_are_described_and_marked(mcp: Mcp) -> None:
         "list_sessions",
         "get_exercise_history",
         "get_proposed_targets",
+        "get_pain_log",
         "get_meal_plan",
         "get_shopping_list",
         "validate_plan_package",

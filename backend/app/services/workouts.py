@@ -101,7 +101,6 @@ def today_view(db: Session, user: User, now: datetime) -> TodayOut:
             done_today=[],
             templates=[],
             in_progress_session_id=in_progress,
-            pain_check=pain_check(db, user, today),
         )
 
     start_of_week = week_start(program.start_date, today)
@@ -136,7 +135,7 @@ def today_view(db: Session, user: User, now: datetime) -> TodayOut:
         done_today=[briefs[s.id] for s in choice.done_today],
         templates=list(briefs.values()),
         in_progress_session_id=in_progress,
-        pain_check=pain_check(db, user, today),
+        pain_check=pain_check(db, user, program, today),
         reviews=[
             TargetReview(template=briefs[template_id], proposed=n)
             for template_id, n in db.execute(
@@ -153,8 +152,17 @@ def today_view(db: Session, user: User, now: datetime) -> TodayOut:
     )
 
 
-def pain_check(db: Session, user: User, today: date) -> PainCheck | None:
-    """The last session, if it was on an earlier day and the next-day question is still open."""
+def pain_check(db: Session, user: User, program: Program, today: date) -> PainCheck | None:
+    """The last session, if it was on an earlier day and the next-day question is still open.
+
+    Asked only when the plan has a pain rule that uses the answer.
+    """
+    rule = TrainingRules.model_validate(program.rules).pain_hold
+    if rule is None or rule.next_morning_above is None:
+        return None
+    ladder = next((x.name for x in program.ladders if x.key == rule.applies_to_ladder), None)
+    if ladder is None:
+        return None
     last = db.scalar(
         select(WorkoutSession)
         .where(WorkoutSession.user_id == user.id, WorkoutSession.status == SessionStatus.completed)
@@ -170,6 +178,7 @@ def pain_check(db: Session, user: User, today: date) -> PainCheck | None:
         session_id=last.id,
         template_name=last.template_name,
         date=local_date(user, last.started_at),
+        ladder=ladder,
     )
 
 
@@ -293,6 +302,7 @@ def workout_plan(db: Session, user: User, template_id: uuid.UUID, now: datetime)
                 rep_min=item.rep_min,
                 rep_max=item.rep_max,
                 seconds=item.seconds,
+                rest_seconds=item.rest_seconds,
                 target_rir=item.target_rir if item.target_rir is not None else rules.target_rir,
                 per_side=item.per_side,
                 note=item.note,

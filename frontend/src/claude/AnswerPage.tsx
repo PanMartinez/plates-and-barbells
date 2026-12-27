@@ -58,7 +58,7 @@ export default function AnswerPage() {
     })
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to={`/history/${sessionId}`}>Workout</BackLink>
       <PageTitle>Answer</PageTitle>
       {!check ? (
@@ -78,23 +78,23 @@ export default function AnswerPage() {
                 These targets cannot be used. Send this to Claude and ask it to fix them:
               </Alert>
               {check.errors.map((e, i) => (
-                <p key={i} className="break-words normal-case">
+                <p key={i} className="break-words">
                   {e.path}: {e.message} {e.fix}
                 </p>
               ))}
             </>
           )}
-          {check.valid && <h2 className="text-secondary">{check.template?.name}</h2>}
+          {check.valid && <h2 className="text-heading font-semibold">{check.template?.name}</h2>}
           {check.valid &&
             check.changes!.map((c) => (
-              <Panel key={c.item_id} label={c.current_exercise.name}>
+              <Panel key={c.item_id} long title={c.current_exercise.name}>
                 <p>
                   Now:{' '}
                   {c.current
                     ? describeTarget(c.current, c.current_exercise, check.units!)
                     : 'no target yet'}
                 </p>
-                <p className="text-secondary text-signal">
+                <p className="font-display text-number text-signal">
                   New: {describeTarget(c.new, c.new_exercise, check.units!)}
                 </p>
                 {c.new_exercise.id !== c.current_exercise.id && (
@@ -104,8 +104,8 @@ export default function AnswerPage() {
               </Panel>
             ))}
           {check.valid && check.note && (
-            <Panel label="Note">
-              <p className="break-words whitespace-pre-wrap normal-case">{check.note}</p>
+            <Panel long title="Note">
+              <p className="break-words whitespace-pre-wrap">{check.note}</p>
             </Panel>
           )}
           {error && <Alert>{error}</Alert>}

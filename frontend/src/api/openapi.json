@@ -1012,6 +1012,14 @@
             ],
             "title": "Reps"
           },
+          "rest_seconds": {
+            "default": 120,
+            "description": "Rest after each set, in seconds. 0 means no rest timer.",
+            "maximum": 900.0,
+            "minimum": 0.0,
+            "title": "Rest Seconds",
+            "type": "integer"
+          },
           "rir": {
             "anyOf": [
               {
@@ -1141,6 +1149,11 @@
             ],
             "title": "Rep Min"
           },
+          "rest_seconds": {
+            "description": "Rest after each set. 0 means no rest timer.",
+            "title": "Rest Seconds",
+            "type": "integer"
+          },
           "seconds": {
             "anyOf": [
               {
@@ -1203,6 +1216,7 @@
           "rep_min",
           "rep_max",
           "seconds",
+          "rest_seconds",
           "target_rir",
           "per_side",
           "note",
@@ -1991,11 +2005,16 @@
         "type": "object"
       },
       "PainCheck": {
-        "description": "The one question asked on a later day about the last session.",
+        "description": "The question asked on a later day about the last session, if the plan's pain rule uses it.",
         "properties": {
           "date": {
             "format": "date",
             "title": "Date",
+            "type": "string"
+          },
+          "ladder": {
+            "description": "Name of the ladder the pain rule holds.",
+            "title": "Ladder",
             "type": "string"
           },
           "session_id": {
@@ -2011,9 +2030,129 @@
         "required": [
           "session_id",
           "template_name",
-          "date"
+          "date",
+          "ladder"
         ],
         "title": "PainCheck",
+        "type": "object"
+      },
+      "PainEntryOut": {
+        "properties": {
+          "body_area": {
+            "title": "Body Area",
+            "type": "string"
+          },
+          "healed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Healed On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PainKind"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_on": {
+            "format": "date",
+            "title": "Started On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body_area",
+          "severity",
+          "started_on",
+          "healed_on",
+          "note"
+        ],
+        "title": "PainEntryOut",
+        "type": "object"
+      },
+      "PainEntryPut": {
+        "description": "Create or update an entry. Safe to send again: the id makes it idempotent.",
+        "properties": {
+          "body_area": {
+            "description": "Where it is, in the user's words, such as 'Left knee'.",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Body Area",
+            "type": "string"
+          },
+          "healed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while it is still there.",
+            "title": "Healed On"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PainKind"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "severity": {
+            "description": "0 is none, 10 is the worst.",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Severity",
+            "type": "integer"
+          },
+          "started_on": {
+            "format": "date",
+            "title": "Started On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "body_area",
+          "severity",
+          "started_on"
+        ],
+        "title": "PainEntryPut",
         "type": "object"
       },
       "PainHold": {
@@ -2067,6 +2206,16 @@
         ],
         "title": "PainHold",
         "type": "object"
+      },
+      "PainKind": {
+        "enum": [
+          "pain",
+          "contusion",
+          "strain",
+          "other"
+        ],
+        "title": "PainKind",
+        "type": "string"
       },
       "PainNextDayPut": {
         "properties": {
@@ -2648,11 +2797,18 @@
             "title": "Note"
           },
           "pain": {
-            "description": "Shoulder or joint pain during the session.",
-            "maximum": 10.0,
-            "minimum": 0.0,
-            "title": "Pain",
-            "type": "integer"
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pain during the session. Optional.",
+            "title": "Pain"
           },
           "sleep": {
             "maximum": 5.0,
@@ -2671,7 +2827,6 @@
           }
         },
         "required": [
-          "pain",
           "effort",
           "energy",
           "sleep"
@@ -6046,6 +6201,134 @@
         "summary": "Validate",
         "tags": [
           "packages"
+        ]
+      }
+    },
+    "/pains": {
+      "get": {
+        "description": "Every entry: open ones first, then the newest.",
+        "operationId": "list_pains",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PainEntryOut"
+                  },
+                  "title": "Response List Pains",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Pains",
+        "tags": [
+          "pains"
+        ]
+      }
+    },
+    "/pains/{entry_id}": {
+      "delete": {
+        "operationId": "delete_pain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Pain",
+        "tags": [
+          "pains"
+        ]
+      },
+      "put": {
+        "operationId": "put_pain",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PainEntryPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainEntryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Pain",
+        "tags": [
+          "pains"
         ]
       }
     },

@@ -2,8 +2,8 @@
   "format": "training-plan",
   "version": 2,
   "id": "strength_2027",
-  "name": "2027 strength plan: shoulder-safe hypertrophy",
-  "description": "Two full-body sessions a week plus one optional session, 19 weeks, built around a recovering right shoulder. Pulling volume is about double pressing volume.",
+  "name": "2027 strength plan: hypertrophy",
+  "description": "Two full-body sessions a week plus one optional session, 19 weeks. Pulling volume is about double pressing volume.",
   "start_date": "2027-01-04",
   "weeks": 19,
   "units": "kg",
@@ -19,7 +19,6 @@
         "sets": 2
       }
     ],
-    "pain_hold": { "applies_to_ladder": "main_press", "during_session_above": 3, "next_morning_above": 0, "hold_weeks": 2 },
     "avoid": ["dips", "behind-the-neck presses", "upright rows", "heavy barbell overhead presses"]
   },
   "warmup": [
@@ -63,7 +62,7 @@
       "id": "main_press",
       "name": "Pressing ladder",
       "advance": "manual",
-      "note": "Hold each stage until it is pain-free and the chest is clearly doing the work.",
+      "note": "Hold each stage until it feels solid and the chest is clearly doing the work.",
       "stages": [
         { "stage": 1, "earliest_week": 1, "exercise": "push_up" },
         { "stage": 2, "earliest_week": 4, "exercise": "incline_db_press_neutral" },
@@ -83,47 +82,55 @@
           "ladder": "main_press",
           "sets": 3,
           "reps": [8, 12],
+          "rest_seconds": 120,
           "note": "3 seconds down, shoulder blades back and down"
         },
         {
           "exercise": "chest_supported_row",
           "sets": 3,
           "reps": [8, 12],
+          "rest_seconds": 120,
           "note": "Pause at the top"
         },
         {
           "exercise": "landmine_press_half_kneeling",
           "sets": 3,
           "reps": [8, 10],
+          "rest_seconds": 90,
           "per_side": true
         },
         {
           "exercise": "lat_pulldown_neutral",
           "sets": 3,
-          "reps": [8, 12]
+          "reps": [8, 12],
+          "rest_seconds": 90
         },
         {
           "exercise": "romanian_deadlift",
           "sets": 2,
           "reps": [8, 8],
+          "rest_seconds": 150,
           "rir": 3,
           "note": "Light, legs must be fresh for Tuesday's run"
         },
         {
           "exercise": "face_pull",
           "sets": 2,
-          "reps": [15, 15]
+          "reps": [15, 15],
+          "rest_seconds": 60
         },
         {
           "exercise": "cable_external_rotation",
           "sets": 2,
           "reps": [12, 12],
+          "rest_seconds": 60,
           "per_side": true
         },
         {
           "exercise": "pallof_press",
           "sets": 2,
           "reps": [10, 10],
+          "rest_seconds": 60,
           "per_side": true
         }
       ]
@@ -139,47 +146,55 @@
           "alternatives": ["high_bar_squat"],
           "sets": 3,
           "reps": [6, 8],
-          "note": "No low-bar position, it strains the shoulder"
+          "rest_seconds": 150,
+          "note": "High-bar position, not low-bar"
         },
         {
           "exercise": "trap_bar_deadlift",
           "alternatives": ["hip_thrust"],
           "sets": 3,
-          "reps": [6, 8]
+          "reps": [6, 8],
+          "rest_seconds": 180
         },
         {
           "exercise": "bulgarian_split_squat",
           "sets": 2,
           "reps": [8, 8],
+          "rest_seconds": 120,
           "per_side": true
         },
         {
           "exercise": "one_arm_db_row",
           "sets": 3,
           "reps": [8, 12],
+          "rest_seconds": 90,
           "per_side": true
         },
         {
           "exercise": "standing_calf_raise",
           "sets": 3,
-          "reps": [10, 12]
+          "reps": [10, 12],
+          "rest_seconds": 60
         },
         {
           "exercise": "seated_calf_raise",
           "sets": 2,
-          "reps": [12, 15]
+          "reps": [12, 15],
+          "rest_seconds": 60
         },
         {
           "exercise": "lateral_raise",
           "sets": 2,
           "reps": [12, 15],
-          "note": "Light, stop below shoulder height if it pinches"
+          "rest_seconds": 60,
+          "note": "Light and controlled"
         },
         {
           "exercise": "dead_bug",
           "alternatives": ["hanging_knee_raise"],
           "sets": 2,
-          "reps": [10, 10]
+          "reps": [10, 10],
+          "rest_seconds": 45
         }
       ]
     },
@@ -192,29 +207,34 @@
         {
           "exercise": "incline_db_press",
           "sets": 3,
-          "reps": [10, 12]
+          "reps": [10, 12],
+          "rest_seconds": 90
         },
         {
           "exercise": "seated_cable_row",
           "sets": 3,
-          "reps": [10, 12]
+          "reps": [10, 12],
+          "rest_seconds": 90
         },
         {
           "exercise": "cable_fly_low_to_high",
           "sets": 2,
-          "reps": [12, 15]
+          "reps": [12, 15],
+          "rest_seconds": 60
         },
         {
           "exercise": "biceps_curl",
           "sets": 2,
-          "reps": [10, 12]
+          "reps": [10, 12],
+          "rest_seconds": 60
         },
         {
           "exercise": "rope_pushdown",
           "sets": 2,
-          "reps": [10, 12]
+          "reps": [10, 12],
+          "rest_seconds": 60
         },
-        { "exercise": "side_plank", "sets": 2, "seconds": 30, "per_side": true }
+        { "exercise": "side_plank", "sets": 2, "seconds": 30, "rest_seconds": 45, "per_side": true }
       ]
     }
   ]

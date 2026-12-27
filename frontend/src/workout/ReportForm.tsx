@@ -25,35 +25,41 @@ export default function ReportForm({
   const [sleep, setSleep] = useState<number | null>(initial?.sleep ?? null)
   const [soreness, setSoreness] = useState<Record<string, Soreness>>(initial?.soreness ?? {})
   const [note, setNote] = useState(initial?.note ?? '')
-  const complete = pain !== null && effort !== null && energy !== null && sleep !== null
+  const complete = effort !== null && energy !== null && sleep !== null
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-5">
       <h2>
         <SectionHeader label="Report" />
       </h2>
       <Scale
-        label="Shoulder or joint pain"
-        hint="0 = none"
+        label="Pain during the workout"
+        hint="Optional. 0 is none, 10 is the worst."
         options={PAIN}
         value={pain}
-        onPick={setPain}
+        onPick={(value) => setPain(value === pain ? null : value)}
       />
       <Scale
         label="Overall effort"
-        hint="5 = max"
+        hint="5 is the hardest."
         options={FIVE}
         value={effort}
         onPick={setEffort}
       />
       <Scale
         label="Energy going in"
-        hint="5 = best"
+        hint="5 is the best."
         options={FIVE}
         value={energy}
         onPick={setEnergy}
       />
-      <Scale label="Sleep before" hint="5 = best" options={FIVE} value={sleep} onPick={setSleep} />
+      <Scale
+        label="Sleep before"
+        hint="5 is the best."
+        options={FIVE}
+        value={sleep}
+        onPick={setSleep}
+      />
       {muscleGroups.map((group) => (
         <Scale
           key={group}

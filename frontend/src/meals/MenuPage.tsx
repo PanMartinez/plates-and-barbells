@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { MealPlanDetail } from '../api/client'
+import { sentence } from '../lib/text'
 import { WEEKDAYS } from '../lib/weekdays'
 import { Alert, Button, HeroStat, ListRow, Panel, ProgressBar, SectionHeader } from '../ui/kit'
 import { formatNumber } from '../workout/state'
@@ -38,10 +39,10 @@ export default function MenuPage() {
           {prep.map((p) => {
             const done = p.steps.filter((s) => s.done).length
             return (
-              <section key={p.id} className="flex flex-col gap-2 border-2 border-fg p-3">
+              <section key={p.id} className="frame flex flex-col gap-2 px-4 pt-4 pb-5 text-long">
                 <SectionHeader
-                  label={`Prep${p.minutes ? ` · ${p.minutes} min` : ''}`}
-                  count={`${done}/${p.steps.length}`}
+                  label={`Prep${p.minutes ? `, ${p.minutes} min` : ''}`}
+                  count={`${done} of ${p.steps.length}`}
                 />
                 <p>{p.title}</p>
                 {p.steps.map((s) => (
@@ -59,13 +60,13 @@ export default function MenuPage() {
           })}
 
           {meals.map(({ slot, recipe, servings }, i) => (
-            <details key={`${day}-${i}`} open className="border-2 border-fg p-3">
+            <details key={`${day}-${i}`} open className="frame px-4 pt-3 pb-5 text-long">
               <summary className="flex min-h-11 cursor-pointer flex-col justify-center">
-                <span className="flex justify-between gap-2">
-                  <span>{slot.replaceAll('_', ' ')}</span>
+                <span className="flex justify-between gap-2 text-label text-soft">
+                  <span>{sentence(slot)}</span>
                   <span>{recipe.minutes > 0 && `${recipe.minutes} min`}</span>
                 </span>
-                <span className="text-secondary">
+                <span className="text-heading font-semibold">
                   {recipe.name}
                   {servings !== 1 && ` × ${formatNumber(servings)}`}
                 </span>
@@ -75,7 +76,10 @@ export default function MenuPage() {
                 {recipe.ingredients.length > 0 && (
                   <ul>
                     {recipe.ingredients.map((ing, j) => (
-                      <li key={j} className="flex justify-between gap-3">
+                      <li
+                        key={j}
+                        className="flex justify-between gap-3 border-b border-raised py-1"
+                      >
                         <span className="min-w-0">
                           {ing.name}
                           {ing.note && ` (${ing.note})`}
@@ -88,7 +92,7 @@ export default function MenuPage() {
                   </ul>
                 )}
                 {recipe.steps.length > 0 && (
-                  <ol className="flex flex-col gap-1">
+                  <ol className="flex flex-col gap-2">
                     {recipe.steps.map((step, j) => (
                       <li key={j} className="flex gap-2">
                         <span className="text-signal">{j + 1}.</span>
@@ -101,7 +105,9 @@ export default function MenuPage() {
             </details>
           ))}
           {plan.notes.map((note) => (
-            <p key={note}>{note}</p>
+            <p key={note} className="text-long">
+              {note}
+            </p>
           ))}
         </>
       )}
@@ -111,17 +117,17 @@ export default function MenuPage() {
 
 function DayTotals({ plan, label, total }: { plan: MealPlanDetail; label: string; total: Macros }) {
   const of = (value: number, target: number | null) =>
-    target == null ? `${value} g` : `${value} / ${formatNumber(target)} g`
+    target == null ? `${value} g` : `${value} of ${formatNumber(target)} g`
   return (
     <Panel label={label}>
       <HeroStat
         value={total.kcal}
-        unit={plan.target_kcal == null ? 'kcal' : `/ ${formatNumber(plan.target_kcal)} kcal`}
+        unit={plan.target_kcal == null ? 'kcal' : `of ${formatNumber(plan.target_kcal)} kcal`}
       />
       {plan.target_kcal != null && (
         <ProgressBar label="Calories" value={total.kcal} max={plan.target_kcal} />
       )}
-      <dl>
+      <dl className="grid grid-cols-3 gap-2 text-label">
         {(
           [
             ['Protein', total.protein_g, plan.target_protein_g],
@@ -129,8 +135,8 @@ function DayTotals({ plan, label, total }: { plan: MealPlanDetail; label: string
             ['Fat', total.fat_g, plan.target_fat_g],
           ] as const
         ).map(([name, value, target]) => (
-          <div key={name} className="flex justify-between">
-            <dt>{name}</dt>
+          <div key={name}>
+            <dt className="text-soft">{name}</dt>
             <dd>{of(value, target)}</dd>
           </div>
         ))}
@@ -141,8 +147,9 @@ function DayTotals({ plan, label, total }: { plan: MealPlanDetail; label: string
 
 export function MacroLine({ macros }: { macros: Macros }) {
   return (
-    <p>
-      {macros.kcal} kcal · P {macros.protein_g} · C {macros.carbs_g} · F {macros.fat_g}
+    <p className="text-label text-soft">
+      {macros.kcal} kcal, protein {macros.protein_g} g, carbs {macros.carbs_g} g, fat {macros.fat_g}{' '}
+      g
     </p>
   )
 }

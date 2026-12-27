@@ -13,13 +13,18 @@ export default function PainCheckPanel({
   const day = new Date(check.date + 'T12:00:00').toLocaleDateString(undefined, {
     weekday: 'long',
     day: 'numeric',
-    month: 'short',
+    month: 'long',
   })
   return (
-    <Panel label={`After ${check.template_name}, ${day}`}>
+    <Panel long title="Any pain now?">
+      <p>
+        This is about {check.template_name} on {day}. Your plan&apos;s pain rule uses the answer for{' '}
+        {check.ladder}.
+      </p>
       <Scale
-        label="Shoulder or joint pain now"
-        hint="0 = none"
+        label="Pain now"
+        hint="0 is none, 10 is the worst."
+        hideLabel
         options={PAIN}
         value={null}
         onPick={onAnswer}

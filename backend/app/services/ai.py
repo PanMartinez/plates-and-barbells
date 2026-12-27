@@ -39,6 +39,7 @@ from app.models.enums import (
 )
 from app.packages.common import IssueModel, format_path
 from app.packages.training import TrainingRules
+from app.services import pains
 from app.services import targets as targets_svc
 from app.services import workouts as svc
 from app.services.common import ConflictError, NotFoundError, local_date
@@ -275,6 +276,7 @@ def next_time(db: Session, user: User, template_id: uuid.UUID, now: datetime) ->
                     sets=i.planned_sets,
                     reps=[i.rep_min, i.rep_max] if i.rep_min is not None else None,
                     seconds=i.seconds,
+                    rest_seconds=i.rest_seconds,
                     rir=i.target_rir,
                     per_side=i.per_side or None,
                     note=i.note,
@@ -322,6 +324,22 @@ def proposed_targets(db: Session, user: User, workout: str | None, now: datetime
     }
 
 
+def pain_log(db: Session, user: User, open_only: bool = False) -> list[Json]:
+    """Pains and injuries the user logged: open ones first, then the newest."""
+    return [
+        _some(
+            kind=e.kind.value,
+            body_area=e.body_area,
+            severity=e.severity,
+            started_on=e.started_on.isoformat(),
+            healed_on=e.healed_on.isoformat() if e.healed_on else None,
+            note=e.note,
+        )
+        for e in pains.list_entries(db, user)
+        if not open_only or e.healed_on is None
+    ]
+
+
 def analysis(db: Session, user: User, session: WorkoutSession, now: datetime) -> Json:
     """One self-contained document, for an AI that cannot reach the app."""
     template = session_template(db, session)
@@ -331,6 +349,7 @@ def analysis(db: Session, user: User, session: WorkoutSession, now: datetime) ->
         "program": program_state(db, user, program, now),
         "rules": rules.model_dump(mode="json", exclude_none=True),
         "workout": session_view(db, user, session),
+        "pain_log": pain_log(db, user, open_only=True),
         "next_time": next_time(db, user, template.id, now),
         "exercise_library": [
             {"id": e.key, "name": e.name, "muscle_group": e.muscle_group, "tracking": e.tracking}

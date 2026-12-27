@@ -46,8 +46,9 @@ INSTRUCTIONS = """\
 Plates and Barbells is the user's own gym log, training plan and weekly menu.
 
 To analyse a workout: get_latest_workout, get_program for the rules, get_proposed_targets for what
-the app proposes next, then set_next_targets for the changes you would make. Change only what you
-have a reason to change. The user confirms your targets in the app.
+the app proposes next, get_pain_log for pains and injuries, then set_next_targets for the changes
+you would make. Change only what you have a reason to change. The user confirms your targets in the
+app.
 
 To change a plan: read get_authoring_guide, take the current package from get_program or
 get_meal_plan, edit it, run validate_plan_package, tell the user what will change, and only then
@@ -217,6 +218,13 @@ def create_mcp(settings: Settings, open_db: OpenDb) -> tuple[MCPServer, ASGIApp]
         the prescription, last time's sets, alternatives and ladder stages."""
         with work() as (db, user):
             return ai.proposed_targets(db, user, workout, utcnow())
+
+    @mcp.tool(annotations=READ, structured_output=False)
+    def get_pain_log() -> Json:
+        """Pains, contusions and other injuries the user logged, open ones first. severity is
+        0-10; an entry without healed_on is still there. The app itself never acts on them."""
+        with work() as (db, user):
+            return {"entries": ai.pain_log(db, user)}
 
     @mcp.tool(annotations=READ, structured_output=False)
     def get_meal_plan() -> Json:

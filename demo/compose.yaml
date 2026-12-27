@@ -1,0 +1,13 @@
+# Added on top of deploy/compose.yaml by demo.sh: serves the built app, without HTTPS.
+services:
+  api:
+    environment:
+      PUBLIC_BASE_URL: http://localhost:8010
+  web:
+    image: caddy:2-alpine
+    command: caddy run --config /etc/caddy/Caddyfile
+    ports:
+      - 127.0.0.1:8080:8080
+    volumes:
+      - ../demo/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv:ro

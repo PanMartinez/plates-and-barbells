@@ -18,7 +18,7 @@ it('needs every score, then sends the whole report', async () => {
   await pick(/energy/i, '3')
   expect(save).toBeDisabled()
   await pick(/sleep/i, '2')
-  await pick(/legs/i, 'strong')
+  await pick(/legs/i, 'Strong')
   await userEvent.type(screen.getByLabelText('Note'), '  Good one ')
   await userEvent.click(save)
   expect(onSave).toHaveBeenCalledWith({
@@ -31,9 +31,19 @@ it('needs every score, then sends the whole report', async () => {
   })
 })
 
+it('the pain score is optional, and a second tap takes it back', async () => {
+  const onSave = vi.fn()
+  render(<ReportForm muscleGroups={[]} saving={false} onSave={onSave} />)
+  await pick(/pain/i, '3')
+  await pick(/pain/i, '3')
+  for (const question of [/effort/i, /energy/i, /sleep/i]) await pick(question, '3')
+  await userEvent.click(screen.getByRole('button', { name: 'Save report' }))
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ pain: null, effort: 3 }))
+})
+
 it('the next-day question takes one tap, and can be skipped', async () => {
   const onAnswer = vi.fn()
-  const check = { session_id: 's1', template_name: 'Gym A', date: '2027-01-04' }
+  const check = { session_id: 's1', template_name: 'Gym A', date: '2027-01-04', ladder: 'Presses' }
   render(<PainCheckPanel check={check} onAnswer={onAnswer} />)
   await pick(/pain now/i, '0')
   await userEvent.click(screen.getByRole('button', { name: 'Skip' }))

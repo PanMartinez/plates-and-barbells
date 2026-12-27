@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import './index.css'
 import { startSync } from './offline/sync'
+import { refreshAppearance } from './theme/appearance'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,6 +20,7 @@ const queryClient = new QueryClient({
   },
 })
 
+refreshAppearance()
 registerSW({ immediate: true })
 startSync()
 

@@ -26,7 +26,7 @@ export default function LadderEditor() {
   const usedBy = [...users.map((w) => w.name), ...(inPainRule ? ['the pain rule'] : [])]
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to={back}>Plan</BackLink>
       <PageTitle>Ladder</PageTitle>
       <p>One slot whose exercise changes by stage. The app offers each move; you confirm it.</p>
@@ -35,7 +35,7 @@ export default function LadderEditor() {
 
       <SectionHeader label="Stages" count={ladder.stages.length} />
       {ladder.stages.map((stage, i) => (
-        <section key={i} className="flex flex-col gap-3 border-2 border-fg p-3">
+        <section key={i} className="flex flex-col gap-3 frame p-3">
           <SelectField
             label={`Stage ${i + 1}`}
             value={stage.exercise}
@@ -79,7 +79,7 @@ export default function LadderEditor() {
           ])
         }
       >
-        + Add stage
+        Add stage
       </Button>
       {usedBy.length > 0 ? (
         <p>To remove this ladder, first take it out of: {usedBy.join(', ')}.</p>

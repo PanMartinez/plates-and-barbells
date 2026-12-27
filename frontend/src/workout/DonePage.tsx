@@ -4,9 +4,10 @@ import { enqueue } from '../offline/outbox'
 import { useSyncState } from '../offline/sync'
 import type { ExerciseBrief, ReportPut } from '../api/client'
 import { BottomNav, Button, PageTitle, Panel, SectionHeader } from '../ui/kit'
+import QuickPain from '../pains/QuickPain'
 import { reportWrite } from './report'
 import ReportForm from './ReportForm'
-import { describeSet, exerciseFor, type ActiveSession, type LocalSet } from './state'
+import { describeSets, exerciseFor, type ActiveSession, type LocalSet } from './state'
 
 /** Sets grouped by the exercise actually done, in the order they were done. */
 function byExercise(session: ActiveSession): Array<{ exercise: ExerciseBrief; sets: LocalSet[] }> {
@@ -56,7 +57,7 @@ export default function DonePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <PageTitle>Workout done</PageTitle>
       <p>
         {waiting === 0
@@ -71,14 +72,15 @@ export default function DonePage() {
         onSave={(report) => void save(report)}
       />
       <Button onClick={next}>Skip the report</Button>
+      <QuickPain />
 
       {session && session.sets.length > 0 && (
         <>
           <SectionHeader label="What you did" count={`${session.sets.length} sets`} />
           {byExercise(session).map(({ exercise, sets }) => (
-            <Panel key={exercise.id} label={exercise.name}>
-              <p className="text-secondary">
-                {sets.map((s) => describeSet(s, exercise)).join(' · ')}
+            <Panel key={exercise.id} title={exercise.name}>
+              <p className="text-long">
+                {describeSets(sets, exercise, session.plan.program.units)}
               </p>
             </Panel>
           ))}

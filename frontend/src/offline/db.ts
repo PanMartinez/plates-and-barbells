@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type { ExerciseBrief, MealsOut, TodayOut, WorkoutPlan } from '../api/client'
+import type { ExerciseBrief, MealsOut, PainEntry, TodayOut, WorkoutPlan } from '../api/client'
 import type { ActiveSession } from '../workout/state'
 
 export type OutboxOp = {
@@ -75,6 +75,14 @@ export async function saveMeals(meals: MealsOut): Promise<void> {
 
 export async function loadMeals(): Promise<MealsOut | undefined> {
   return (await (await getDb()).get('cache', 'meals')) as MealsOut | undefined
+}
+
+export async function savePains(pains: PainEntry[]): Promise<void> {
+  await (await getDb()).put('cache', pains, 'pains')
+}
+
+export async function loadPains(): Promise<PainEntry[] | undefined> {
+  return (await (await getDb()).get('cache', 'pains')) as PainEntry[] | undefined
 }
 
 /** An unfinished plan edit, kept so that leaving the editor or a reload loses nothing. */

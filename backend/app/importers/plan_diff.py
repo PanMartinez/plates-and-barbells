@@ -18,6 +18,7 @@ LONG = {"description", "note", "warmup", "set_overrides", "pain_hold", "avoid"}
 LABELS = {
     "rir": "reps in reserve",
     "target_rir": "reps in reserve",
+    "rest_seconds": "rest, s",
     "warmup": "warm-up",
     "set_overrides": "set changes",
     "pain_hold": "pain rule",

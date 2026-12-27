@@ -94,8 +94,18 @@ class Gym:
         svc.put_report(self.db, self.user, session_id, body)
 
 
+PAIN_RULE = {
+    "applies_to_ladder": "main_press",
+    "during_session_above": 3,
+    "next_morning_above": 0,
+    "hold_weeks": 2,
+}
+
+
 @pytest.fixture
 def gym(client: TestClient, auth: dict[str, str], db: Session, user: User, training_v2: Any) -> Gym:
+    """The user's plan, with the optional pain rule switched on."""
+    training_v2["rules"]["pain_hold"] = PAIN_RULE
     assert client.post("/packages/import", json=training_v2, headers=auth).status_code == 200
     return Gym(db, user)
 
@@ -328,10 +338,24 @@ def test_the_next_day_question(gym: Gym) -> None:
     assert svc.today_view(gym.db, gym.user, week(1)).pain_check is None
     check = svc.today_view(gym.db, gym.user, week(1, 1)).pain_check
     assert check.session_id == session_id and check.date == MONDAY.date()
+    assert check.ladder == "Pressing ladder"
     # Skipping it is an answer too: it is not asked again, and nothing is held.
     svc.put_pain_next_day(gym.db, gym.user, session_id, PainNextDayPut(pain=None), week(1, 1))
     assert svc.today_view(gym.db, gym.user, week(1, 1)).pain_check is None
     assert gym.plan(week(1, 1)).pain_hold is None
+
+
+@pytest.mark.parametrize("rule", [None, {**PAIN_RULE, "next_morning_above": None}])
+def test_no_next_day_question_without_a_rule_that_uses_it(gym: Gym, rule: Any) -> None:
+    program = gym.template().program
+    program.rules = {**program.rules, "pain_hold": rule}
+    gym.do(week(1), ROW, [12, 12, 12])
+    assert svc.today_view(gym.db, gym.user, week(1, 1)).pain_check is None
+
+
+def test_the_plan_says_how_long_to_rest(gym: Gym) -> None:
+    rest = {i.key: i.rest_seconds for i in gym.plan(week(1), "gym_b").items}
+    assert rest["trap_bar_deadlift"] == 180 and rest["dead_bug"] == 45
 
 
 def test_today_lists_targets_to_review(gym: Gym) -> None:
@@ -395,6 +419,13 @@ def test_a_report_is_validated(
     session_id = gym.do(MONDAY, ROW, [12])
     body = {"pain": 0, "effort": 3, "energy": 3, "sleep": 3} | {field: value}
     assert client.put(f"/sessions/{session_id}/report", json=body, headers=auth).status_code == 422
+
+
+def test_the_pain_score_is_optional(gym: Gym, client: TestClient, auth: dict[str, str]) -> None:
+    session_id = gym.do(MONDAY, ROW, [12])
+    body = {"effort": 3, "energy": 3, "sleep": 3}
+    response = client.put(f"/sessions/{session_id}/report", json=body, headers=auth)
+    assert response.status_code == 200 and response.json()["pain"] is None
 
 
 def test_a_workout_is_saved_even_if_the_engine_fails(

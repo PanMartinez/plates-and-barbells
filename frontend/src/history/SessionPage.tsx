@@ -47,14 +47,14 @@ function SetEditor({
   const weighted = exercise.tracking === 'weight_reps' || exercise.loadable
   const amount = timed ? 'seconds' : 'reps'
   return (
-    <div className="flex flex-col gap-2 border-2 border-signal p-3">
-      <p className="text-signal">Set {set.set_number}</p>
+    <div className="flex flex-col gap-2 frame-signal p-3">
+      <p className="text-heading font-semibold">Set {set.set_number}</p>
       {weighted && (
         <>
-          <p>Weight</p>
-          <div className="flex">
+          <div>
             <Stepper
               label="weight"
+              caption
               decimal
               value={draft.weight}
               onChange={(weight) => setDraft({ ...draft, weight })}
@@ -65,10 +65,10 @@ function SetEditor({
           </div>
         </>
       )}
-      <p>{amount}</p>
-      <div className="flex">
+      <div>
         <Stepper
           label={amount}
+          caption
           value={draft[amount]}
           onChange={(value) => setDraft({ ...draft, [amount]: value })}
           onStep={(d) =>
@@ -77,7 +77,7 @@ function SetEditor({
         />
       </div>
       <p>Reps in reserve</p>
-      <div className="grid grid-cols-6 gap-1" role="group" aria-label="Reps in reserve">
+      <div className="grid grid-cols-6 gap-1.5" role="group" aria-label="Reps in reserve">
         {RIR_CHOICES.map((rir) => (
           <Choice
             key={rir}
@@ -97,7 +97,6 @@ function SetEditor({
         </Choice>
       </div>
       <PrimaryButton
-        stripe={false}
         disabled={
           busy ||
           draft[amount] === null ||
@@ -180,7 +179,7 @@ export default function SessionPage() {
     )
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/history">History</BackLink>
       <PageTitle>Workout</PageTitle>
       {waiting > 0 && <p>Waiting for your last sets to be saved…</p>}
@@ -190,13 +189,13 @@ export default function SessionPage() {
       )}
       {data && (
         <>
-          <h2 className="text-secondary">{data.template_name}</h2>
+          <h2 className="text-heading font-semibold">{data.template_name}</h2>
           <p>
             {new Date(data.started_at).toLocaleString(undefined, {
               dateStyle: 'full',
               timeStyle: 'short',
             })}
-            {' · '}week {data.program_week}
+            , week {data.program_week}
           </p>
           {data.status === 'abandoned' && <p>Not counted: it has no effect on your targets.</p>}
         </>
@@ -215,7 +214,7 @@ export default function SessionPage() {
           const exercise = exercises.get(exerciseId)!
           const last = sets.at(-1)!
           return (
-            <Panel key={key} label={exercise.name}>
+            <Panel key={key} title={exercise.name}>
               {[...sets, ...(editing && isAddition(editing, sets) ? [editing] : [])].map((set) =>
                 editing?.id === set.id ? (
                   <SetEditor
@@ -252,11 +251,13 @@ export default function SessionPage() {
                 ) : (
                   <ListRow
                     key={set.id}
+                    bright
                     status="done"
-                    value={set.rir == null ? '' : `RIR ${set.rir === 4 ? '4+' : set.rir}`}
+                    value={set.rir == null ? '' : `${set.rir === 4 ? '4+' : set.rir} in reserve`}
                     onClick={() => setEditing(set)}
                   >
-                    {set.set_number}&nbsp; {describeSet(set, exercise)}
+                    <span className="inline-block w-20 text-soft">Set {set.set_number}</span>
+                    <span className="whitespace-nowrap">{describeSet(set, exercise)}</span>
                   </ListRow>
                 ),
               )}
@@ -266,7 +267,7 @@ export default function SessionPage() {
                     setEditing({ ...last, id: newId(), set_number: last.set_number + 1, rir: null })
                   }
                 >
-                  + Add set
+                  Add a set
                 </Button>
               )}
             </Panel>
@@ -290,23 +291,24 @@ export default function SessionPage() {
             </>
           ) : (
             <>
-              {report?.pain != null ? (
+              {report?.effort != null ? (
                 <>
                   <p>
-                    Pain {report.pain} · effort {report.effort} · energy {report.energy} · sleep{' '}
-                    {report.sleep}
+                    {report.pain != null && `Pain ${report.pain}, `}
+                    {report.pain != null ? 'effort' : 'Effort'} {report.effort}, energy{' '}
+                    {report.energy}, sleep {report.sleep}
                   </p>
-                  {report.note && <p>{report.note}</p>}
+                  {report.note && <p className="text-long">{report.note}</p>}
                 </>
               ) : (
                 <p>No report.</p>
               )}
               <Button onClick={() => setReporting(true)}>
-                {report?.pain != null ? 'Edit report' : 'Add report'}
+                {report?.effort != null ? 'Edit report' : 'Add report'}
               </Button>
               <Scale
                 label="Pain the next day"
-                hint="0 = none"
+                hint="0 is none, 10 is the worst."
                 options={PAIN}
                 value={report?.pain_next_day ?? null}
                 onPick={(pain) =>
@@ -319,8 +321,8 @@ export default function SessionPage() {
           )}
           {data.notes.length > 0 && <SectionHeader label="Notes" />}
           {data.notes.map((note) => (
-            <Panel key={note.id} label={note.source === 'ai' ? 'Claude' : 'You'}>
-              <p className="break-words whitespace-pre-wrap normal-case">{note.body}</p>
+            <Panel key={note.id} long label={note.source === 'ai' ? 'Claude' : 'You'}>
+              <p className="break-words whitespace-pre-wrap">{note.body}</p>
             </Panel>
           ))}
           {data.status === 'completed' && data.template_id && (

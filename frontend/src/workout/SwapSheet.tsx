@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, type ExerciseBrief, type ItemPlan, type LastPerformance } from '../api/client'
 import { loadLibrary } from '../offline/db'
+import { sentence } from '../lib/text'
 import { Button, Input, ListRow, SectionHeader } from '../ui/kit'
 import { exerciseFor, swapExercise, type ActiveSession } from './state'
 import { update } from './store'
@@ -64,7 +65,7 @@ export default function SwapSheet({
       <ListRow
         status={exercise.id === current.id ? 'current' : 'pending'}
         onClick={() => void choose(exercise)}
-        value={label ?? exercise.muscle_group}
+        value={sentence(label ?? exercise.muscle_group)}
       >
         {exercise.name}
       </ListRow>
@@ -74,7 +75,7 @@ export default function SwapSheet({
   return (
     <div className="fixed inset-0 z-20 flex flex-col justify-end bg-bg/80" onClick={onClose}>
       <div
-        className="mx-auto flex max-h-[85dvh] w-full max-w-md flex-col gap-3 overflow-y-auto border-t-2 border-fg bg-bg p-5 pb-safe"
+        className="mx-auto flex max-h-[85dvh] w-full max-w-md flex-col gap-3 overflow-y-auto border-t-2 border-fg bg-bg p-4 pb-safe"
         onClick={(e) => e.stopPropagation()}
       >
         <h2>

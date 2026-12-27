@@ -17,7 +17,7 @@ export default function ClaudePage() {
   const [prompt, setText] = useState(getPrompt)
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/settings">Settings</BackLink>
       <PageTitle>Claude</PageTitle>
 
@@ -31,7 +31,7 @@ export default function ClaudePage() {
         </p>
         <p>1. Create a connector token below.</p>
         <p>2. In Claude, add a custom connector with this address:</p>
-        <p className="border-2 border-fg p-3 break-all normal-case select-all">{API_URL}/mcp</p>
+        <p className="frame p-3 break-all select-all">{API_URL}/mcp</p>
         <p>
           3. For sign-in choose API key, paste the token, and send it as Authorization: Bearer. If
           there is no such choice, add a request header named authorization with the value Bearer, a
@@ -57,8 +57,7 @@ export default function ClaudePage() {
         </h2>
         <p>
           What Claude is asked about a workout. The app fills in{' '}
-          <span className="normal-case">{PLACEHOLDERS.join(' and ')}</span>, and adds how to answer.
-          Saved on this device.
+          <span>{PLACEHOLDERS.join(' and ')}</span>, and adds how to answer. Saved on this device.
         </p>
         <TextField
           label="Prompt"

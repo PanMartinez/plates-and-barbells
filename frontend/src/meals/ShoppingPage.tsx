@@ -97,7 +97,7 @@ export default function ShoppingPage() {
             <section key={section}>
               <SectionHeader
                 label={section}
-                count={`${rows.filter((i) => i.checked).length}/${rows.length}`}
+                count={`${rows.filter((i) => i.checked).length} of ${rows.length}`}
               />
               {rows.map((item) =>
                 open?.id === item.id ? (
@@ -114,13 +114,13 @@ export default function ShoppingPage() {
                     }
                   >
                     {item.name}
-                    {item.note && <span className="block">{item.note}</span>}
+                    {item.note && <span className="block text-label text-soft">{item.note}</span>}
                     {menuNeeds(item)
                       .filter((need) => need.short || !item.pantry)
                       .map((need) => (
                         <span
                           key={need.unit}
-                          className={`block ${need.short ? 'text-signal' : ''}`}
+                          className={`block text-label ${need.short ? 'text-signal' : 'text-soft'}`}
                         >
                           Menu uses {amountText(need.amount, need.unit)}
                         </span>
@@ -152,7 +152,7 @@ export default function ShoppingPage() {
                 })
               }
             >
-              + Add item
+              Add an item
             </PrimaryButton>
           )}
           <Button disabled={busy} onClick={() => void rebuild()}>
@@ -201,20 +201,16 @@ function ItemEditor({
   const duplicate = ready.name && findDuplicate(items, ready)
   const units = [...new Set(items.flatMap((i) => i.unit ?? []))]
   return (
-    <div className="flex flex-col gap-3 border-2 border-signal p-3">
+    <div className="flex flex-col gap-3 frame-signal p-3">
       <TextField label="Item" value={draft.name} onChange={(name) => set({ name })} />
-      <div>
-        <p>Amount</p>
-        <div className="flex">
-          <Stepper
-            label="amount"
-            decimal
-            value={draft.amount}
-            onChange={(amount) => set({ amount })}
-            onStep={(d) => set({ amount: Math.max(0, (draft.amount ?? 0) + d * step) || null })}
-          />
-        </div>
-      </div>
+      <Stepper
+        label="amount"
+        caption
+        decimal
+        value={draft.amount}
+        onChange={(amount) => set({ amount })}
+        onStep={(d) => set({ amount: Math.max(0, (draft.amount ?? 0) + d * step) || null })}
+      />
       {menuNeeds(draft).map((need) => (
         <Button key={need.unit} onClick={() => set({ amount: need.amount, unit: need.unit })}>
           Use what the menu needs: {amountText(need.amount, need.unit)}
@@ -239,7 +235,6 @@ function ItemEditor({
       </Toggle>
       {duplicate && <Alert>{duplicate.name} is already on the list.</Alert>}
       <PrimaryButton
-        stripe={false}
         disabled={!ready.name || Boolean(duplicate)}
         onClick={() =>
           onSave(

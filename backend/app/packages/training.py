@@ -10,6 +10,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from app.models.enums import LadderAdvance, Progression, Tracking, Units, Weekday
+from app.models.training import DEFAULT_REST_SECONDS
 from app.packages.common import Key, Name, Number, PackageModel, Text
 
 TRAINING_FORMAT = "training-plan"
@@ -164,6 +165,12 @@ class ItemDef(PackageModel):
         examples=[[8, 12], [10, 10]],
     )
     seconds: int | None = Field(default=None, ge=1, le=3600, description="For timed holds.")
+    rest_seconds: int = Field(
+        default=DEFAULT_REST_SECONDS,
+        ge=0,
+        le=900,
+        description="Rest after each set, in seconds. 0 means no rest timer.",
+    )
     rir: Rir | None = Field(default=None, description="Overrides rules.target_rir for this item.")
     per_side: bool = Field(default=False, description="Prescription is for each side.")
     alternatives: list[Key] = Field(

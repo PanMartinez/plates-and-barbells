@@ -21,7 +21,7 @@ export default function MealPlansPage() {
             <ListRow
               key={p.id}
               status={p.is_active ? 'current' : 'pending'}
-              value={p.is_active ? 'active' : ''}
+              value={p.is_active ? 'Active' : ''}
               onClick={() => navigate(`/meals/plans/${p.id}`)}
             >
               {p.name}
@@ -29,7 +29,7 @@ export default function MealPlansPage() {
           ))}
         </section>
       )}
-      <Button onClick={() => navigate('/meals/plans/new')}>+ New meal plan</Button>
+      <Button onClick={() => navigate('/meals/plans/new')}>New meal plan</Button>
       <Button onClick={() => navigate('/plans/import?meals')}>Import a plan file</Button>
       <Button onClick={() => navigate('/meals/recipes')}>Recipes</Button>
     </MealsScreen>

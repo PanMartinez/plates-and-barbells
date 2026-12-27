@@ -447,6 +447,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Pains
+         * @description Every entry: open ones first, then the newest.
+         */
+        get: operations["list_pains"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pains/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Pain */
+        put: operations["put_pain"];
+        post?: never;
+        /** Delete Pain */
+        delete: operations["delete_pain"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/programs": {
         parameters: {
             query?: never;
@@ -1302,6 +1340,12 @@ export interface components {
                 number
             ] | null;
             /**
+             * Rest Seconds
+             * @description Rest after each set, in seconds. 0 means no rest timer.
+             * @default 120
+             */
+            rest_seconds: number;
+            /**
              * Rir
              * @description Overrides rules.target_rir for this item.
              */
@@ -1341,6 +1385,11 @@ export interface components {
             rep_max: number | null;
             /** Rep Min */
             rep_min: number | null;
+            /**
+             * Rest Seconds
+             * @description Rest after each set. 0 means no rest timer.
+             */
+            rest_seconds: number;
             /** Seconds */
             seconds: number | null;
             /**
@@ -1672,7 +1721,7 @@ export interface components {
         };
         /**
          * PainCheck
-         * @description The one question asked on a later day about the last session.
+         * @description The question asked on a later day about the last session, if the plan's pain rule uses it.
          */
         PainCheck: {
             /**
@@ -1681,12 +1730,68 @@ export interface components {
              */
             date: string;
             /**
+             * Ladder
+             * @description Name of the ladder the pain rule holds.
+             */
+            ladder: string;
+            /**
              * Session Id
              * Format: uuid
              */
             session_id: string;
             /** Template Name */
             template_name: string;
+        };
+        /** PainEntryOut */
+        PainEntryOut: {
+            /** Body Area */
+            body_area: string;
+            /** Healed On */
+            healed_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PainKind"];
+            /** Note */
+            note: string | null;
+            /** Severity */
+            severity: number;
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
+        };
+        /**
+         * PainEntryPut
+         * @description Create or update an entry. Safe to send again: the id makes it idempotent.
+         */
+        PainEntryPut: {
+            /**
+             * Body Area
+             * @description Where it is, in the user's words, such as 'Left knee'.
+             */
+            body_area: string;
+            /**
+             * Healed On
+             * @description Null while it is still there.
+             */
+            healed_on?: string | null;
+            kind: components["schemas"]["PainKind"];
+            /** Note */
+            note?: string | null;
+            /**
+             * Severity
+             * @description 0 is none, 10 is the worst.
+             */
+            severity: number;
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
         };
         /**
          * PainHold
@@ -1715,6 +1820,11 @@ export interface components {
              */
             next_morning_above?: number | null;
         };
+        /**
+         * PainKind
+         * @enum {string}
+         */
+        PainKind: "pain" | "contusion" | "strain" | "other";
         /** PainNextDayPut */
         PainNextDayPut: {
             /**
@@ -1932,9 +2042,9 @@ export interface components {
             note?: string | null;
             /**
              * Pain
-             * @description Shoulder or joint pain during the session.
+             * @description Pain during the session. Optional.
              */
-            pain: number;
+            pain?: number | null;
             /** Sleep */
             sleep: number;
             /**
@@ -3570,6 +3680,90 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ValidationReport"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pains: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainEntryOut"][];
+                };
+            };
+        };
+    };
+    put_pain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PainEntryPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PainEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_pain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

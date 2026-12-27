@@ -66,7 +66,7 @@ export function SelectField(props: {
       <select
         value={props.value}
         onChange={(e) => props.onChange(e.target.value)}
-        className="h-12 w-full border-2 border-fg bg-bg px-2 uppercase focus:border-signal"
+        className="h-12 w-full frame bg-bg px-2 focus:border-signal"
       >
         {groups.map((group) => {
           const options = props.options.filter((o) => o.group === group)
@@ -97,7 +97,7 @@ export function NumberField(props: {
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="min-w-0 flex-1">{props.label}</span>
-      <div className="flex w-44 shrink-0">
+      <div className="w-44 shrink-0">
         <Stepper
           label={props.label}
           decimal={props.decimal}

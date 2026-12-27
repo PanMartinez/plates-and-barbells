@@ -66,11 +66,21 @@ a reason. Accept them all or change any of them; they show up in the gym either 
 
 - The engine is `backend/app/domain/progression.py`: pure functions, no database. All settings
   come from the program's `rules`.
-- Targets are always worked out from the whole log. A corrected past session, a late pain answer,
+- Targets are always worked out from the whole log. A corrected past session, a late report,
   a new week or a re-imported plan updates them the next time the plan is read
   (`backend/app/services/targets.py`).
 - A target you set yourself stands until you next do that exercise.
 - Ladder stages never change by themselves. The app offers a move; you confirm it.
+
+### How rest and pain work
+
+- **Rest** belongs to each exercise of a workout (`rest_seconds` in the plan package). Set it under
+  **Plans** when you build the workout. An item that does not say gets 2 minutes; 0 means no timer.
+- **Pains and injuries** is a log of its own, opened from Today or History: what it is, where, how bad,
+  since when and until when. It works offline, and Claude can read it. It never changes a target.
+- A plan can switch on a **pain rule** (`rules.pain_hold`), which holds one ladder's load after a pain
+  score in the workout report. No plan has one by default, and the next-day question is asked only
+  when the rule uses it.
 
 ### How plans are edited
 

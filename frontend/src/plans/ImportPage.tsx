@@ -23,7 +23,7 @@ export default function ImportPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to={fromMeals ? '/meals/plans' : '/plans'}>Plans</BackLink>
       <PageTitle>Import</PageTitle>
       {pkg ? (
@@ -38,7 +38,7 @@ export default function ImportPage() {
       ) : (
         <>
           <p>You see what would change before anything is saved.</p>
-          <label className="flex min-h-12 items-center justify-center border-2 border-fg px-3 focus-within:border-signal">
+          <label className="flex min-h-12 items-center justify-center frame px-3 focus-within:border-signal">
             Choose a file
             <input
               type="file"

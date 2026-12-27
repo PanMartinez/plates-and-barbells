@@ -7,6 +7,7 @@ import pytest
 
 from app.packages.common import slugify
 from app.packages.validation import validate_package
+from tests.conftest import FIXTURES, load_json
 
 
 def issues(raw: Any, **kwargs: Any) -> list[dict[str, Any]]:
@@ -27,7 +28,8 @@ def test_real_plans_are_valid_without_warnings(name: str, request: pytest.Fixtur
     assert outcome.issues == []
 
 
-def test_v1_training_migrates_to_the_v2_file(training_v1: Any, training_v2: Any) -> None:
+def test_v1_training_migrates_to_the_v2_file(training_v1: Any) -> None:
+    training_v2 = load_json(FIXTURES / "v2" / "training-plan.json")  # the same plan, as it was
     outcome = validate_package(training_v1)
     assert outcome.version_in == 1
     migrated = outcome.package.model_dump()
@@ -196,7 +198,11 @@ def test_alternative_equal_to_exercise(training_v2: Any) -> None:
 
 def test_unknown_ladder_and_pain_hold_ladder(training_v2: Any) -> None:
     training_v2["workouts"][0]["items"][0]["ladder"] = "press"
-    training_v2["rules"]["pain_hold"]["applies_to_ladder"] = "press"
+    training_v2["rules"]["pain_hold"] = {
+        "applies_to_ladder": "press",
+        "during_session_above": 3,
+        "hold_weeks": 2,
+    }
     assert sorted(paths(training_v2)) == [
         "rules.pain_hold.applies_to_ladder",
         "workouts[0].items[0].ladder",

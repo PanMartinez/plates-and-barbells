@@ -458,6 +458,7 @@ def _apply_item(
     item.sets = d.sets
     item.rep_min, item.rep_max = d.reps if d.reps else (None, None)
     item.seconds = d.seconds
+    item.rest_seconds = d.rest_seconds
     item.target_rir = d.rir
     item.per_side = d.per_side
     item.note = d.note

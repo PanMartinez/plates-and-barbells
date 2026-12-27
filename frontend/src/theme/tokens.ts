@@ -4,8 +4,11 @@ export const tokens = {
     bg: '#0d1013',
     fg: '#e9e4d6',
     signal: '#ffb000',
-    scanline: 'rgba(0, 0, 0, 0.22)',
+    /** Drawn on the background, so text is never cut by a line. */
+    scanline: 'color-mix(in srgb, var(--fg) 5%, transparent)',
   },
+  /** Shades of the text colour on the background, in percent. They follow the user's choice. */
+  shade: { soft: 78, line: 38, raised: 16, done: 8 },
   /** What the user can pick under Settings, Appearance. */
   presets: {
     signal: {
@@ -17,10 +20,13 @@ export const tokens = {
     },
     fg: { Bone: '#e9e4d6', Green: '#4dff88', Amber: '#ffb347', Ice: '#dfe9ff' },
   },
-  font: "'VT323', monospace",
-  size: { title: 48, hero: 40, secondary: 26, body: 20 },
-  lineHeight: 1.1,
-  letterSpacing: 0.5,
-  border: 2,
-  glow: 8,
+  font: {
+    /** Page titles and numbers only. */
+    display: "'VT323', monospace",
+    text: "'IBM Plex Mono', ui-monospace, monospace",
+  },
+  size: { title: 44, hero: 40, number: 28, heading: 20, long: 17, body: 16, label: 14 },
+  lineHeight: 1.45,
+  border: 1.5,
+  glow: 10,
 } as const

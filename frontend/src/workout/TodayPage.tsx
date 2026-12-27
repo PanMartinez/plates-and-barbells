@@ -11,20 +11,20 @@ import {
   Alert,
   BottomNav,
   Button,
-  HeaderTag,
+  ConfirmButton,
   HeroStat,
   ListRow,
-  PageTitle,
   Panel,
   PrimaryButton,
   ProgressBar,
   SectionHeader,
 } from '../ui/kit'
-import SyncBadge from '../ui/SyncBadge'
+import ScreenHeader from '../ui/ScreenHeader'
+import { usePains } from '../pains/store'
 import PainCheckPanel from './PainCheckPanel'
 import { fetchPlan } from './plans'
 import { painNextDayWrite } from './report'
-import { endSession, sessionPath, startSession } from './state'
+import { doneCount, endSession, sessionPath, startSession } from './state'
 import { begin, finish, useActiveSession } from './store'
 
 type Template = TodayOut['templates'][number]
@@ -62,8 +62,8 @@ export default function TodayPage() {
   const active = useActiveSession()
   const today = useQuery({ queryKey: ['today'], queryFn: fetchToday })
   const [error, setError] = useState<string | null>(null)
+  const { open: openPains } = usePains()
   const [starting, setStarting] = useState(false)
-  const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   // Save every workout's plan and the exercise library on the device, for the gym.
   const templateIds = today.data?.offline ? [] : (today.data?.templates.map((t) => t.id) ?? [])
@@ -124,6 +124,7 @@ export default function TodayPage() {
   }
 
   const data = today.data
+  const progress = active ? doneCount(active) : null
   const suggested = data?.suggested ?? null
   const others = (data?.templates ?? []).filter((t) => t.id !== suggested?.id)
   const strayServerSession =
@@ -131,32 +132,76 @@ export default function TodayPage() {
       ? data.in_progress_session_id
       : null
 
+  const program = data?.program
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
-      <header className="flex items-center justify-between gap-3">
-        <HeaderTag />
-        <SyncBadge settings />
-      </header>
-      <div>
-        <PageTitle>Today</PageTitle>
-        <p>
-          {data?.date &&
-            new Date(data.date + 'T12:00:00').toLocaleDateString(undefined, {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}
-        </p>
-      </div>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
+      <ScreenHeader title="Today" />
+      <p>
+        {data?.date &&
+          new Date(data.date + 'T12:00:00').toLocaleDateString(undefined, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })}
+        {program?.started && `, week ${program.week} of ${program.weeks}`}
+      </p>
 
       {today.isPending && <p>Loading…</p>}
       {today.isError && <Alert>Could not load today. Check the connection.</Alert>}
       {data?.offline && <p className="text-signal">Offline: showing the saved plan.</p>}
-      {data && !data.program && (
+      {data && !program && (
         <>
           <p>No active training plan. Create or import one to get started.</p>
           <Button onClick={() => navigate('/plans')}>Plans</Button>
         </>
+      )}
+
+      {active ? (
+        <Panel strong title={active.plan.template.name}>
+          <p className="text-label text-soft">
+            In progress: {progress!.done} of {progress!.planned} sets done
+          </p>
+          <PrimaryButton onClick={() => navigate('/workout')}>Continue workout</PrimaryButton>
+          <ConfirmButton
+            question="Discard this workout? Its sets will not count."
+            confirm="Discard"
+            onConfirm={() => void discard()}
+          >
+            Discard
+          </ConfirmButton>
+        </Panel>
+      ) : suggested ? (
+        <Panel strong title={suggested.name}>
+          <p className="text-label text-soft">
+            {data?.scheduled?.id === suggested.id
+              ? 'Planned for today'
+              : 'Missed earlier this week'}
+          </p>
+          <PrimaryButton disabled={starting} onClick={() => start(suggested)}>
+            {starting ? 'Starting…' : 'Start workout'}
+          </PrimaryButton>
+        </Panel>
+      ) : (
+        program && (
+          <Panel strong title="Rest day">
+            {data.done_today.length > 0 && (
+              <p>Done today: {data.done_today.map((t) => t.name).join(', ')}</p>
+            )}
+            {data.next_up && (
+              <p>
+                Next: {data.next_up.name}
+                {data.next_up.weekday && ` on ${WEEKDAYS[data.next_up.weekday]}`}
+              </p>
+            )}
+          </Panel>
+        )
+      )}
+      {error && <Alert>{error}</Alert>}
+      {strayServerSession && (
+        <Panel long>
+          <p>A workout started on another device is still open.</p>
+          <Button onClick={() => closeServerSession(strayServerSession)}>Close it</Button>
+        </Panel>
       )}
 
       {data?.pain_check && (
@@ -166,16 +211,28 @@ export default function TodayPage() {
         />
       )}
 
-      {data?.program && (
-        <Panel label={data.program.is_deload ? 'Program week · Deload' : 'Program week'}>
-          {data.program.started ? (
+      {!active &&
+        data?.reviews?.map(({ template, proposed }) => (
+          <button
+            key={template.id}
+            type="button"
+            onClick={() => navigate(`/targets/${template.id}`)}
+            className="frame flex min-h-16 w-full items-center justify-between gap-3 bg-bg p-3.5 text-left"
+          >
+            <span className="min-w-0">
+              <span className="block font-semibold">New targets</span>
+              <span className="block text-label text-soft">{template.name}</span>
+            </span>
+            <span className="shrink-0">{proposed} to review</span>
+          </button>
+        ))}
+
+      {program && (
+        <Panel label={program.is_deload ? 'Program, deload week' : 'Program'}>
+          {program.started ? (
             <>
-              <HeroStat value={data.program.week} unit={`of ${data.program.weeks}`} />
-              <ProgressBar
-                label="Weeks completed"
-                value={data.program.week - 1}
-                max={data.program.weeks}
-              />
+              <HeroStat value={program.week} unit={`of ${program.weeks} weeks`} />
+              <ProgressBar label="Weeks completed" value={program.week - 1} max={program.weeks} />
             </>
           ) : (
             <p>Before the plan starts: practice week</p>
@@ -183,109 +240,43 @@ export default function TodayPage() {
         </Panel>
       )}
 
-      <div className="flex flex-1 flex-col justify-end gap-3">
-        {active ? (
-          <>
-            <Panel label="In progress">
-              <h2 className="text-secondary text-signal">{active.plan.template.name}</h2>
-            </Panel>
-            <PrimaryButton onClick={() => navigate('/workout')}>Resume</PrimaryButton>
-            {confirmDiscard ? (
-              <div className="flex gap-2">
-                <Button onClick={() => setConfirmDiscard(false)}>Keep it</Button>
-                <Button
-                  onClick={() => {
-                    setConfirmDiscard(false)
-                    void discard()
-                  }}
+      <ListRow
+        value={openPains.length > 0 ? `${openPains.length} open` : 'Log one'}
+        onClick={() => navigate('/pains')}
+      >
+        Pains and injuries
+      </ListRow>
+
+      {!active && others.length > 0 && (
+        <details>
+          <summary className="flex min-h-12 cursor-pointer items-center">
+            <SectionHeader label="Start another workout" count={others.length} />
+          </summary>
+          <ul>
+            {others.map((t) => (
+              <li key={t.id}>
+                <ListRow
+                  status={data?.done_today.some((d) => d.id === t.id) ? 'done' : 'pending'}
+                  onClick={() => start(t)}
+                  value={
+                    <>
+                      {data?.catch_up.some((c) => c.id === t.id)
+                        ? 'Missed'
+                        : t.weekday
+                          ? WEEKDAYS[t.weekday]
+                          : ''}
+                      {t.optional && ', optional'}
+                    </>
+                  }
                 >
-                  Discard
-                </Button>
-              </div>
-            ) : (
-              <Button onClick={() => setConfirmDiscard(true)}>Discard this session</Button>
-            )}
-          </>
-        ) : suggested ? (
-          <>
-            <Panel label={data?.scheduled?.id === suggested.id ? 'Workout' : 'Catch up'}>
-              <h2 className="text-secondary text-signal">{suggested.name}</h2>
-            </Panel>
-            <PrimaryButton disabled={starting} onClick={() => start(suggested)}>
-              {starting ? 'Starting…' : 'Start'}
-            </PrimaryButton>
-          </>
-        ) : (
-          data?.program && (
-            <Panel label="Workout">
-              <h2 className="text-secondary">Rest day</h2>
-              {data.done_today.length > 0 && (
-                <p>Done today: {data.done_today.map((t) => t.name).join(', ')}</p>
-              )}
-              {data.next_up && (
-                <p>
-                  Next: {data.next_up.name}
-                  {data.next_up.weekday && ` on ${WEEKDAYS[data.next_up.weekday]}`}
-                </p>
-              )}
-            </Panel>
-          )
-        )}
-
-        {error && <Alert>{error}</Alert>}
-        {strayServerSession && (
-          <div className="flex flex-col gap-2">
-            <p>A session started on another device is still open.</p>
-            <Button onClick={() => closeServerSession(strayServerSession)}>Close it</Button>
-          </div>
-        )}
-
-        {!active && (data?.reviews?.length ?? 0) > 0 && (
-          <div>
-            <SectionHeader label="New targets" />
-            {data!.reviews!.map(({ template, proposed }) => (
-              <ListRow
-                key={template.id}
-                status="pending"
-                value={`${proposed} to accept`}
-                onClick={() => navigate(`/targets/${template.id}`)}
-              >
-                {template.name}
-              </ListRow>
+                  {t.name}
+                </ListRow>
+              </li>
             ))}
-          </div>
-        )}
-
-        {!active && others.length > 0 && (
-          <details>
-            <summary className="flex min-h-11 cursor-pointer items-center">
-              <SectionHeader label="Start another workout" count={others.length} />
-            </summary>
-            <ul>
-              {others.map((t) => (
-                <li key={t.id}>
-                  <ListRow
-                    status={data?.done_today.some((d) => d.id === t.id) ? 'done' : 'pending'}
-                    onClick={() => start(t)}
-                    value={
-                      <>
-                        {data?.catch_up.some((c) => c.id === t.id)
-                          ? 'missed'
-                          : t.weekday
-                            ? WEEKDAYS[t.weekday]
-                            : ''}
-                        {t.optional && ' · optional'}
-                      </>
-                    }
-                  >
-                    {t.name}
-                  </ListRow>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </div>
+          </ul>
+        </details>
+      )}
+      <div className="flex-1" />
       <BottomNav />
     </main>
   )

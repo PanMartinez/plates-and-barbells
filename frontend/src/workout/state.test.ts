@@ -4,7 +4,9 @@ import {
   addSet,
   adjustRest,
   confirmSet,
+  currentItemId,
   describeSet,
+  describeSets,
   doneCount,
   endSession,
   exerciseFor,
@@ -75,6 +77,7 @@ function item(over: Partial<ItemPlan> = {}): ItemPlan {
     rep_min: 8,
     rep_max: 12,
     seconds: null,
+    rest_seconds: 120,
     target_rir: 2,
     per_side: false,
     note: null,
@@ -214,6 +217,41 @@ describe('steppers and formatting', () => {
   })
 })
 
+it('describes several sets in one line', () => {
+  const set = (weight: number | null, reps: number) => ({ weight, reps })
+  expect(describeSets([set(80, 8), set(80, 7)], exercise(), 'kg')).toBe('80 kg: 8, 7')
+  expect(describeSets([set(80, 8), set(75, 8)], exercise(), 'kg')).toBe('80 × 8, 75 × 8')
+  const push = exercise({ tracking: 'bodyweight_reps', loadable: true })
+  expect(describeSets([set(0, 11), set(0, 10)], push, 'kg')).toBe('11, 10')
+  expect(describeSets([set(5, 11)], push, 'kg')).toBe('+5 kg: 11')
+  const plank = exercise({ tracking: 'time' })
+  expect(describeSets([{ seconds: 30 }, { seconds: 35 }], plank, 'kg')).toBe('30 s, 35 s')
+})
+
+describe('the exercise shown open', () => {
+  const items = ['a', 'b'].map((id) => item({ item_id: id, sets: 1, planned_sets: 1 }))
+  const log = (session: ActiveSession, index: number) =>
+    confirmSet(session, items[index]!, 1, { weight: 40, reps: 8, seconds: null }, `s-${index}`, NOW)
+      .session
+
+  it('stays until the question is answered, then moves to the next unfinished one', () => {
+    let session = startSession(plan(items), 'x', NOW).session
+    expect(currentItemId(session)).toBe('a')
+    session = log(session, 0)
+    expect(currentItemId(session)).toBe('a')
+    session = setRir(session, 's-0', 2).session
+    expect(currentItemId(session)).toBe('b')
+    session = setRir(log(session, 1), 's-1', null).session
+    expect(currentItemId(session)).toBeNull()
+  })
+
+  it('keeps to an exercise started out of order', () => {
+    let session = startSession(plan(items), 'x', NOW).session
+    session = addSet(setRir(log(session, 1), 's-1', 2).session, 'b')
+    expect(currentItemId(session)).toBe('b')
+  })
+})
+
 describe('session changes', () => {
   it('starting queues the session write', () => {
     const { session: s, writes } = startSession(plan([item()]), 'sess-1', NOW)
@@ -236,7 +274,6 @@ describe('session changes', () => {
       { weight: 40, reps: 10, seconds: null },
       'set-1',
       NOW,
-      120,
     )
     expect(s.sets).toHaveLength(1)
     expect(s.askRirFor).toBe('set-1')
@@ -266,7 +303,6 @@ describe('session changes', () => {
       { weight: 40, reps: 10, seconds: null },
       'set-1',
       NOW,
-      120,
     ).session
     const answered = setRir(logged, 'set-1', 4)
     expect(answered.session.sets[0]!.rir).toBe(4)
@@ -285,7 +321,6 @@ describe('session changes', () => {
       { weight: 40, reps: 10, seconds: null },
       'set-1',
       NOW,
-      120,
     ).session
     const later = new Date(NOW.getTime() + 60_000)
     const edited = confirmSet(
@@ -295,7 +330,6 @@ describe('session changes', () => {
       { weight: 40, reps: 11, seconds: null },
       'unused',
       later,
-      120,
     )
     expect(edited.session.sets).toEqual([{ ...first.sets[0], reps: 11 }])
     expect(edited.session.rest).toBeNull()
@@ -309,7 +343,6 @@ describe('session changes', () => {
       { weight: 40, reps: 10, seconds: null },
       'set-1',
       NOW,
-      120,
     ).session
     const { session: s, writes } = removeSet(logged, 'set-1')
     expect(s.sets).toEqual([])
@@ -333,7 +366,7 @@ describe('session changes', () => {
     expect(exerciseFor(s, it1).id).toBe('ex-cable')
     expect(targetFor(s, it1)).toBeNull()
     expect(lastFor(s, it1)!.sets[0]!.weight).toBe(30)
-    const logged = confirmSet(s, it1, 1, { weight: 30, reps: 12, seconds: null }, 'x', NOW, 90)
+    const logged = confirmSet(s, it1, 1, { weight: 30, reps: 12, seconds: null }, 'x', NOW)
     expect(logged.writes[0]!.body).toMatchObject({
       exercise_id: 'ex-cable',
       template_item_id: 'item-row',
@@ -350,15 +383,27 @@ describe('session changes', () => {
     expect(s.warmupDone).toEqual([])
   })
 
+  it('rests for as long as the plan says for the exercise', () => {
+    const rest = (over: Partial<ItemPlan>) => {
+      const it1 = item(over)
+      const draft = { weight: 40, reps: 10, seconds: null }
+      return confirmSet(session([it1]), it1, 1, draft, 'set-1', NOW).session.rest
+    }
+    expect(restRemaining(rest({ rest_seconds: 180 }), NOW)).toBe(180)
+    expect(rest({ rest_seconds: 0 })).toBeNull()
+    // A plan saved on the phone by an older version of the app.
+    const old = { rest_seconds: undefined } as unknown as Partial<ItemPlan>
+    expect(restRemaining(rest(old), NOW)).toBe(120)
+  })
+
   it('rest can be lengthened or shortened, never into the past', () => {
     const s = confirmSet(
       session([item()]),
-      item(),
+      item({ rest_seconds: 60 }),
       1,
       { weight: 40, reps: 10, seconds: null },
       'set-1',
       NOW,
-      60,
     ).session
     expect(restRemaining(adjustRest(s, 15, NOW).rest, NOW)).toBe(75)
     expect(restRemaining(adjustRest(s, -90, NOW).rest, NOW)).toBe(0)
@@ -394,7 +439,7 @@ it('starts with the exercise of an accepted swap, and ignores an open suggestion
     seconds: null,
     status: 'accepted' as const,
     source: 'ai' as const,
-    reason: 'Easier on the shoulder.',
+    reason: 'A change of grip.',
   }
   const swapped = { ...base, target, swap: { exercise: press, last_time: null } }
   const session = startSession(plan([swapped]), 'sess-1', NOW).session

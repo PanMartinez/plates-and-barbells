@@ -52,7 +52,7 @@ export default function PlanEditor() {
 
   if (!loaded.data || !library.data) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
         <BackLink to="/plans">Plans</BackLink>
         {loaded.isError || library.isError ? (
           <Alert>Could not load the plan. Check the connection.</Alert>

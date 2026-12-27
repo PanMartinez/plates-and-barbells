@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
-import { isReadable, loadAppearance } from './appearance'
+import { isReadable, loadAppearance, refreshAppearance } from './appearance'
 import AppearanceSettings from './AppearanceSettings'
 import { APPEARANCE_KEY, DEFAULT_APPEARANCE } from './css'
 import { tokens } from './tokens'
@@ -26,8 +26,8 @@ describe('AppearanceSettings', () => {
 
   it('turns scanlines and glow off', async () => {
     render(<AppearanceSettings />)
-    await pick('Scanlines')
-    await pick('Glow')
+    await pick('Scanlines on')
+    await pick('Glow on')
     expect(cssVar('--scanline')).toBe('transparent')
     expect(cssVar('--glow')).toBe('none')
     expect(loadAppearance()).toMatchObject({ scanlines: false, glow: false })
@@ -61,6 +61,21 @@ it('ignores invalid saved values', () => {
   expect(loadAppearance()).toEqual({ ...DEFAULT_APPEARANCE, glow: false })
   localStorage.setItem(APPEARANCE_KEY, '{broken')
   expect(loadAppearance()).toEqual(DEFAULT_APPEARANCE)
+})
+
+it('replaces values saved by an older version, and keeps the choices', () => {
+  const vars = { '--scanline': 'rgba(0, 0, 0, 0.22)', '--signal': '#4dff88' }
+  localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ signal: '#4dff88', vars }))
+  refreshAppearance()
+  expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!).vars['--scanline']).toBe(
+    tokens.color.scanline,
+  )
+  expect(loadAppearance().signal).toBe('#4dff88')
+})
+
+it('saves nothing when nothing was chosen', () => {
+  refreshAppearance()
+  expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull()
 })
 
 it('offers only readable presets', () => {

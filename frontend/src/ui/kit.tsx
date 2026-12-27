@@ -4,24 +4,39 @@ import { Link, NavLink } from 'react-router'
 /** Terminal building blocks. The design is described in docs/design.md. */
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return (
-    <h1 className="text-title">
-      {children}
-      <span aria-hidden className="cursor text-signal">
-        _
-      </span>
-    </h1>
-  )
+  return <h1 className="font-display text-title">{children}</h1>
 }
 
-export function HeaderTag() {
-  return <span className="bg-fg px-2 py-1 text-bg">Plates and Barbells</span>
-}
-
-export function Panel({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * A box with either a small label or a heading. `long` is for sentences: larger type, looser lines
+ * and more room. `strong` marks the one box that matters now.
+ */
+export function Panel({
+  label,
+  title,
+  action,
+  long,
+  strong,
+  children,
+}: {
+  label?: string
+  title?: string
+  action?: ReactNode
+  long?: boolean
+  strong?: boolean
+  children: ReactNode
+}) {
   return (
-    <section className="flex flex-col gap-2 border-2 border-fg p-3">
-      <p>{label}</p>
+    <section
+      className={`flex flex-col ${strong ? 'frame-strong' : 'frame'} ${long ? 'gap-3 px-4 pt-4 pb-5 text-long' : 'gap-2.5 p-3.5'}`}
+    >
+      {label && <p className="text-label text-soft">{label}</p>}
+      {(title || action) && (
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="min-w-0 text-heading font-semibold break-words">{title}</h2>
+          {action}
+        </div>
+      )}
       {children}
     </section>
   )
@@ -30,8 +45,8 @@ export function Panel({ label, children }: { label: string; children: ReactNode 
 export function HeroStat({ value, unit }: { value: ReactNode; unit?: string }) {
   return (
     <p className="flex items-baseline gap-2">
-      <span className="glow text-hero text-signal">{value}</span>
-      {unit && <span className="text-secondary">{unit}</span>}
+      <span className="glow font-display text-hero text-signal">{value}</span>
+      {unit && <span>{unit}</span>}
     </p>
   )
 }
@@ -45,105 +60,83 @@ export function ProgressBar({ label, value, max }: { label: string; value: numbe
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={max}
-      className="border-2 border-fg p-0.5"
+      className="h-2.5 w-full bg-raised"
     >
-      <div className="segments" style={{ width: `${percent}%` }} />
+      <div className="h-full bg-signal" style={{ width: `${percent}%` }} />
     </div>
   )
 }
 
 export function SectionHeader({ label, count }: { label: string; count?: ReactNode }) {
   return (
-    <span className="flex w-full items-end justify-between border-b-2 border-dashed border-fg pb-1">
-      <span>{label}</span>
-      <span>{count}</span>
+    <span className="flex w-full items-baseline justify-between gap-3">
+      <span className="text-heading font-semibold">{label}</span>
+      <span className="shrink-0 text-label text-soft">{count}</span>
     </span>
   )
 }
 
 const MARKS = { done: '[X]', current: '[>]', pending: '[ ]' } as const
 
-/** One list line. With onClick it becomes a button with a full-size touch target. */
+/**
+ * One list line. With onClick it becomes a button with a full-size touch target. Leave `status` out
+ * for lines that only open something. `bright` keeps finished lines as clear as the rest: for
+ * records, where done does not mean out of the way.
+ */
 export function ListRow({
   status,
+  bright,
   value,
   onClick,
   disabled,
   children,
 }: {
-  status: keyof typeof MARKS
+  status?: keyof typeof MARKS
+  bright?: boolean
   value?: ReactNode
   onClick?: () => void
   disabled?: boolean
   children: ReactNode
 }) {
-  const className = `flex w-full items-center gap-2 text-left ${status === 'current' ? 'text-signal' : ''}`
+  const tone =
+    status === 'current' ? 'text-signal' : status === 'done' && !bright ? 'text-soft' : ''
+  const className = `flex w-full items-center gap-3 border-b border-raised text-left ${tone}`
   const content = (
     <>
-      <span aria-hidden className="shrink-0 whitespace-pre">
-        {MARKS[status]}
-      </span>
+      {status && (
+        <span aria-hidden className="shrink-0 whitespace-pre">
+          {MARKS[status]}
+        </span>
+      )}
       <span className="min-w-0 flex-1 break-words">{children}</span>
-      {status !== 'pending' && <span className="sr-only">{status}</span>}
-      <span className="max-w-1/2 shrink-0 text-right">{value}</span>
+      {status && status !== 'pending' && <span className="sr-only">{status}</span>}
+      <span className="max-w-1/2 shrink-0 text-right text-label text-soft">{value}</span>
     </>
   )
-  if (!onClick) return <div className={`${className} min-h-[26px]`}>{content}</div>
+  if (!onClick) return <div className={`${className} min-h-9 py-1`}>{content}</div>
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`${className} min-h-11 py-1.5 disabled:opacity-50`}
+      className={`${className} min-h-12 py-2 disabled:opacity-50`}
     >
       {content}
     </button>
   )
 }
 
-/**
- * A filled action button. The hazard stripe marks the screen's main action; turn it off for
- * repeated or side-by-side buttons. Brackets are hidden from screen readers.
- */
-export function PrimaryButton({
-  stripe = true,
-  children,
-  ...props
-}: ComponentProps<'button'> & { stripe?: boolean }) {
-  return (
-    <div className="flex w-full flex-col gap-2">
-      {stripe && <div aria-hidden className="hazard" />}
-      <button
-        type="button"
-        {...props}
-        className="min-h-12 w-full bg-signal text-secondary text-on-signal disabled:opacity-50"
-      >
-        <span aria-hidden>{'[ '}</span>
-        {children}
-        <span aria-hidden>{' ]'}</span>
-      </button>
-    </div>
-  )
+const primary =
+  'flex min-h-14 w-full items-center justify-center bg-signal px-3 py-2 text-center text-heading font-semibold text-on-signal disabled:opacity-50'
+
+/** The screen's main action. One is in view at a time, apart from an open editor's own. */
+export function PrimaryButton(props: ComponentProps<'button'>) {
+  return <button type="button" {...props} className={primary} />
 }
 
 /** A primary button that opens another site or app. */
-export function PrimaryLink({ children, ...props }: ComponentProps<'a'>) {
-  return (
-    <a
-      target="_blank"
-      rel="noreferrer"
-      {...props}
-      className="flex min-h-12 w-full items-center justify-center bg-signal px-2 text-center text-secondary text-on-signal"
-    >
-      <span aria-hidden className="whitespace-pre">
-        {'[ '}
-      </span>
-      {children}
-      <span aria-hidden className="whitespace-pre">
-        {' ]'}
-      </span>
-    </a>
-  )
+export function PrimaryLink(props: ComponentProps<'a'>) {
+  return <a target="_blank" rel="noreferrer" {...props} className={primary} />
 }
 
 /** Full width, or only as wide as its label with `fit`. */
@@ -152,7 +145,7 @@ export function Button({ fit, ...props }: ComponentProps<'button'> & { fit?: boo
     <button
       type="button"
       {...props}
-      className={`min-h-12 border-2 border-fg px-3 disabled:opacity-50 ${fit ? 'shrink-0' : 'w-full'}`}
+      className={`frame min-h-12 bg-bg px-3 py-1.5 disabled:opacity-50 ${fit ? 'shrink-0' : 'w-full'}`}
     />
   )
 }
@@ -168,7 +161,7 @@ export function Choice({
       type="button"
       aria-pressed={selected}
       {...props}
-      className={`min-h-12 w-full border-2 border-fg ${compact ? 'px-0' : 'px-3'} ${selected ? 'bg-fg text-bg' : ''}`}
+      className={`frame min-h-12 w-full ${compact ? 'px-0' : 'px-3'} py-1.5 ${selected ? 'bg-fg text-bg' : 'bg-bg'}`}
     />
   )
 }
@@ -177,24 +170,26 @@ export function Input(props: ComponentProps<'input'>) {
   return (
     <input
       {...props}
-      className="h-12 w-full border-2 border-fg bg-bg px-3 caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal"
+      className="frame h-12 w-full bg-bg px-3 caret-signal placeholder:text-soft focus:border-signal"
     />
   )
 }
 
-export function TextArea(props: ComponentProps<'textarea'>) {
+/** Grows with its text, from `rows` lines up to most of the screen. */
+export function TextArea({ rows = 2, ...props }: ComponentProps<'textarea'>) {
   return (
     <textarea
-      rows={2}
+      rows={rows}
       {...props}
-      className="w-full border-2 border-fg bg-bg p-3 caret-signal placeholder:text-fg/70 placeholder:uppercase focus:border-signal"
+      style={{ minHeight: `calc(${rows}lh + 1.75rem)` }}
+      className="frame field-sizing-content max-h-[70dvh] w-full bg-bg p-3 text-long caret-signal placeholder:text-soft focus:border-signal"
     />
   )
 }
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="bg-fg px-2 py-1 text-bg">
+    <p role="alert" className="bg-fg px-3 py-2.5 text-bg">
       <span aria-hidden>[!] </span>
       {children}
     </p>
@@ -242,7 +237,7 @@ export function ConfirmButton({
     )
   }
   return (
-    <div className="flex flex-col gap-2 border-2 border-signal p-3">
+    <div className="frame-signal flex flex-col gap-3 p-3.5">
       <p>{question}</p>
       <div className="flex gap-2">
         <Button onClick={() => setAsking(false)}>Cancel</Button>
@@ -259,17 +254,17 @@ export function ConfirmButton({
   )
 }
 
-/** Four at most, so Settings is opened from the sync badge in the corner. */
+/** Four at most, so Settings opens from the top of each screen. */
 export function BottomNav() {
   return (
-    <nav className="sticky bottom-0 flex gap-2 bg-bg pt-3 pb-safe">
+    <nav className="sticky bottom-0 z-10 -mx-4 grid grid-cols-4 border-t border-line bg-bg pb-nav">
       {DESTINATIONS.map(({ to, label }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
           className={({ isActive }) =>
-            `flex h-12 flex-1 items-center max-[360px]:flex-auto justify-center border-2 border-fg ${isActive ? 'bg-fg text-bg' : ''}`
+            `flex h-15 items-center justify-center ${isActive ? 'bg-fg text-bg' : ''}`
           }
         >
           {label}

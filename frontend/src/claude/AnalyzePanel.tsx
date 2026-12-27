@@ -43,7 +43,7 @@ export default function AnalyzePanel(subject: {
   }
 
   return (
-    <Panel label="Claude">
+    <Panel long title="Claude">
       <p>
         {connected
           ? 'Claude reads this workout and suggests your next targets here.'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ringAlarm } from '../lib/alarm'
-import { Button, HeroStat, ProgressBar } from '../ui/kit'
+import { Button, ProgressBar } from '../ui/kit'
 import { adjustRest, restRemaining, stopRest, type ActiveSession } from './state'
 import { update } from './store'
 
@@ -43,29 +43,38 @@ export default function RestTimer({ session }: { session: ActiveSession }) {
 
   return (
     <div
-      className="flex items-center gap-2 border-2 border-fg p-2"
+      className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-md flex-col gap-2 border-t border-line bg-bg px-4 pt-3 pb-safe"
       role="timer"
       aria-live={over ? 'assertive' : 'off'}
     >
-      <Button fit onClick={() => void update((s) => adjustRest(s, -15, new Date()))}>
-        −15
-      </Button>
-      <div className="flex min-w-0 flex-1 flex-col items-center">
-        {over ? (
-          <span className="w-full bg-signal text-center text-hero text-on-signal">Go</span>
-        ) : (
-          <HeroStat value={clock(remaining)} />
-        )}
-        <div className="w-full">
-          <ProgressBar label="Rest" value={Math.round(total - remaining)} max={Math.round(total)} />
-        </div>
+      <div className="flex items-center gap-1.5">
+        <span className="max-[359px]:sr-only">Rest</span>
+        <span className="min-w-0 flex-1 text-center">
+          {over ? (
+            <span className="bg-signal px-4 font-display text-hero text-on-signal">Go</span>
+          ) : (
+            <span className="glow font-display text-hero text-signal">{clock(remaining)}</span>
+          )}
+        </span>
+        <Button
+          fit
+          aria-label="15 seconds less"
+          onClick={() => void update((s) => adjustRest(s, -15, new Date()))}
+        >
+          −15
+        </Button>
+        <Button
+          fit
+          aria-label="15 seconds more"
+          onClick={() => void update((s) => adjustRest(s, 15, new Date()))}
+        >
+          +15
+        </Button>
+        <Button fit onClick={() => void update(stopRest)}>
+          Skip
+        </Button>
       </div>
-      <Button fit onClick={() => void update((s) => adjustRest(s, 15, new Date()))}>
-        +15
-      </Button>
-      <Button fit onClick={() => void update(stopRest)}>
-        Skip
-      </Button>
+      <ProgressBar label="Rest" value={Math.round(total - remaining)} max={Math.round(total)} />
     </div>
   )
 }

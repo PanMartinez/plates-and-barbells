@@ -74,7 +74,7 @@ it('creates a plan with prep', async () => {
   open('new')
   await userEvent.type(await screen.findByLabelText('Name'), 'Cut')
   await press('Sunday')
-  await press('+ Add prep for Sunday')
+  await press('Add prep for Sunday')
   await userEvent.type(screen.getByLabelText('Prep', { selector: 'textarea' }), 'Cook')
   await userEvent.type(screen.getByLabelText('Steps, one per line'), 'Boil.{Enter}{Enter}Cool.')
   await press('Save meal plan')

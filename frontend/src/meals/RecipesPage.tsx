@@ -14,10 +14,10 @@ export default function RecipesPage() {
       r.ingredients.some((i) => i.name.toLowerCase().includes(q)),
   )
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/meals/plans">Meal plans</BackLink>
       <PageTitle>Recipes</PageTitle>
-      <Button onClick={() => navigate('/meals/recipes/new')}>+ New recipe</Button>
+      <Button onClick={() => navigate('/meals/recipes/new')}>New recipe</Button>
       <Input
         aria-label="Search"
         placeholder="Name or ingredient"
@@ -30,7 +30,6 @@ export default function RecipesPage() {
         {shown.map((r) => (
           <ListRow
             key={r.id}
-            status="pending"
             value={`${Math.round(r.kcal)} kcal`}
             onClick={() => navigate(`/meals/recipes/${r.id}`)}
           >

@@ -39,6 +39,11 @@ export function saveAppearance(appearance: Appearance): void {
   localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ ...appearance, vars }))
 }
 
+/** Rewrites variables saved by an older version of the app, whose values may have changed since. */
+export function refreshAppearance(): void {
+  if (localStorage.getItem(APPEARANCE_KEY) !== null) saveAppearance(loadAppearance())
+}
+
 export function resetAppearance(): void {
   for (const name of Object.keys(appearanceVars(DEFAULT_APPEARANCE))) {
     document.documentElement.style.removeProperty(name)

@@ -64,7 +64,7 @@ export default function PlanOverview() {
   const path = { params: { path: { program_id: programId } } }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/plans">Plans</BackLink>
       <PageTitle>{isNew ? 'New plan' : 'Edit plan'}</PageTitle>
       {dirty && <p className="text-signal">Unsaved changes, kept on this device.</p>}
@@ -109,14 +109,13 @@ export default function PlanOverview() {
         {plan.workouts.map((w, i) => (
           <ListRow
             key={w.id}
-            status="pending"
             value={w.weekday ? WEEKDAYS[w.weekday] : 'any day'}
             onClick={() => navigate(`workouts/${i}`)}
           >
             {w.name || w.id}
           </ListRow>
         ))}
-        <Button onClick={addWorkout}>+ Add workout</Button>
+        <Button onClick={addWorkout}>Add workout</Button>
       </section>
 
       <section>
@@ -124,14 +123,13 @@ export default function PlanOverview() {
         {ladders.map((l, i) => (
           <ListRow
             key={l.id}
-            status="pending"
             value={`${l.stages.length} stages`}
             onClick={() => navigate(`ladders/${i}`)}
           >
             {l.name || l.id}
           </ListRow>
         ))}
-        <Button onClick={addLadder}>+ Add ladder</Button>
+        <Button onClick={addLadder}>Add ladder</Button>
       </section>
 
       <Button onClick={() => navigate('rules')}>Progression rules</Button>
@@ -139,7 +137,7 @@ export default function PlanOverview() {
       <section className="flex flex-col gap-2">
         <SectionHeader label="Warm-up" count={warmup.length} />
         {warmup.map((w, i) => (
-          <div key={i} className="flex flex-col gap-2 border-2 border-fg p-3">
+          <div key={i} className="flex flex-col gap-2 frame p-3">
             <TextField
               label={`Warm-up ${i + 1}`}
               value={w.name}
@@ -158,7 +156,7 @@ export default function PlanOverview() {
             </Button>
           </div>
         ))}
-        <Button onClick={() => change({ warmup: [...warmup, { name: '' }] })}>+ Add warm-up</Button>
+        <Button onClick={() => change({ warmup: [...warmup, { name: '' }] })}>Add warm-up</Button>
       </section>
 
       {error && <Alert>{error}</Alert>}

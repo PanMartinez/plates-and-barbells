@@ -90,7 +90,7 @@ it('corrects a set and keeps everything else about it', async () => {
 })
 
 it('adds and deletes sets', async () => {
-  await press('+ Add set')
+  await press('Add a set')
   await press('Save set')
   expect(writes[0]).toMatchObject({ method: 'PUT', body: { set_number: 3, rir: null } })
   expect(writes[0]!.path).not.toContain('set-2')

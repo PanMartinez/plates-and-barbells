@@ -13,6 +13,7 @@ import MenuPage from './meals/MenuPage'
 import RecipeEditPage from './meals/RecipeEditPage'
 import RecipesPage from './meals/RecipesPage'
 import ShoppingPage from './meals/ShoppingPage'
+import PainsPage from './pains/PainsPage'
 import ExerciseEditPage from './plans/ExerciseEditPage'
 import ExercisesPage from './plans/ExercisesPage'
 import ImportPage from './plans/ImportPage'
@@ -56,6 +57,7 @@ export default function App() {
       <Route path="/history" element={<HistoryPage />} />
       <Route path="/history/:sessionId" element={<SessionPage />} />
       <Route path="/history/:sessionId/answer" element={<AnswerPage />} />
+      <Route path="/pains" element={<PainsPage />} />
       <Route path="/plans" element={<PlansPage />} />
       <Route path="/plans/import" element={<ImportPage />} />
       <Route path="/plans/exercises" element={<ExercisesPage />} />

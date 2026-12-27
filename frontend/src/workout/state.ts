@@ -17,6 +17,9 @@ export type LocalSet = {
   performedAt: string
 }
 
+/** The same as in the plan package, for an item that does not say. */
+export const DEFAULT_REST_SECONDS = 120
+
 export type Rest = { startedAt: string; endsAt: string }
 
 export type ActiveSession = {
@@ -81,6 +84,28 @@ export function rowCount(session: ActiveSession, item: ItemPlan): number {
   const planned = (target?.sets ?? item.sets) + (session.extraSets[item.item_id] ?? 0)
   const highest = Math.max(0, ...setsFor(session, item.item_id).map((s) => s.setNumber))
   return Math.max(planned, highest)
+}
+
+/** The next set to do, or undefined when every set of the exercise is logged. */
+export function firstOpenSet(session: ActiveSession, item: ItemPlan): number | undefined {
+  const logged = new Set(setsFor(session, item.item_id).map((s) => s.setNumber))
+  return Array.from({ length: rowCount(session, item) }, (_, i) => i + 1).find(
+    (n) => !logged.has(n),
+  )
+}
+
+/**
+ * The exercise to show open: the one with an unanswered question, then the one being done, then
+ * the first with sets left. Null when all are done.
+ */
+export function currentItemId(session: ActiveSession): string | null {
+  const asked = session.sets.find((s) => s.id === session.askRirFor)
+  if (asked) return asked.itemId
+  const items = session.plan.items
+  const unfinished = items.filter((i) => firstOpenSet(session, i) !== undefined)
+  const latest = [...session.sets].sort((a, b) => a.performedAt.localeCompare(b.performedAt)).at(-1)
+  const started = unfinished.find((i) => i.item_id === latest?.itemId)
+  return (started ?? unfinished[0])?.item_id ?? null
 }
 
 export function doneCount(session: ActiveSession): { done: number; planned: number } {
@@ -167,6 +192,24 @@ export function describeSet(
 }
 
 /** "3 × 8 at 62.5 kg", "3 × 8 +5 kg", "3 × 12", "2 × 35 s". */
+/** Several sets in one line: "80 kg: 8, 8, 7", or each set in full when the weight changed. */
+export function describeSets(
+  sets: Array<{ weight?: number | null; reps?: number | null; seconds?: number | null }>,
+  exercise: ExerciseBrief,
+  units: string,
+): string {
+  const weight = sets[0]?.weight ?? null
+  if (sets.some((s) => (s.weight ?? null) !== weight)) {
+    return sets.map((s) => describeSet(s, exercise)).join(', ')
+  }
+  const amounts = sets
+    .map((s) => (s.seconds != null && s.reps == null ? `${s.seconds} s` : (s.reps ?? '–')))
+    .join(', ')
+  if (!weight) return amounts
+  const sign = exercise.tracking === 'bodyweight_reps' ? '+' : ''
+  return `${sign}${formatNumber(weight)} ${units}: ${amounts}`
+}
+
 export function describeTarget(
   target: { sets: number; weight?: number | null; reps?: number | null; seconds?: number | null },
   exercise: ExerciseBrief,
@@ -245,7 +288,15 @@ export function startSession(plan: WorkoutPlan, sessionId: string, now: Date): C
   }
 }
 
-/** Confirm a set: add it, or update it if it was already logged. Starts the rest timer. */
+/** How long to rest after a set of this item. Plans cached by an older version do not say. */
+export function restSeconds(item: Pick<ItemPlan, 'rest_seconds'>): number {
+  return (item.rest_seconds as number | undefined) ?? DEFAULT_REST_SECONDS
+}
+
+/**
+ * Confirm a set: add it, or update it if it was already logged. Starts the rest timer, for as long
+ * as the plan says for this item.
+ */
 export function confirmSet(
   session: ActiveSession,
   item: ItemPlan,
@@ -253,7 +304,6 @@ export function confirmSet(
   draft: Draft,
   newId: string,
   now: Date,
-  restSeconds: number,
 ): Change {
   const existing = setsFor(session, item.item_id).find((s) => s.setNumber === setNumber)
   const exercise = exerciseFor(session, item)
@@ -273,12 +323,15 @@ export function confirmSet(
   const sets = existing
     ? session.sets.map((s) => (s.id === set.id ? set : s))
     : [...session.sets, set]
+  const seconds = restSeconds(item)
   const rest = existing
     ? session.rest
-    : {
-        startedAt: now.toISOString(),
-        endsAt: new Date(now.getTime() + restSeconds * 1000).toISOString(),
-      }
+    : seconds === 0
+      ? null
+      : {
+          startedAt: now.toISOString(),
+          endsAt: new Date(now.getTime() + seconds * 1000).toISOString(),
+        }
   return {
     session: { ...session, sets, rest, askRirFor: set.id },
     writes: [writeSet(session, set)],

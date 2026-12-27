@@ -39,7 +39,7 @@ export default function RecipeEditPage() {
   const source = existing ?? recipes.data?.find((r) => r.id === copyOf)
   const isNew = recipeId === 'new'
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
       <BackLink to="/meals/recipes">Recipes</BackLink>
       <PageTitle>Recipe</PageTitle>
       {recipes.isPending && <p>Loading…</p>}
@@ -178,12 +178,7 @@ function Form({
             onClose={() => setOpen(null)}
           />
         ) : (
-          <ListRow
-            key={i}
-            status="pending"
-            value={amountText(ing.amount, ing.unit)}
-            onClick={() => setOpen(i)}
-          >
+          <ListRow key={i} value={amountText(ing.amount, ing.unit)} onClick={() => setOpen(i)}>
             {ing.name || 'No name'}
           </ListRow>
         ),
@@ -196,7 +191,7 @@ function Form({
           setOpen(ingredients.length)
         }}
       >
-        + Add ingredient
+        Add ingredient
       </Button>
 
       <TextField
@@ -260,7 +255,7 @@ function IngredientEditor({
   onClose: () => void
 }) {
   return (
-    <section className="flex flex-col gap-3 border-2 border-signal p-3" aria-label="Ingredient">
+    <section className="flex flex-col gap-3 frame-signal p-3" aria-label="Ingredient">
       <TextField
         label="Ingredient"
         value={value.name}

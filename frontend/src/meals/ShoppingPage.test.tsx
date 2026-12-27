@@ -63,7 +63,7 @@ it('ticks work offline, keep their order and survive a restart', async () => {
 
 it('adds an item, and refuses one that is already there', async () => {
   open()
-  await press('+ Add item')
+  await press('Add an item')
   const name = screen.getByLabelText('Item')
   await userEvent.type(name, 'skyr')
   await userEvent.type(screen.getByLabelText('Unit'), 'g')

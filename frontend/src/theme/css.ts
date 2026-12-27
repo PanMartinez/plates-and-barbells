@@ -39,7 +39,9 @@ export function appearanceVars(a: Appearance): Record<string, string> {
     '--signal': a.signal,
     '--on-signal': onSignal(a.signal),
     '--scanline': a.scanlines ? tokens.color.scanline : 'transparent',
-    '--glow': a.glow ? `0 0 ${tokens.glow}px var(--signal)` : 'none',
+    '--glow': a.glow
+      ? `0 0 ${tokens.glow}px color-mix(in srgb, var(--signal) 55%, transparent)`
+      : 'none',
   }
 }
 
@@ -48,13 +50,18 @@ export function rootCss(): string {
   const vars = {
     '--bg': tokens.color.bg,
     ...appearanceVars(DEFAULT_APPEARANCE),
-    '--font': tokens.font,
-    '--size-title': `${tokens.size.title}px`,
-    '--size-hero': `${tokens.size.hero}px`,
-    '--size-secondary': `${tokens.size.secondary}px`,
-    '--size-body': `${tokens.size.body}px`,
+    ...Object.fromEntries(
+      Object.entries(tokens.shade).map(([name, percent]) => [
+        `--${name}`,
+        `color-mix(in srgb, var(--fg) ${percent}%, var(--bg))`,
+      ]),
+    ),
+    '--display': tokens.font.display,
+    '--font': tokens.font.text,
+    ...Object.fromEntries(
+      Object.entries(tokens.size).map(([name, size]) => [`--size-${name}`, `${size}px`]),
+    ),
     '--leading': String(tokens.lineHeight),
-    '--tracking': `${tokens.letterSpacing}px`,
     '--border': `${tokens.border}px`,
   }
   const body = Object.entries(vars).map(([name, value]) => `${name}:${value}`)

@@ -31,7 +31,9 @@ const saved: Plan = {
       id: 'gym_a',
       name: 'Gym A',
       optional: false,
-      items: [{ id: 'row', exercise: 'row', sets: 3, reps: [8, 12], per_side: false }],
+      items: [
+        { id: 'row', exercise: 'row', sets: 3, reps: [8, 12], rest_seconds: 90, per_side: false },
+      ],
     },
   ],
 }
@@ -98,6 +100,7 @@ it('edits a workout, survives leaving, and saves the same slot', async () => {
   await press(/Chest-supported row/)
   await userEvent.selectOptions(screen.getByLabelText('Exercise or ladder'), 'curl')
   await press('More Sets')
+  await press('More Rest after a set, s')
   await waitFor(async () => expect(await loadDraft<Plan>('123')).not.toBeNull())
   cleanup() // the app is closed
 
@@ -111,6 +114,7 @@ it('edits a workout, survives leaving, and saves the same slot', async () => {
     id: 'row',
     exercise: 'curl',
     sets: 4,
+    rest_seconds: 105,
   })
   expect(imported[0]!.body.exercises.map((e) => e.id)).toEqual(['curl'])
   expect(await loadDraft('123')).toBeNull()

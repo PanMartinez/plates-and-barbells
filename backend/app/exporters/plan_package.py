@@ -119,6 +119,7 @@ def build_training_package(
                 if i.rep_min is not None and i.rep_max is not None
                 else None,
                 seconds=i.seconds,
+                rest_seconds=i.rest_seconds,
                 rir=i.target_rir,
                 per_side=i.per_side,
                 alternatives=[library[a.exercise_id].key for a in i.alternatives],

@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { api, unwrap } from '../api/client'
 import { useSyncState } from '../offline/sync'
-import { Alert, BottomNav, Button, ListRow, PageTitle } from '../ui/kit'
+import { Alert, BottomNav, Button, ListRow } from '../ui/kit'
+import ScreenHeader from '../ui/ScreenHeader'
 
 const PAGE = 50
 const STATUS = { completed: 'done', in_progress: 'current', abandoned: 'pending' } as const
@@ -18,8 +19,9 @@ export default function HistoryPage() {
     placeholderData: keepPreviousData,
   })
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
-      <PageTitle>History</PageTitle>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
+      <ScreenHeader title="History" />
+      <Button onClick={() => navigate('/pains')}>Pains and injuries</Button>
       {waiting > 0 && <p className="text-signal">{waiting} writes are still on their way.</p>}
       {sessions.isPending && <p>Loading…</p>}
       {sessions.isError && <Alert>Could not load your workouts. Check the connection.</Alert>}
@@ -28,6 +30,7 @@ export default function HistoryPage() {
         {sessions.data?.map((s) => (
           <ListRow
             key={s.id}
+            bright
             status={STATUS[s.status]}
             value={`${s.set_count} sets`}
             onClick={() => navigate(`/history/${s.id}`)}
@@ -38,9 +41,10 @@ export default function HistoryPage() {
               month: 'short',
               year: 'numeric',
             })}
-            <br />
-            {s.template_name}
-            {s.status === 'abandoned' && ' (not counted)'}
+            <span className="block text-label text-soft">
+              {s.template_name}
+              {s.status === 'abandoned' && ', not counted'}
+            </span>
           </ListRow>
         ))}
       </div>

@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { api } from './api/client'
 import { clearToken } from './auth/token'
-import { REST_CHOICES, getRestSeconds, setRestSeconds } from './lib/settings'
 import type { FailedOp } from './offline/db'
 import { dismissFailed, failed } from './offline/outbox'
 import { syncNow, useSyncState } from './offline/sync'
 import AppearanceSettings from './theme/AppearanceSettings'
-import { Alert, BottomNav, Button, Choice, HeaderTag, PageTitle, SectionHeader } from './ui/kit'
-import SyncBadge from './ui/SyncBadge'
+import { Alert, BottomNav, Button, PageTitle, SectionHeader } from './ui/kit'
 
 export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const sync = useSyncState()
-  const [rest, setRest] = useState(getRestSeconds)
   const [broken, setBroken] = useState<FailedOp[]>([])
 
   useEffect(() => {
@@ -35,34 +33,15 @@ export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void 
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-3 px-5 pt-5">
-      <header className="flex items-center justify-between">
-        <HeaderTag />
-        <SyncBadge />
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-4">
+      <header className="flex items-center justify-between gap-3">
+        <PageTitle>Settings</PageTitle>
+        <Button fit onClick={() => (location.key === 'default' ? navigate('/') : navigate(-1))}>
+          Back
+        </Button>
       </header>
-      <PageTitle>Settings</PageTitle>
 
-      <section className="flex flex-col gap-3">
-        <h2>
-          <SectionHeader label="Rest between sets" />
-        </h2>
-        <div className="grid grid-cols-3 gap-2">
-          {REST_CHOICES.map((seconds) => (
-            <Choice
-              key={seconds}
-              selected={rest === seconds}
-              onClick={() => {
-                setRestSeconds(seconds)
-                setRest(seconds)
-              }}
-            >
-              {seconds % 60 === 0
-                ? `${seconds / 60} min`
-                : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}
-            </Choice>
-          ))}
-        </div>
-      </section>
+      <AppearanceSettings />
 
       <section className="flex flex-col gap-3">
         <h2>
@@ -71,8 +50,6 @@ export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void 
         <p>Connect Claude to your log, and change what it is asked.</p>
         <Button onClick={() => navigate('/settings/claude')}>Set up Claude</Button>
       </section>
-
-      <AppearanceSettings />
 
       <section className="flex flex-col gap-3">
         <h2>
@@ -87,11 +64,11 @@ export default function SettingsPage({ onSignedOut }: { onSignedOut: () => void 
           <>
             <Alert>The server refused these writes. They are kept here:</Alert>
             {broken.map((op) => (
-              <div key={op.id} className="flex flex-col gap-2 border-2 border-fg p-3">
-                <p className="break-all normal-case">
+              <div key={op.id} className="flex flex-col gap-2 frame p-3">
+                <p className="break-all">
                   {op.method} {op.path} &gt; {op.status}
                 </p>
-                <pre className="overflow-x-auto normal-case">{JSON.stringify(op.response)}</pre>
+                <pre className="overflow-x-auto">{JSON.stringify(op.response)}</pre>
                 <Button
                   onClick={() => void dismissFailed(op.id!).then(() => failed().then(setBroken))}
                 >
