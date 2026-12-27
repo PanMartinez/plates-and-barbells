@@ -172,8 +172,10 @@ curl https://api.<domain>/health            # {"status":"ok"}
 The first start creates your user and imports both plans. Once you have signed in, clear
 `INITIAL_PASSWORD` in `.env`.
 
-- **Update:** `git pull && docker compose up -d --build --wait`. Migrations run at startup, so make
-  a backup first.
+- **Update:** push to `main`, then run `deploy/deploy.sh` on your computer. It builds the new version,
+  backs up the database and restarts the API, which also runs migrations. `--force` repeats it
+  without new commits. It uses the SSH host `dance-system` and the clone in `/home/deploy/plates`;
+  set `SSH_TARGET` and `APP_DIR` for another server.
 - **Logs:** `docker compose logs -f plates-api`
 - **Change the password:** `docker compose exec plates-api python -m app.cli set-password <username>`
 
